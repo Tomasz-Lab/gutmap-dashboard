@@ -47,6 +47,13 @@ Vite + React + TypeScript (strict). Lint: oxlint; format: Prettier; unit tests: 
 | Dev server | `pnpm -C site dev` |
 | Frontend checks | `pnpm -C site lint` · `format:check` · `typecheck` · `test` · `e2e` · `build` |
 
+## Continuous integration
+`.github/workflows/ci.yml` runs on every PR and push to `main`:
+- **pipeline** job: `uv sync --locked`, ruff check, ruff format check, mypy, pytest
+- **site** job: `pnpm install --frozen-lockfile`, oxlint, Prettier check, tsc, Vitest, build, Playwright e2e (report uploaded on failure)
+
+Both jobs are required checks on `main`. Run the same commands locally before pushing.
+
 ## Workflow (ADR 0006)
 1. Take an issue from the current phase milestone and assign yourself.
 2. `git switch main && git pull && git switch -c feat/<issue>-<short-name>`
