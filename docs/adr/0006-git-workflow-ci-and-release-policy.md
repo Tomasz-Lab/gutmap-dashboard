@@ -18,7 +18,7 @@ The app is versioned and deployed publicly and must stay validated and tested. W
 
 **CI (GitHub Actions, on every PR and push to `main`)**
 - Pipeline: `ruff check`, `ruff format --check`, `mypy`, `pytest` (on the synthetic dataset, incl. pandera schema checks).
-- Site: ESLint, Prettier check, `tsc --noEmit`, Vitest, `vite build`, Playwright smoke test against the built site, bundle-size budget.
+- Site: oxlint (ADR 0007), Prettier check, `tsc --noEmit`, Vitest, `vite build`, Playwright smoke test against the built site, bundle-size budget.
 
 **Versioning and releases**
 - SemVer. Before v0.1.0, phase releases are `0.0.x` (release-please `bump-patch-for-minor-pre-major`); v0.1.0 is cut deliberately at the end of Phase 6 with a `Release-As: 0.1.0` commit footer. After that, `feat` bumps the minor version and `fix` the patch until 1.0.0.

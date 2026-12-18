@@ -15,7 +15,7 @@ site/                TypeScript + React + Vite web app (Phase 0+)
 
 ## Prerequisites
 - [uv](https://docs.astral.sh/uv/) (installs Python 3.12 itself; pinned in `.python-version`)
-- Node.js 22 LTS + pnpm (`brew install node@22 && corepack enable`) *(Phase 0)*
+- Node.js 24 LTS + pnpm via corepack: `brew install node@24`, add `/opt/homebrew/opt/node@24/bin` to `PATH`, then `corepack enable` (pnpm version is pinned in `site/package.json`)
 - GitHub CLI `gh`
 
 ## Data
@@ -28,6 +28,15 @@ uv run python -m pipeline -h  # CLI
 ```
 `pyproject.toml` lives at the repo root; the package is in `pipeline/src/pipeline`, tests in `pipeline/tests`. Ruff (lint + format) and mypy (strict) are configured there.
 
+## Frontend setup
+```bash
+cd site
+pnpm install
+pnpm exec playwright install chromium   # once, for e2e tests
+pnpm dev                                # http://localhost:5173/gutmap-dashboard/
+```
+Vite + React + TypeScript (strict). Lint: oxlint; format: Prettier; unit tests: Vitest + Testing Library (`src/**/*.test.tsx`); e2e: Playwright (`e2e/`, runs against the production build via `vite preview`). The app version shown in the footer comes from `package.json` or the `APP_VERSION` env var at build time; the base path comes from `VITE_BASE` (default `/gutmap-dashboard/`).
+
 ## Commands
 
 | Task | Command |
@@ -35,8 +44,8 @@ uv run python -m pipeline -h  # CLI
 | Python tests / lint / format / types | `uv run pytest` · `uv run ruff check` · `uv run ruff format --check` · `uv run mypy` |
 | Build data *(Phase 1)* | `uv run python -m pipeline build --input data/synthetic/metadata_synthetic.csv --out site/public/data` |
 | Data report *(Phase 1)* | `uv run python -m pipeline report` |
-| Dev server *(Phase 0)* | `pnpm -C site dev` |
-| Frontend checks *(Phase 0)* | `pnpm -C site lint` · `typecheck` · `test` · `e2e` · `build` |
+| Dev server | `pnpm -C site dev` |
+| Frontend checks | `pnpm -C site lint` · `format:check` · `typecheck` · `test` · `e2e` · `build` |
 
 ## Workflow (ADR 0006)
 1. Take an issue from the current phase milestone and assign yourself.
