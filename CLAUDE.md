@@ -31,6 +31,9 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 4. Open a PR with `Closes #N`; merge (squash) only when CI is green.
 5. Releases: release-please opens a release PR from commit history; merging it tags `vX.Y.Z` and the tag deploys to GitHub Pages. Merges to `main` alone do not deploy.
 
+## Parallel work with subagents
+When several agents work at once (each in its own git worktree), shared files are edited only by the orchestrating session: `docs/roadmap.md`, `CLAUDE.md`, `docs/development.md`, `docs/data/dictionary.md`, `pipeline/src/pipeline/__main__.py`, `site/src/App.tsx` (unless it is the agent's issue), `pyproject.toml`, `uv.lock`, `site/package.json`, `site/pnpm-lock.yaml`. Agents put proposed doc changes in their PR description and never merge. Merges happen one at a time (`main` requires up-to-date branches).
+
 ## Definition of done (per issue)
 - Acceptance criteria in the issue are met, with tests (pytest / Vitest / Playwright as relevant).
 - Lint, type-check, tests and build pass locally and in CI.

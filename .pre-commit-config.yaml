@@ -7,6 +7,7 @@ repos:
         args: ["--maxkb=2000"]
       - id: check-merge-conflict
       - id: check-yaml
+        args: ["--allow-multiple-documents"]
       - id: check-json
         exclude: ^site/tsconfig.*\.json$
       - id: end-of-file-fixer
