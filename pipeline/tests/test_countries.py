@@ -110,3 +110,9 @@ def test_countries_lookup() -> None:
 def test_countries_lookup_rejects_unknown_code() -> None:
     with pytest.raises(ValueError, match="XXX"):
         countries_lookup(["XXX"])
+
+
+def test_all_empty_input() -> None:
+    out = normalise_country(_frame(None, "", " "))
+    assert set(out.get_column("country_iso3")) == {"unknown"}
+    assert set(out.get_column("country")) == {"unknown"}
