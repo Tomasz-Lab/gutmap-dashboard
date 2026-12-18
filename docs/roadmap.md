@@ -1,0 +1,142 @@
+# Roadmap to v0.1
+
+The dashboard is built in phases. Each phase is a GitHub milestone with a tracking issue (`epic`) and task issues; a phase is done when its exit criteria are met, docs are updated and the work is merged on `main`. Work only on the current phase. Source of truth for behaviour: `docs/spec.md`; decisions: `docs/adr/`.
+
+Status legend: ⬜ not started · 🟨 in progress · ✅ done
+
+| Phase | Goal | Release | Status | Tracking |
+| --- | --- | --- | --- | --- |
+| Phase 0 – Foundations & delivery pipeline | Working repo skeleton and the full delivery path (PR → CI → release → deploy) before any feature work. | v0.0.1 | ⬜ | [#40](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/40) |
+| Phase 1 – Data pipeline | Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load. | v0.0.x | ⬜ | [#41](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/41) |
+| Phase 2 – App shell & data loading | The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters. | v0.0.x | ⬜ | [#42](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/42) |
+| Phase 3 – Filters | All v0.1 filters with live counts, chips, reset and shareable URLs. | v0.0.x | ⬜ | [#43](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/43) |
+| Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | ⬜ | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
+| Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ⬜ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
+| Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ⬜ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
+
+## Phase 0 – Foundations & delivery pipeline
+
+**Goal:** Working repo skeleton and the full delivery path (PR → CI → release → deploy) before any feature work.
+
+**Exit criteria:** A placeholder page is released as v0.0.1 on GitHub Pages through release-please and the tag deploy; `main` is protected; CI runs on every PR.
+
+**Release:** v0.0.1
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P0.1 | Scaffold the Python pipeline project | [#1](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/1) | ⬜ |
+| P0.2 | Scaffold the frontend (Vite + React + TypeScript) | [#2](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/2) | ⬜ |
+| P0.3 | CI workflow for pipeline and site on every PR | [#3](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/3) | ⬜ |
+| P0.4 | Release automation with release-please | [#4](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/4) | ⬜ |
+| P0.5 | Deploy workflow: tag → GitHub Pages, manual rollback | [#5](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/5) | ⬜ |
+| P0.6 | Repo hygiene: branch protection, templates, pre-commit | [#6](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/6) | ⬜ |
+| P0.7 | First release v0.0.1 through the full flow | [#7](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/7) | ⬜ |
+
+## Phase 1 – Data pipeline
+
+**Goal:** Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load.
+
+**Exit criteria:** `uv run python -m pipeline build` turns the raw CSV into `samples.parquet` + JSON lookups with zero rows lost, all checks green; CI runs the same pipeline on synthetic fixtures and ships the demo dataset into the site build.
+
+**Release:** v0.0.x
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P1.1 | Synthetic fixtures mirroring the raw schema | [#8](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/8) | ⬜ |
+| P1.2 | Normalise core fields and explicit unknowns | [#9](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/9) | ⬜ |
+| P1.3 | Country → ISO3 and continent | [#10](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/10) | ⬜ |
+| P1.4 | Controlled vocabulary for health status (owner review) | [#11](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/11) | ⬜ |
+| P1.5 | Output schema, Parquet + lookups writer, CLI | [#12](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/12) | ⬜ |
+| P1.6 | Data completeness report (local) | [#13](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/13) | ⬜ |
+| P1.7 | CI builds the demo dataset into the site | [#14](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/14) | ⬜ |
+
+## Phase 2 – App shell & data loading
+
+**Goal:** The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters.
+
+**Exit criteria:** The deployed app loads the dataset off the main thread and shows the summary counters; the filter engine is fully unit-tested; Playwright smoke and bundle budget run in CI.
+
+**Release:** v0.0.x
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P2.1 | Layout and design system | [#15](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/15) | ⬜ |
+| P2.2 | Load Parquet in a Web Worker | [#16](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/16) | ⬜ |
+| P2.3 | Filter engine core with tests | [#17](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/17) | ⬜ |
+| P2.4 | Summary counters | [#18](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/18) | ⬜ |
+| P2.5 | Playwright smoke test and performance budget in CI | [#19](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/19) | ⬜ |
+
+## Phase 3 – Filters
+
+**Goal:** All v0.1 filters with live counts, chips, reset and shareable URLs.
+
+**Exit criteria:** Every v0.1 filter works per spec, shows per-option counts under the other filters, and the full filter state round-trips through the URL.
+
+**Release:** v0.0.x
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P3.1 | Checkbox filters: sex, antibiotics | [#20](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/20) | ⬜ |
+| P3.2 | Range filters: age, BMI, sequencing depth | [#21](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/21) | ⬜ |
+| P3.3 | Searchable multi-selects: continent/country, health state, study | [#22](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/22) | ⬜ |
+| P3.4 | Live counter, filter chips, Reset all | [#23](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/23) | ⬜ |
+| P3.5 | Filter state in the URL | [#24](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/24) | ⬜ |
+
+## Phase 4 – World map
+
+**Goal:** Interactive choropleth of the current selection that also acts as the country filter.
+
+**Exit criteria:** Map behaves as in the spec: log/linear scale, grey zeros, counts, tooltip, click-to-toggle, zoom/pan, outlines, ignores its own filter.
+
+**Release:** v0.0.x
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P4.1 | Choropleth with Natural Earth geometry | [#25](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/25) | ⬜ |
+| P4.2 | Map labels, tooltip, zoom and pan | [#26](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/26) | ⬜ |
+| P4.3 | Map as country filter | [#27](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/27) | ⬜ |
+
+## Phase 5 – Plots & completeness
+
+**Goal:** Distribution plots and metadata completeness for the current selection, always showing unknown.
+
+**Exit criteria:** All v0.1 plots and completeness bars render from engine results and update on every filter change.
+
+**Release:** v0.0.x
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P5.1 | Histograms: age, BMI, sequencing depth | [#28](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/28) | ⬜ |
+| P5.2 | Bar charts: health state, study, sex, antibiotics | [#29](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/29) | ⬜ |
+| P5.3 | Metadata completeness bars | [#30](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/30) | ⬜ |
+
+## Phase 6 – Sample table, export & v0.1.0
+
+**Goal:** Inspect and export the selection; polish and ship v0.1.0.
+
+**Exit criteria:** Table and export work on the full selection; accessibility and performance checked; v0.1.0 released.
+
+**Release:** v0.1.0
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P6.1 | Sample table with sorting, paging and column picker | [#31](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/31) | ⬜ |
+| P6.2 | Export bar: sample IDs and metadata | [#32](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/32) | ⬜ |
+| P6.3 | Accessibility and performance pass | [#33](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/33) | ⬜ |
+| P6.4 | User guide and release v0.1.0 | [#34](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/34) | ⬜ |
+
+## Backlog (v0.2+)
+
+| ID | Item | Issue |
+| --- | --- | --- |
+| B1 | Download command and data-type selection | [#35](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/35) |
+| B2 | Filters: data available, MAGs per sample | [#36](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/36) |
+| B3 | Plots as filters (click and brush) | [#37](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/37) |
+| B4 | Age histogram split by sex | [#38](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/38) |
+| B5 | PR preview deploys | [#39](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/39) |
+
+## Open inputs from the project owner
+
+- Approve the health-status vocabulary (P1.4).
+- Decide when the raw data may be published (until then: nothing from `data/raw/` goes to GitHub, and deploys use demo data).
+- S3 layout, file sizes and MAG counts per sample (unblocks B1, B2).

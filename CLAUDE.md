@@ -1,0 +1,45 @@
+# CLAUDE.md — gutMAP dashboard
+
+Static web dashboard to browse and filter the metadata of ~97k uniformly processed human gut metagenomes (gutMAP) and export a sample selection. Researchers filter on the left, watch a world map and plots update, then export sample IDs / metadata (later: a download command for gutMAP outputs on S3).
+
+## Read first
+- `docs/spec.md` — product spec, source of truth for the UI and behaviour.
+- `docs/roadmap.md` — phase-by-phase plan and current status. Work only on the current phase.
+- `docs/adr/` — architecture decisions. Follow them; to change one, write a new ADR that supersedes it.
+- `docs/development.md` — setup, commands, branching and release how-to.
+- `docs/research.md` — why the stack was chosen.
+
+## Architecture (ADR 0002–0005)
+- **Fully static, client-side app on GitHub Pages. No backend, no paid services.**
+- `pipeline/` — Python 3.12 + uv, polars, pandera, pytest. Reads `data/raw/*.csv`, normalises, validates, writes `samples.parquet` + small JSON lookups into `site/public/data/` (generated, git-ignored).
+- `site/` — TypeScript + React + Vite (pnpm, Node 22). Parquet is read with hyparquet inside a Web Worker; filtering runs on dictionary-encoded typed arrays in that worker. Charts and the world map use Apache ECharts.
+- `docs/` — spec, roadmap, ADRs, data reports.
+
+## Data rules
+- One row per run (`run_accession` is the unique key). The pipeline must never drop rows; a test checks row count in == out.
+- Empty / missing values become an explicit `unknown` (categoricals) or null with an "include unknown" option (numerics). Filters, plots and counters always show unknown — never hide it silently.
+- Age is normalised to years (raw value and unit are kept). Health status keeps the raw value plus a controlled-vocabulary group.
+- **The raw data are not public yet.** `data/raw/*` is git-ignored: never commit, push or upload it, or files derived from it (Parquet, JSON, row-level reports), to GitHub — repo, issues, PRs, CI artifacts or Pages — until the project owner says so. Tests and CI use synthetic fixtures in `pipeline/tests/fixtures/`. Deploying real data needs the owner's explicit go-ahead.
+- `data/raw/` is input only; never edit it by hand. Changes to normalisation rules go into code + tests + `docs/data/`.
+
+## Workflow (ADR 0006) — mandatory
+1. Every change belongs to a GitHub issue (`Tomasz-Lab/gutmap-dashboard`). Pick issues from the current phase milestone.
+2. Branch from up-to-date `main`: `<type>/<issue-number>-<short-name>` (e.g. `feat/12-age-filter`). Never commit to `main` directly.
+3. Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `ci:`, `test:`, `refactor:`, `perf:`), small commits, push often.
+4. Open a PR with `Closes #N`; merge (squash) only when CI is green.
+5. Releases: release-please opens a release PR from commit history; merging it tags `vX.Y.Z` and the tag deploys to GitHub Pages. Merges to `main` alone do not deploy.
+
+## Definition of done (per issue)
+- Acceptance criteria in the issue are met, with tests (pytest / Vitest / Playwright as relevant).
+- Lint, type-check, tests and build pass locally and in CI.
+- Docs updated: `docs/roadmap.md` status, `docs/development.md` for new commands, a new ADR for any architectural decision, `docs/data/` for data-rule changes. Keep this file current when commands or layout change.
+
+## Commands
+Filled in as Phase 0 lands (see `docs/development.md`). Expected:
+- `uv run pytest`, `uv run ruff check`, `uv run mypy`, `uv run python -m pipeline build`
+- `pnpm -C site dev | build | test | lint | typecheck | e2e`
+
+## Conventions
+- English for code, docs, issues, commits and PRs.
+- Performance matters: keep heavy work in the worker, keep the main bundle small, measure before optimising.
+- Credit original studies: keep study / BioProject / PMID visible wherever samples are listed.

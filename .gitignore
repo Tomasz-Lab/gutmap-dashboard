@@ -170,7 +170,7 @@ conda-meta/
 .ropeproject
 
 # mkdocs/Zensical documentation
-/site
+# /site  (disabled: site/ holds the frontend app)
 
 # mypy
 .mypy_cache/
@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- gutmap-dashboard ---
+# Python's "lib/" rule above must not hide frontend source folders
+!site/src/lib/
+# Node / frontend
+node_modules/
+site/dist/
+.pnpm-store/
+playwright-report/
+test-results/
+# Generated data artefacts (built by the pipeline, never committed)
+data/processed/
+site/public/data/
+*.parquet
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+# Raw metadata is NOT published yet (owner decision 2026-12-18): keep it local only
+data/raw/*
+!data/raw/README.md
