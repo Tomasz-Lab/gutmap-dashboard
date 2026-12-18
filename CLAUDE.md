@@ -35,8 +35,8 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 - Docs updated: `docs/roadmap.md` status, `docs/development.md` for new commands, a new ADR for any architectural decision, `docs/data/` for data-rule changes. Keep this file current when commands or layout change.
 
 ## Commands
-Filled in as Phase 0 lands (see `docs/development.md`). Expected:
-- `uv run pytest`, `uv run ruff check`, `uv run mypy`, `uv run python -m pipeline build`
+See `docs/development.md` for details.
+- Python (repo root): `uv sync`, `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run python -m pipeline …`
 - `pnpm -C site dev | build | test | lint | typecheck | e2e`
 
 ## Conventions
