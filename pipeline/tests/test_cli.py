@@ -1,5 +1,6 @@
 import pytest
 
+from pipeline import __version__
 from pipeline.__main__ import main
 
 
@@ -12,4 +13,4 @@ def test_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exc:
         main(["--version"])
     assert exc.value.code == 0
-    assert "pipeline 0.0.0" in capsys.readouterr().out
+    assert f"pipeline {__version__}" in capsys.readouterr().out
