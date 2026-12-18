@@ -49,6 +49,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P1.5 | Output schema, Parquet + lookups writer, CLI | [#12](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/12) | ⬜ |
 | P1.6 | Data completeness report (local) | [#13](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/13) | ⬜ |
 | P1.7 | CI builds the synthetic dataset into the site | [#14](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/14) | ⬜ |
+| P1.8 | Local S3 emulator (moto) with bucket, CORS and synthetic data | [#57](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/57) | ⬜ |
+| P1.9 | Pipeline reads from and publishes to S3 | [#58](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/58) | ⬜ |
 
 ## Phase 2 – App shell & data loading
 
@@ -65,6 +67,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P2.3 | Filter engine core with tests | [#17](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/17) | ⬜ |
 | P2.4 | Summary counters | [#18](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/18) | ⬜ |
 | P2.5 | Playwright smoke test and performance budget in CI | [#19](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/19) | ⬜ |
+| P2.6 | Site loads data from a configurable URL (bundled / local S3 / AWS) | [#59](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/59) | ⬜ |
 
 ## Phase 3 – Filters
 
@@ -134,9 +137,11 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | B3 | Plots as filters (click and brush) | [#37](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/37) |
 | B4 | Age histogram split by sex | [#38](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/38) |
 | B5 | PR preview deploys | [#39](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/39) |
+| B6 | Go live on AWS: bucket, public `dashboard/` prefix, CORS, OIDC deploy role, optional CloudFront | [#60](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/60) |
 
 ## Open inputs from the project owner
 
 - Approve the health-status vocabulary (P1.4).
 - Decide when the raw data may be published (until then: only `data/synthetic/` is in the repo and deployed).
 - S3 layout, file sizes and MAG counts per sample (unblocks B1, B2).
+- AWS account details and approval to go live on S3 (B6). Local development uses the moto S3 emulator (ADR 0008).
