@@ -9,6 +9,8 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 - `docs/development.md` — setup, commands, branching and release how-to.
 - `docs/research.md` — why the stack was chosen.
 - `docs/data/output-schema.md` — the data contract between pipeline and site.
+- `docs/architecture.md` — filter engine, worker protocol and data flow in the site.
+- `docs/data/dictionary.md`, `docs/data/health-vocabulary.md` — normalisation rules and vocabularies (ADR 0009).
 
 ## Architecture (ADR 0002–0005)
 - **Fully static, client-side app on GitHub Pages. No backend, no paid services.**
