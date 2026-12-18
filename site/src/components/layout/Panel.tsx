@@ -1,0 +1,47 @@
+import { useId, type ReactNode } from 'react'
+import styles from './Panel.module.css'
+
+export interface PanelProps {
+  title: string
+  subtitle?: ReactNode
+  /** Controls in the panel header, right-aligned (e.g. a log/linear switch). */
+  actions?: ReactNode
+  children?: ReactNode
+  /** Stable hook for tests and later phases, e.g. `panel-map`. */
+  testId?: string
+  /** Heading level for the title; use 3 for panels inside a section that has its own h2. */
+  headingLevel?: 2 | 3
+  className?: string
+}
+
+/** Card with a titled header; the basic building block for map, plots and table. */
+export function Panel({
+  title,
+  subtitle,
+  actions,
+  children,
+  testId,
+  headingLevel = 2,
+  className,
+}: PanelProps) {
+  const titleId = useId()
+  const Heading = headingLevel === 2 ? 'h2' : 'h3'
+  return (
+    <section
+      className={[styles.panel, className].filter(Boolean).join(' ')}
+      aria-labelledby={titleId}
+      data-testid={testId}
+    >
+      <div className={styles.head}>
+        <div className={styles.titles}>
+          <Heading id={titleId} className={styles.title}>
+            {title}
+          </Heading>
+          {subtitle != null && <p className={styles.subtitle}>{subtitle}</p>}
+        </div>
+        {actions != null && <div className={styles.actions}>{actions}</div>}
+      </div>
+      <div className={styles.body}>{children}</div>
+    </section>
+  )
+}
