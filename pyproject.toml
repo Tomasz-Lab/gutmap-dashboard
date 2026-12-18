@@ -14,7 +14,12 @@ dependencies = [
 gutmap-pipeline = "pipeline.__main__:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pre-commit>=4.7.0",
+]
 
 [build-system]
 requires = ["hatchling"]

@@ -47,12 +47,18 @@ Vite + React + TypeScript (strict). Lint: oxlint; format: Prettier; unit tests: 
 | Dev server | `pnpm -C site dev` |
 | Frontend checks | `pnpm -C site lint` · `format:check` · `typecheck` · `test` · `e2e` · `build` |
 
+## Git hooks
+```bash
+uv run pre-commit install   # once per clone
+```
+Hooks: large-file and merge-conflict checks, YAML/JSON checks, end-of-file and whitespace fixes, ruff (lint + format), Prettier for `site/`, and a hard block on anything under `data/raw/` (real metadata).
+
 ## Continuous integration
 `.github/workflows/ci.yml` runs on every PR and push to `main`:
 - **pipeline** job: `uv sync --locked`, ruff check, ruff format check, mypy, pytest
 - **site** job: `pnpm install --frozen-lockfile`, oxlint, Prettier check, tsc, Vitest, build, Playwright e2e (report uploaded on failure)
 
-Both jobs are required checks on `main`. Run the same commands locally before pushing.
+Both jobs are required checks on `main`. `pr-title.yml` checks that PR titles follow Conventional Commits (the squash commit uses the PR title, and release-please reads it). Run the same commands locally before pushing.
 
 ## Workflow (ADR 0006)
 1. Take an issue from the current phase milestone and assign yourself.
