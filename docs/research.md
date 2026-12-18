@@ -10,7 +10,7 @@ Date: 2026-12-18. Outcome recorded in ADRs 0002–0006.
 - Team knows Python; another stack is fine if it serves the product better.
 
 ## The data
-97,279 rows × 36 columns, 21 MB CSV (`data/raw/`). As Parquet with dictionary encoding it is ~2–3 MB. Many fields are sparse (age 38%, BMI 18%, antibiotics 22%, sex 53%). This volume fits comfortably in a browser: scanning 100k rows × 10 filters on typed arrays takes a few milliseconds.
+97,279 rows × 36 columns, 21 MB CSV (real data, kept outside the repo). As Parquet with dictionary encoding it is ~2–3 MB. Many fields are sparse (age 38%, BMI 18%, antibiotics 22%, sex 53%). This volume fits comfortably in a browser: scanning 100k rows × 10 filters on typed arrays takes a few milliseconds.
 
 **Conclusion:** no database or API server is needed. All filtering can run in the client.
 

@@ -17,7 +17,7 @@ The app is versioned and deployed publicly and must stay validated and tested. W
 **Commits**: Conventional Commits (`feat`, `fix`, `docs`, `chore`, `ci`, `test`, `refactor`, `perf`; `!` or `BREAKING CHANGE:` for breaking changes). The squash-merge title must follow the same format.
 
 **CI (GitHub Actions, on every PR and push to `main`)**
-- Pipeline: `ruff check`, `ruff format --check`, `mypy`, `pytest` (on synthetic fixtures, incl. pandera schema checks).
+- Pipeline: `ruff check`, `ruff format --check`, `mypy`, `pytest` (on the synthetic dataset, incl. pandera schema checks).
 - Site: ESLint, Prettier check, `tsc --noEmit`, Vitest, `vite build`, Playwright smoke test against the built site, bundle-size budget.
 
 **Versioning and releases**
@@ -27,7 +27,7 @@ The app is versioned and deployed publicly and must stay validated and tested. W
 **Deploy**
 - Only a `v*` tag deploys to production (GitHub Pages) through the `deploy` workflow. Merges to `main` do not deploy.
 - Rollback: run the `deploy` workflow manually (`workflow_dispatch`) with an earlier tag.
-- Until the owner approves publishing the real data, deploys bundle a synthetic demo dataset.
+- Until the owner approves publishing the real data, deploys bundle the synthetic dataset.
 
 ## Consequences
 
