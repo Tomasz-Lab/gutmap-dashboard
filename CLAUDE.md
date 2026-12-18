@@ -8,6 +8,7 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 - `docs/adr/` — architecture decisions. Follow them; to change one, write a new ADR that supersedes it.
 - `docs/development.md` — setup, commands, branching and release how-to.
 - `docs/research.md` — why the stack was chosen.
+- `docs/data/output-schema.md` — the data contract between pipeline and site.
 
 ## Architecture (ADR 0002–0005)
 - **Fully static, client-side app on GitHub Pages. No backend, no paid services.**

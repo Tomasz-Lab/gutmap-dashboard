@@ -6,7 +6,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | Phase | Goal | Release | Status | Tracking |
 | --- | --- | --- | --- | --- |
-| Phase 0 – Foundations & delivery pipeline | Working repo skeleton and the full delivery path (PR → CI → release → deploy) before any feature work. | v0.0.1 | 🟨 | [#40](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/40) |
+| Phase 0 – Foundations & delivery pipeline | Working repo skeleton and the full delivery path (PR → CI → release → deploy) before any feature work. | v0.0.1 | ✅ | [#40](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/40) |
 | Phase 1 – Data pipeline | Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load. | v0.0.x | ⬜ | [#41](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/41) |
 | Phase 2 – App shell & data loading | The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters. | v0.0.x | ⬜ | [#42](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/42) |
 | Phase 3 – Filters | All v0.1 filters with live counts, chips, reset and shareable URLs. | v0.0.x | ⬜ | [#43](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/43) |
@@ -30,7 +30,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P0.4 | Release automation with release-please | [#4](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/4) | ✅ |
 | P0.5 | Deploy workflow: tag → GitHub Pages, manual rollback | [#5](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/5) | ✅ |
 | P0.6 | Repo hygiene: branch protection, templates, pre-commit | [#6](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/6) | ✅ |
-| P0.7 | First release v0.0.1 through the full flow | [#7](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/7) | ⬜ |
+| P0.7 | First release v0.0.1 through the full flow | [#7](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/7) | ✅ |
 
 ## Phase 1 – Data pipeline
 
