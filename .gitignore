@@ -241,3 +241,7 @@ site/public/data/
 .vscode/
 # Real metadata are NOT published (owner decision 2026-12-18): never commit them
 data/raw/
+
+# Small hand-made Parquet test fixtures are allowed
+!site/src/test/fixtures/*.parquet
+!pipeline/tests/fixtures/*.parquet

@@ -8,6 +8,7 @@ dependencies = [
     "polars>=1.0",
     "pyarrow>=17",
     "pandera[polars]>=0.20",
+    "pycountry>=26.2.16",
 ]
 
 [project.scripts]

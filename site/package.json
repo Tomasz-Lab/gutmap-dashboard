@@ -16,6 +16,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "hyparquet": "^1.35.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -27,6 +28,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "hyparquet-writer": "^0.18.10",
     "jsdom": "^31.3.0",
     "oxlint": "^1.97.0",
     "prettier": "^3.10.3",
