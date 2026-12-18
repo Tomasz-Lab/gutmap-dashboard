@@ -1,0 +1,143 @@
+/*
+ * Design tokens for the gutMAP dashboard.
+ *
+ * All colours, spacing, radii, type sizes and shadows used by components come from here.
+ * Components use CSS Modules and refer to these custom properties only, never raw values.
+ * Light theme is the default; dark theme follows the OS setting (prefers-color-scheme).
+ *
+ * Chart palettes (for ECharts in later phases) are colour-blind safe:
+ * - Categorical: Okabe & Ito (2008), "Color Universal Design". Distinguishable under
+ *   protanopia, deuteranopia and tritanopia. Use in this order; at most 7 categories,
+ *   then group the rest as "other". "unknown" always uses --chart-unknown (neutral grey),
+ *   never a categorical colour.
+ * - Sequential: viridis (9 steps, low -> high). Perceptually uniform and readable in
+ *   greyscale. Used for the choropleth map and any count-based colour scale.
+ * Read them in TypeScript with getComputedStyle(document.documentElement)
+ * .getPropertyValue('--chart-cat-1') so charts follow the same tokens.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.875rem;
+  --font-size-lg: 1rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.75rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+
+  /* Spacing scale (4 px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* Layout */
+  --layout-max-width: 100rem;
+  --layout-sidebar-width: 18rem;
+  --layout-header-height: 3.5rem;
+  --z-sticky: 10;
+  --z-drawer: 30;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Colours: light theme */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #f1f3f5;
+  --color-border: #e3e6ea;
+  --color-border-strong: #cdd2d8;
+  --color-text: #1a1d21;
+  --color-text-muted: #5b636d;
+  --color-text-subtle: #6b7280;
+  --color-accent: #3451d1;
+  --color-accent-hover: #2a43b3;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #eef1fd;
+  --color-focus: #3451d1;
+  --color-backdrop: rgb(15 18 23 / 0.4);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-md: 0 1px 3px rgb(16 24 40 / 0.08), 0 4px 12px rgb(16 24 40 / 0.05);
+  --shadow-lg: 0 8px 32px rgb(16 24 40 / 0.16);
+
+  /* Chart palette: categorical (Okabe-Ito, without black) */
+  --chart-cat-1: #0072b2; /* blue */
+  --chart-cat-2: #e69f00; /* orange */
+  --chart-cat-3: #009e73; /* bluish green */
+  --chart-cat-4: #cc79a7; /* reddish purple */
+  --chart-cat-5: #56b4e9; /* sky blue */
+  --chart-cat-6: #d55e00; /* vermillion */
+  --chart-cat-7: #f0e442; /* yellow (avoid for thin lines on light backgrounds) */
+  --chart-unknown: #a3a9b1; /* "unknown" / missing values */
+  --chart-empty: #e6e8eb; /* map: countries with no samples */
+
+  /* Chart palette: sequential (viridis, low -> high) */
+  --chart-seq-1: #440154;
+  --chart-seq-2: #472d7b;
+  --chart-seq-3: #3b528b;
+  --chart-seq-4: #2c728e;
+  --chart-seq-5: #21918c;
+  --chart-seq-6: #28ae80;
+  --chart-seq-7: #5ec962;
+  --chart-seq-8: #addc30;
+  --chart-seq-9: #fde725;
+
+  /* Chart chrome */
+  --chart-axis: #8a929c;
+  --chart-grid: #eceef1;
+  --chart-text: var(--color-text-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0e1014;
+    --color-surface: #16191e;
+    --color-surface-raised: #1c2026;
+    --color-surface-sunken: #121418;
+    --color-border: #2a2f37;
+    --color-border-strong: #3a414b;
+    --color-text: #e8eaed;
+    --color-text-muted: #a2aab4;
+    --color-text-subtle: #8d96a1;
+    --color-accent: #8ea2ff;
+    --color-accent-hover: #a9b8ff;
+    --color-accent-contrast: #0e1014;
+    --color-accent-soft: #1d2340;
+    --color-focus: #8ea2ff;
+    --color-backdrop: rgb(0 0 0 / 0.55);
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 1px 3px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.25);
+    --shadow-lg: 0 8px 32px rgb(0 0 0 / 0.5);
+
+    --chart-unknown: #6b727c;
+    --chart-empty: #2a2f37;
+    --chart-axis: #6f7782;
+    --chart-grid: #23272e;
+  }
+}
