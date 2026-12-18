@@ -1,0 +1,28 @@
+raw,label,group
+healthy,healthy,healthy
+healthy control,healthy,healthy
+control,control,healthy
+population-based,population-based cohort,population
+hypertension,hypertension,metabolic
+metabolic syndrome,metabolic syndrome,metabolic
+overweight,overweight,metabolic
+obese,obesity,metabolic
+prediabetes,prediabetes,metabolic
+type 1 diabetes,type 1 diabetes,metabolic
+type 2 diabetes,type 2 diabetes,metabolic
+inflammatory bowel disease,inflammatory bowel disease,gi_ibd
+ulcerative colitis,ulcerative colitis,gi_ibd
+crohn's disease,Crohn's disease,gi_ibd
+cirrhosis,liver cirrhosis,gi_ibd
+hiv,HIV infection,infection
+covid-19,COVID-19,infection
+clostridioides difficile infection,Clostridioides difficile infection,infection
+colorectal cancer,colorectal cancer,cancer
+adenoma,colorectal adenoma,cancer
+melanoma,melanoma,cancer
+multiple sclerosis,multiple sclerosis,neurological
+parkinson,Parkinson's disease,neurological
+anorexia nervosa,anorexia nervosa,neurological
+preterm infant,preterm infant,infant_preterm
+healthy preterm,healthy preterm infant,infant_preterm
+cystic fibrosis,cystic fibrosis,other_disease
