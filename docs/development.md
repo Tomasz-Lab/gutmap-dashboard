@@ -67,6 +67,8 @@ Both jobs are required checks on `main`. Run the same commands locally before pu
 - Pre-0.1: `feat`/`fix` both bump the patch (0.0.x). v0.1.0 is forced with a commit footer `Release-As: 0.1.0`.
 - PRs opened by GitHub Actions don't trigger CI by themselves, so the release workflow dispatches `ci.yml` on the release branch to give it the required checks.
 - When you are ready to ship, merge the release PR: release-please tags `vX.Y.Z` and creates the GitHub Release.
-- The tag triggers the `deploy` workflow → GitHub Pages.
-- Rollback: Actions → `deploy` → Run workflow → enter the earlier tag.
+- In the same Release workflow run, the new tag is built and deployed to GitHub Pages by the reusable `.github/workflows/deploy.yml` (tags created with `GITHUB_TOKEN` cannot trigger a separate workflow). Live site: https://tomasz-lab.github.io/gutmap-dashboard/
+- Deploy builds always check out a release tag; the footer shows that tag. Merges to `main` never deploy.
+- Rollback: `gh workflow run deploy.yml -f tag=v0.0.1` (or Actions → Deploy → Run workflow) with an earlier tag.
+- The `github-pages` environment only accepts deployments from `main` (the Release workflow) and `v*` tags.
 - Until real data are approved for publication, deploys contain the synthetic dataset only.
