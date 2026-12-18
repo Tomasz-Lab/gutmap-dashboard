@@ -7,8 +7,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | Phase | Goal | Release | Status | Tracking |
 | --- | --- | --- | --- | --- |
 | Phase 0 – Foundations & delivery pipeline | Working repo skeleton and the full delivery path (PR → CI → release → deploy) before any feature work. | v0.0.1 | ✅ | [#40](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/40) |
-| Phase 1 – Data pipeline | Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load. | v0.0.x | ⬜ | [#41](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/41) |
-| Phase 2 – App shell & data loading | The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters. | v0.0.x | ⬜ | [#42](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/42) |
+| Phase 1 – Data pipeline | Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load. | v0.0.x | 🟨 | [#41](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/41) |
+| Phase 2 – App shell & data loading | The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters. | v0.0.x | 🟨 | [#42](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/42) |
 | Phase 3 – Filters | All v0.1 filters with live counts, chips, reset and shareable URLs. | v0.0.x | ⬜ | [#43](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/43) |
 | Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | ⬜ | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
 | Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ⬜ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
@@ -43,7 +43,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
 | P1.1 | ~~Synthetic fixtures~~ — done: `data/synthetic/metadata_synthetic.csv` | [#8](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/8) | ✅ |
-| P1.2 | Normalise core fields and explicit unknowns | [#9](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/9) | ⬜ |
+| P1.2 | Normalise core fields and explicit unknowns | [#9](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/9) | ✅ |
 | P1.3 | Country → ISO3 and continent | [#10](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/10) | ⬜ |
 | P1.4 | Controlled vocabulary for health status (owner review) | [#11](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/11) | ⬜ |
 | P1.5 | Output schema, Parquet + lookups writer, CLI | [#12](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/12) | ⬜ |

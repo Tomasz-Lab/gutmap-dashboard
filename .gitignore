@@ -245,3 +245,7 @@ data/raw/
 # Small hand-made Parquet test fixtures are allowed
 !site/src/test/fixtures/*.parquet
 !pipeline/tests/fixtures/*.parquet
+
+# Claude Code agent worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json
