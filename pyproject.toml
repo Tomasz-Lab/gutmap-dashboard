@@ -1,6 +1,6 @@
 [project]
 name = "gutmap-pipeline"
-version = "0.0.0"
+dynamic = ["version"]
 description = "Data pipeline for the gutMAP dashboard: normalise, validate and export sample metadata."
 requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
@@ -19,6 +19,11 @@ dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# Version lives in pipeline/__init__.py (bumped by release-please); dynamic so uv.lock
+# does not change on every release.
+[tool.hatch.version]
+path = "pipeline/src/pipeline/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["pipeline/src/pipeline"]

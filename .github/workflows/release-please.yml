@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # A PR opened with GITHUB_TOKEN does not trigger the CI workflow, so the release PR
+      # would never get its required checks. workflow_dispatch is the documented exception:
+      # dispatch CI on the release branch so its head commit gets the checks.
+      - name: Run CI on the release PR
+        if: steps.rp.outputs.release_created != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          branch="release-please--branches--main"
+          if gh api "repos/$GH_REPO/branches/$branch" --silent 2>/dev/null; then
+            gh workflow run ci.yml --ref "$branch"
+          else
+            echo "No open release branch."
+          fi
