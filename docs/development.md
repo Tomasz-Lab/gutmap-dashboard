@@ -62,7 +62,11 @@ Both jobs are required checks on `main`. Run the same commands locally before pu
 5. Update docs in the same PR (roadmap status, this file, ADRs, `CLAUDE.md`).
 
 ## Releases and deploy (ADR 0006)
-- release-please keeps a "chore(main): release x.y.z" PR open. Merge it to tag and publish a release.
+- `.github/workflows/release-please.yml` runs on every push to `main`. release-please keeps a "chore(main): release x.y.z" PR open with the next version and `CHANGELOG.md`, computed from Conventional Commits since the last release.
+- One version for the whole repo: `version.txt` + `.release-please-manifest.json`, mirrored into `site/package.json` and `pipeline/src/pipeline/__init__.py` (`x-release-please-version` marker). Never bump versions by hand.
+- Pre-0.1: `feat`/`fix` both bump the patch (0.0.x). v0.1.0 is forced with a commit footer `Release-As: 0.1.0`.
+- PRs opened by GitHub Actions don't trigger CI by themselves, so the release workflow dispatches `ci.yml` on the release branch to give it the required checks.
+- When you are ready to ship, merge the release PR: release-please tags `vX.Y.Z` and creates the GitHub Release.
 - The tag triggers the `deploy` workflow → GitHub Pages.
 - Rollback: Actions → `deploy` → Run workflow → enter the earlier tag.
 - Until real data are approved for publication, deploys contain the synthetic dataset only.

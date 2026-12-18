@@ -27,7 +27,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P0.1 | Scaffold the Python pipeline project | [#1](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/1) | ✅ |
 | P0.2 | Scaffold the frontend (Vite + React + TypeScript) | [#2](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/2) | ✅ |
 | P0.3 | CI workflow for pipeline and site on every PR | [#3](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/3) | ✅ |
-| P0.4 | Release automation with release-please | [#4](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/4) | ⬜ |
+| P0.4 | Release automation with release-please | [#4](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/4) | ✅ |
 | P0.5 | Deploy workflow: tag → GitHub Pages, manual rollback | [#5](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/5) | ⬜ |
 | P0.6 | Repo hygiene: branch protection, templates, pre-commit | [#6](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/6) | ⬜ |
 | P0.7 | First release v0.0.1 through the full flow | [#7](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/7) | ⬜ |
