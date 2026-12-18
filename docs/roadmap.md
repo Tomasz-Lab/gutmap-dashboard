@@ -44,8 +44,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | --- | --- | --- | --- |
 | P1.1 | ~~Synthetic fixtures~~ — done: `data/synthetic/metadata_synthetic.csv` | [#8](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/8) | ✅ |
 | P1.2 | Normalise core fields and explicit unknowns | [#9](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/9) | ✅ |
-| P1.3 | Country → ISO3 and continent | [#10](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/10) | ⬜ |
-| P1.4 | Controlled vocabulary for health status (owner review) | [#11](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/11) | ⬜ |
+| P1.3 | Country → ISO3 and continent | [#10](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/10) | ✅ |
+| P1.4 | Controlled vocabulary for health status (owner review) | [#11](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/11) | ✅ |
 | P1.5 | Output schema, Parquet + lookups writer, CLI | [#12](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/12) | ⬜ |
 | P1.6 | Data completeness report (local) | [#13](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/13) | ⬜ |
 | P1.7 | CI builds the synthetic dataset into the site | [#14](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/14) | ⬜ |
@@ -62,9 +62,9 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
-| P2.1 | Layout and design system | [#15](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/15) | ⬜ |
-| P2.2 | Load Parquet in a Web Worker | [#16](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/16) | ⬜ |
-| P2.3 | Filter engine core with tests | [#17](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/17) | ⬜ |
+| P2.1 | Layout and design system | [#15](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/15) | ✅ |
+| P2.2 | Load Parquet in a Web Worker | [#16](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/16) | 🟨 |
+| P2.3 | Filter engine core with tests | [#17](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/17) | ✅ |
 | P2.4 | Summary counters | [#18](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/18) | ⬜ |
 | P2.5 | Playwright smoke test and performance budget in CI | [#19](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/19) | ⬜ |
 | P2.6 | Site loads data from a configurable URL (bundled / local S3 / AWS) | [#59](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/59) | ⬜ |

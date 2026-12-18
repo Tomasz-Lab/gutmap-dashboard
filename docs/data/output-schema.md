@@ -9,7 +9,7 @@ Default location: `site/public/data/` (git-ignored, built from `data/synthetic/m
 | File | Content |
 | --- | --- |
 | `manifest.json` | metadata about the build; on S3 also published as `dashboard/current.json` |
-| `samples.parquet` | one row per sequencing run, columns below; zstd, dictionary-encoded string columns |
+| `samples.parquet` | one row per sequencing run, columns below; **snappy** compression (hyparquet cannot read zstd without an extra codec), dictionary-encoded string columns |
 | `countries.json` | country lookup for the map and the grouped country filter |
 | `health.json` | health-status vocabulary (label → group) |
 | `columns.json` | column metadata for the table, filters and completeness bars |

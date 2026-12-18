@@ -1,6 +1,6 @@
 # Data dictionary
 
-How each column of `samples.parquet` is derived from the raw metadata. The column list and types are fixed in [output-schema.md](output-schema.md); this file documents the rules. Country and health columns are added by #10 and #11.
+How each column of `samples.parquet` is derived from the raw metadata. The column list and types are fixed in [output-schema.md](output-schema.md); this file documents the rules. Rules are also summarised in ADR 0009.
 
 ### Conventions
 - **cat**: whitespace stripped; missing, empty or unrecognised → the literal `unknown`. Never null or empty.
@@ -42,3 +42,14 @@ How each column of `samples.parquet` is derived from the raw metadata. The colum
 | `instrument_platform`, `instrument_model` | same | cat, original casing kept |
 | `read_count` | `spots` | int64, nullable; negative → null |
 | `base_count` | `bases` | int64, nullable; negative → null |
+
+### Geography
+**Country (`country`, `country_iso3`, `continent`).** The raw `country` value is matched (case-, accent- and whitespace-insensitive) against a generic world vocabulary in `pipeline/src/pipeline/vocab/countries.csv` (all ISO 3166-1 countries plus Kosovo) and the alias table `vocab/country_aliases.csv`. Matches use the display name, ISO short/official/common names, ISO2/ISO3 codes and aliases.
+- `country`: display name, Natural Earth admin-0 naming (e.g. `United States of America`, `South Korea`).
+- `country_iso3`: ISO 3166-1 alpha-3 (`XKX` for Kosovo); the map joins on it.
+- `continent`: `Africa`, `Asia`, `Europe`, `North America`, `South America`, `Oceania` (Antarctica counted as Oceania).
+- Empty or missing → `unknown` in all three columns.
+- A non-empty value that matches nothing fails the pipeline with a list of the unmapped values; fix it by adding a row to `country_aliases.csv` (never by editing the input).
+
+### Health status
+See [health-vocabulary.md](health-vocabulary.md) (owner-approved 2026-12-18). `health_status_raw` keeps the original value (null if empty); `health_label` and `health_group` come from `pipeline/src/pipeline/vocab/health.csv`, matched case-insensitively with whitespace collapsed. Empty → `unknown`/`unknown`. Unmapped values fail the pipeline; add them to the vocabulary (the owner allows committing the list of real labels, without any sample rows).
