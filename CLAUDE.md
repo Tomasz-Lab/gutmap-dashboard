@@ -14,6 +14,7 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 - `pipeline/` — Python 3.12 + uv, polars, pandera, pytest. Reads the metadata CSV (`data/synthetic/metadata_synthetic.csv` for now), normalises, validates, writes `samples.parquet` + small JSON lookups into `site/public/data/` (generated, git-ignored).
 - `site/` — TypeScript + React + Vite (pnpm, Node 24 LTS, oxlint, Prettier; ADR 0007). Parquet is read with hyparquet inside a Web Worker; filtering runs on dictionary-encoded typed arrays in that worker. Charts and the world map use Apache ECharts.
 - `docs/` — spec, roadmap, ADRs, data reports.
+- **Data storage (ADR 0008):** real data (metadata and gutMAP outputs) live in AWS S3, never in git. Code talks to S3 only through config (`AWS_ENDPOINT_URL`, bucket, `VITE_DATA_URL`). Locally and in CI, S3 is emulated with `moto` server on `localhost:4566` (no Docker, no AWS account).
 
 ## Data rules
 - One row per run (`run_accession` is the unique key). The pipeline must never drop rows; a test checks row count in == out.
