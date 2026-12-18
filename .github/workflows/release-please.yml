@@ -13,6 +13,8 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  pages: write
+  id-token: write
 
 jobs:
   release-please:
@@ -42,3 +44,14 @@ jobs:
           else
             echo "No open release PR."
           fi
+
+  deploy:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
