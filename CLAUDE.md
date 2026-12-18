@@ -12,7 +12,7 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 ## Architecture (ADR 0002–0005)
 - **Fully static, client-side app on GitHub Pages. No backend, no paid services.**
 - `pipeline/` — Python 3.12 + uv, polars, pandera, pytest. Reads the metadata CSV (`data/synthetic/metadata_synthetic.csv` for now), normalises, validates, writes `samples.parquet` + small JSON lookups into `site/public/data/` (generated, git-ignored).
-- `site/` — TypeScript + React + Vite (pnpm, Node 22). Parquet is read with hyparquet inside a Web Worker; filtering runs on dictionary-encoded typed arrays in that worker. Charts and the world map use Apache ECharts.
+- `site/` — TypeScript + React + Vite (pnpm, Node 24 LTS, oxlint, Prettier; ADR 0007). Parquet is read with hyparquet inside a Web Worker; filtering runs on dictionary-encoded typed arrays in that worker. Charts and the world map use Apache ECharts.
 - `docs/` — spec, roadmap, ADRs, data reports.
 
 ## Data rules
@@ -37,7 +37,7 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 ## Commands
 See `docs/development.md` for details.
 - Python (repo root): `uv sync`, `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run python -m pipeline …`
-- `pnpm -C site dev | build | test | lint | typecheck | e2e`
+- Frontend: `pnpm -C site dev | build | lint | format:check | typecheck | test | e2e` (Node 24 at `/opt/homebrew/opt/node@24/bin`, keg-only)
 
 ## Conventions
 - English for code, docs, issues, commits and PRs.
