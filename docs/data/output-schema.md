@@ -1,0 +1,96 @@
+# Dashboard data contract (schema version 1)
+
+The pipeline (`pipeline/`) produces these files; the site (`site/`) consumes them. Both sides code against this document. Changing it requires a PR that updates this file, the pandera schema and the site types together, and bumps `schema_version`.
+
+Default location: `site/public/data/` (git-ignored, built from `data/synthetic/metadata_synthetic.csv`). On S3: `dashboard/<data-version>/` (ADR 0008).
+
+## Files
+
+| File | Content |
+| --- | --- |
+| `manifest.json` | metadata about the build; on S3 also published as `dashboard/current.json` |
+| `samples.parquet` | one row per sequencing run, columns below; zstd, dictionary-encoded string columns |
+| `countries.json` | country lookup for the map and the grouped country filter |
+| `health.json` | health-status vocabulary (label → group) |
+| `columns.json` | column metadata for the table, filters and completeness bars |
+
+### `manifest.json`
+```json
+{
+  "schema_version": 1,
+  "data_version": "synthetic-2026-12-18",
+  "source": "synthetic",
+  "created_at": "2026-12-18T12:00:00Z",
+  "row_count": 5000,
+  "files": { "samples": "samples.parquet", "countries": "countries.json", "health": "health.json", "columns": "columns.json" }
+}
+```
+`source` is `synthetic` or `real`. File paths are relative to the manifest.
+
+## `samples.parquet` columns
+
+Conventions:
+- **cat** = categorical string. Missing → the literal string `unknown`. Never null, never empty.
+- **num** = numeric, nullable. Missing or implausible → null (shown as "unknown" in the UI).
+- **id/text** = free string, nullable where marked.
+
+| Column | Type | Group | Notes |
+| --- | --- | --- | --- |
+| `run_accession` | id, unique, not null | identity | primary key |
+| `sample_accession` | id | identity | |
+| `experiment_accession` | id | identity | |
+| `study_accession` | cat | identity | BioProject, e.g. `PRJEB…` |
+| `dataset` | cat | identity | display name of the study, e.g. `Author_2022 (PRJ…)` |
+| `cohort` | cat | identity | |
+| `paper_pmid` | text, nullable | identity | integer as string, no `.0` |
+| `subject_id` | text, nullable | identity | |
+| `timepoint` | text, nullable | identity | |
+| `pub_year` | num int16 | identity | |
+| `country` | cat | geography | display name (Natural Earth naming) |
+| `country_iso3` | cat | geography | ISO 3166-1 alpha-3; `unknown` if missing |
+| `continent` | cat | geography | `Africa`, `Asia`, `Europe`, `North America`, `South America`, `Oceania`, `unknown` |
+| `sex` | cat | host | `female`, `male`, `unknown` |
+| `age_years` | num float32 | host | normalised age in years (rules in `docs/data/dictionary.md`) |
+| `age_raw` | text, nullable | host | original value |
+| `age_unit` | cat | host | `years`, `months`, `days`, `days_of_life`, `gestational_weeks`, `unknown` |
+| `age_category` | cat | host | `newborn`, `infant`, `child`, `adolescent`, `adult`, `senior`, `unknown` (from source if present) |
+| `bmi` | num float32 | host | plausible range 10–80, else null |
+| `antibiotics` | cat | host | `yes`, `no`, `unknown` |
+| `health_status_raw` | text, nullable | host | original value |
+| `health_label` | cat | host | canonical label from `health.json` |
+| `health_group` | cat | host | group from `health.json` |
+| `disease_subtype` | cat | host | |
+| `diet`, `smoker`, `ever_smoker`, `alcohol`, `non_westernized`, `lifestyle`, `born_method`, `feeding_practice`, `premature` | cat | host (other) | normalised to lower-case/snake_case values + `unknown` |
+| `gestational_age_weeks` | num float32 | host (other) | |
+| `body_site` | cat | technical | |
+| `library_layout` | cat | technical | `PAIRED`, `SINGLE`, `unknown` |
+| `library_strategy` | cat | technical | |
+| `instrument_platform` | cat | technical | |
+| `instrument_model` | cat | technical | |
+| `read_count` | num int64 | technical | from `spots` (sequencing depth) |
+| `base_count` | num int64 | technical | from `bases` |
+
+Invariants (tested in the pipeline): row count equals the input row count; `run_accession` unique and not null; every cat column has no nulls or empty strings; every `country_iso3` other than `unknown` exists in `countries.json`; every `health_label` exists in `health.json`.
+
+## Lookups
+
+`countries.json`
+```json
+[{ "iso3": "SWE", "name": "Sweden", "continent": "Europe" }]
+```
+Contains every country present in the data (may contain more).
+
+`health.json`
+```json
+{
+  "groups": [{ "id": "healthy", "label": "Healthy / control" }],
+  "labels": [{ "label": "healthy", "group": "healthy" }]
+}
+```
+`groups` is ordered for display; `unknown` is always present as a group and a label.
+
+`columns.json`
+```json
+[{ "name": "age_years", "label": "Age", "kind": "num", "group": "host", "unit": "years", "filter": "range", "default_visible": true }]
+```
+`kind`: `id` | `text` | `cat` | `num`. `filter`: `checkbox` | `multiselect` | `range` | `none`. Order = default table column order.
