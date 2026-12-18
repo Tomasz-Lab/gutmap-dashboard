@@ -1,0 +1,33 @@
+name: Feature / task
+description: A unit of work from the roadmap or a new feature
+labels: ["type:feat"]
+body:
+  - type: input
+    id: roadmap
+    attributes:
+      label: Roadmap item
+      description: ID from docs/roadmap.md (e.g. P3.2), or "new"
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why is this needed? Link spec sections or ADRs.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks
+      value: "- [ ] "
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: "- [ ] \n- [ ] Lint, type-check, tests and build pass in CI"
+    validations:
+      required: true
+  - type: textarea
+    id: docs
+    attributes:
+      label: Docs to update
+      value: "- [ ] `docs/roadmap.md` status"

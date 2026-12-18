@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in the dashboard or pipeline does not work as expected
+labels: ["type:bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown in the page footer (e.g. v0.0.1)
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the page URL (it contains the filter state) if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behaviour
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
