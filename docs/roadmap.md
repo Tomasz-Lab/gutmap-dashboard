@@ -36,19 +36,19 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 **Goal:** Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load.
 
-**Exit criteria:** `uv run python -m pipeline build` turns the raw CSV into `samples.parquet` + JSON lookups with zero rows lost, all checks green; CI runs the same pipeline on synthetic fixtures and ships the demo dataset into the site build.
+**Exit criteria:** `uv run python -m pipeline build` turns the raw CSV into `samples.parquet` + JSON lookups with zero rows lost, all checks green; CI runs the same pipeline on the synthetic dataset and ships it into the site build.
 
 **Release:** v0.0.x
 
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
-| P1.1 | Synthetic fixtures mirroring the raw schema | [#8](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/8) | ⬜ |
+| P1.1 | ~~Synthetic fixtures~~ — done: `data/synthetic/metadata_synthetic.csv` | [#8](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/8) | ✅ |
 | P1.2 | Normalise core fields and explicit unknowns | [#9](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/9) | ⬜ |
 | P1.3 | Country → ISO3 and continent | [#10](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/10) | ⬜ |
 | P1.4 | Controlled vocabulary for health status (owner review) | [#11](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/11) | ⬜ |
 | P1.5 | Output schema, Parquet + lookups writer, CLI | [#12](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/12) | ⬜ |
 | P1.6 | Data completeness report (local) | [#13](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/13) | ⬜ |
-| P1.7 | CI builds the demo dataset into the site | [#14](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/14) | ⬜ |
+| P1.7 | CI builds the synthetic dataset into the site | [#14](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/14) | ⬜ |
 
 ## Phase 2 – App shell & data loading
 
@@ -138,5 +138,5 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 ## Open inputs from the project owner
 
 - Approve the health-status vocabulary (P1.4).
-- Decide when the raw data may be published (until then: nothing from `data/raw/` goes to GitHub, and deploys use demo data).
+- Decide when the raw data may be published (until then: only `data/synthetic/` is in the repo and deployed).
 - S3 layout, file sizes and MAG counts per sample (unblocks B1, B2).

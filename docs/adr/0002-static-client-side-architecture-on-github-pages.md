@@ -21,6 +21,6 @@ Build a fully static single-page app. A build-time pipeline produces the data fi
 
 - Zero hosting cost; load does not grow with users; served from a CDN with long-lived caching of content-hashed assets.
 - Initial load includes the data file, so its size must stay within a budget (target < 5 MB compressed).
-- Anything published on Pages is public. Real data may only be deployed after the owner approves publication; until then deploys use a synthetic demo dataset.
+- Anything published on Pages is public. Real data may only be deployed after the owner approves publication; until then deploys use the synthetic dataset in `data/synthetic/`.
 - Fallback: Cloudflare Pages (free, adds PR previews) can host the same build without code changes.
 - Growth path: if data grows to millions of rows, revisit with DuckDB-WASM/Mosaic or pre-aggregated tiles (new ADR).

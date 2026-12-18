@@ -239,6 +239,5 @@ site/public/data/
 .DS_Store
 .idea/
 .vscode/
-# Raw metadata is NOT published yet (owner decision 2026-12-18): keep it local only
-data/raw/*
-!data/raw/README.md
+# Real metadata are NOT published (owner decision 2026-12-18): never commit them
+data/raw/

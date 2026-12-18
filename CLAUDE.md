@@ -11,7 +11,7 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 
 ## Architecture (ADR 0002–0005)
 - **Fully static, client-side app on GitHub Pages. No backend, no paid services.**
-- `pipeline/` — Python 3.12 + uv, polars, pandera, pytest. Reads `data/raw/*.csv`, normalises, validates, writes `samples.parquet` + small JSON lookups into `site/public/data/` (generated, git-ignored).
+- `pipeline/` — Python 3.12 + uv, polars, pandera, pytest. Reads the metadata CSV (`data/synthetic/metadata_synthetic.csv` for now), normalises, validates, writes `samples.parquet` + small JSON lookups into `site/public/data/` (generated, git-ignored).
 - `site/` — TypeScript + React + Vite (pnpm, Node 22). Parquet is read with hyparquet inside a Web Worker; filtering runs on dictionary-encoded typed arrays in that worker. Charts and the world map use Apache ECharts.
 - `docs/` — spec, roadmap, ADRs, data reports.
 
@@ -19,8 +19,8 @@ Static web dashboard to browse and filter the metadata of ~97k uniformly process
 - One row per run (`run_accession` is the unique key). The pipeline must never drop rows; a test checks row count in == out.
 - Empty / missing values become an explicit `unknown` (categoricals) or null with an "include unknown" option (numerics). Filters, plots and counters always show unknown — never hide it silently.
 - Age is normalised to years (raw value and unit are kept). Health status keeps the raw value plus a controlled-vocabulary group.
-- **The raw data are not public yet.** `data/raw/*` is git-ignored: never commit, push or upload it, or files derived from it (Parquet, JSON, row-level reports), to GitHub — repo, issues, PRs, CI artifacts or Pages — until the project owner says so. Tests and CI use synthetic fixtures in `pipeline/tests/fixtures/`. Deploying real data needs the owner's explicit go-ahead.
-- `data/raw/` is input only; never edit it by hand. Changes to normalisation rules go into code + tests + `docs/data/`.
+- **Only synthetic data in the repo for now.** `data/synthetic/metadata_synthetic.csv` (5,000 fake rows, same 36 columns as the real gutMAP metadata, fake accessions `SRRSYN…`/`PRJSYN…`) is used for development, tests, CI and deploys. The real metadata are not public: never commit or upload them or anything derived from them (`data/raw/` stays git-ignored as a safety net) until the project owner says so.
+- Input CSVs are never edited by hand. Changes to normalisation rules go into code + tests + `docs/data/`.
 
 ## Workflow (ADR 0006) — mandatory
 1. Every change belongs to a GitHub issue (`Tomasz-Lab/gutmap-dashboard`). Pick issues from the current phase milestone.
