@@ -88,3 +88,10 @@ def test_health_lookup_shape() -> None:
     group_order = [g["id"] for g in lookup["groups"]]
     positions = [group_order.index(entry["group"]) for entry in lookup["labels"]]
     assert positions == sorted(positions)
+
+
+def test_all_empty_input() -> None:
+    out = normalise_health(_frame(None, "", " "))
+    assert out.get_column("health_status_raw").null_count() == 3
+    assert set(out.get_column("health_label")) == {"unknown"}
+    assert set(out.get_column("health_group")) == {"unknown"}
