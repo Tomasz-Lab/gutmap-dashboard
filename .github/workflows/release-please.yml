@@ -36,9 +36,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          branch="release-please--branches--main"
-          if gh api "repos/$GH_REPO/branches/$branch" --silent 2>/dev/null; then
+          branch=$(gh pr list --label "autorelease: pending" --state open --json headRefName --jq '.[0].headRefName')
+          if [ -n "$branch" ]; then
             gh workflow run ci.yml --ref "$branch"
           else
-            echo "No open release branch."
+            echo "No open release PR."
           fi
