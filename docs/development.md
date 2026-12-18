@@ -1,0 +1,45 @@
+# Development guide
+
+This guide grows with each phase. Commands marked *(Phase N)* don't exist yet.
+
+## Repository layout
+
+```
+CLAUDE.md            context and rules for AI coding sessions
+data/raw/            raw metadata CSV — local only, git-ignored, never uploaded
+docs/                spec, roadmap, research, ADRs, data docs
+pipeline/            Python data pipeline (Phase 0/1)
+site/                TypeScript + React + Vite web app (Phase 0+)
+.github/workflows/   CI, release-please, deploy (Phase 0)
+```
+
+## Prerequisites
+- Python 3.12 + [uv](https://docs.astral.sh/uv/)
+- Node.js 22 LTS + pnpm (`brew install node@22 && corepack enable`) *(Phase 0)*
+- GitHub CLI `gh`
+
+## Raw data
+Put `metadata_gutmap_covered_noMMP.csv` into `data/raw/`. It is git-ignored and must not be committed, pushed or uploaded anywhere (including issues, PRs, CI artifacts and GitHub Pages) until the project owner approves publication. Tests and CI use synthetic fixtures.
+
+## Commands *(Phase 0/1)*
+
+| Task | Command |
+| --- | --- |
+| Python tests / lint / types | `uv run pytest` · `uv run ruff check` · `uv run mypy` |
+| Build data | `uv run python -m pipeline build --input data/raw/… --out site/public/data` |
+| Data report (local) | `uv run python -m pipeline report` |
+| Dev server | `pnpm -C site dev` |
+| Frontend checks | `pnpm -C site lint` · `typecheck` · `test` · `e2e` · `build` |
+
+## Workflow (ADR 0006)
+1. Take an issue from the current phase milestone and assign yourself.
+2. `git switch main && git pull && git switch -c feat/<issue>-<short-name>`
+3. Commit in Conventional Commits style; push early.
+4. `gh pr create --fill` with `Closes #<issue>` in the body; CI must be green; squash-merge.
+5. Update docs in the same PR (roadmap status, this file, ADRs, `CLAUDE.md`).
+
+## Releases and deploy (ADR 0006)
+- release-please keeps a "chore(main): release x.y.z" PR open. Merge it to tag and publish a release.
+- The tag triggers the `deploy` workflow → GitHub Pages.
+- Rollback: Actions → `deploy` → Run workflow → enter the earlier tag.
+- Until real data are approved for publication, deploys contain the synthetic demo dataset only.
