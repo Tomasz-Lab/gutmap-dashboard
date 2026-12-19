@@ -1,6 +1,7 @@
 // Worker-side message handling, independent of the Worker global so it can be unit-tested.
 import { createFilterEngine, knownExtent, transferables, type FilterEngine } from '../engine'
 import type { DataLoader } from './loader'
+import { createRowSource, type RowSource } from './rows'
 import type { ColumnInfo, DatasetInfo, WorkerRequest, WorkerResponse } from './protocol'
 
 export type Post = (message: WorkerResponse, transfer?: Transferable[]) => void
@@ -15,6 +16,10 @@ export function createWorkerHandler(
   makeLoader: (baseUrl: string, versioned: boolean) => DataLoader,
 ): (request: WorkerRequest) => Promise<void> {
   let engine: FilterEngine | null = null
+  let rowSource: RowSource | null = null
+  // The latest selection, kept because `results.selection` is transferred to the main thread.
+  let selection: Uint32Array | null = null
+  let selectionId = 0
 
   return async (request) => {
     const { id } = request
@@ -25,6 +30,8 @@ export function createWorkerHandler(
           post({ type: 'progress', id, progress }),
         )
         engine = createFilterEngine(data.dataset)
+        rowSource = createRowSource(data.dataset)
+        selection = null
         const columns: ColumnInfo[] = data.dataset.columns.map((c) => {
           if (c.kind === 'cat') return { name: c.name, kind: c.kind, values: c.values }
           if (c.kind === 'num') {
@@ -46,7 +53,19 @@ export function createWorkerHandler(
       } else if (request.type === 'setFilters') {
         if (!engine) throw new Error('setFilters before the data finished loading')
         const results = engine.evaluate(request.filters, request.options)
+        selection = results.selection.slice()
+        selectionId = id
         post({ type: 'results', id, results }, transferables(results))
+      } else if (request.type === 'getRows') {
+        if (!rowSource || !selection) throw new Error('getRows before the first results')
+        const { offset, limit, columns, sort } = request
+        const rows = rowSource.rows(selection, offset, limit, columns, sort)
+        post({ type: 'rows', id, selectionId, offset, total: selection.length, rows })
+      } else if (request.type === 'exportSelection') {
+        if (!rowSource || !selection) throw new Error('export before the first results')
+        const text = rowSource.export(selection, request.format, request.columns, request.sort)
+        const buffer = new TextEncoder().encode(text).buffer as ArrayBuffer
+        post({ type: 'exported', id, selectionId, rowCount: selection.length, buffer }, [buffer])
       } else {
         throw new Error(`unknown request ${(request as { type: string }).type}`)
       }

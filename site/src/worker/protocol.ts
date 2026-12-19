@@ -1,6 +1,7 @@
 // Typed message protocol between the main thread and the data worker.
 import type { ColumnKind, EvaluateOptions, FilterState, Results } from '../engine'
 import type { ColumnMeta, Country, HealthVocabulary, LoadProgress, Manifest } from './loader'
+import type { CellValue, ExportFormat, RowsSort } from './rows'
 
 /** What the UI needs to know about one column (no row data). */
 export interface ColumnInfo {
@@ -27,9 +28,43 @@ export type WorkerRequest =
   /** `versioned`: `baseUrl` is a bucket prefix with `current.json` (see `ParquetLoaderOptions`). */
   | { type: 'load'; id: number; baseUrl: string; versioned?: boolean }
   | { type: 'setFilters'; id: number; filters: FilterState; options?: EvaluateOptions }
+  /** Rows `offset … offset + limit` of the current selection, optionally sorted (#31). */
+  | {
+      type: 'getRows'
+      id: number
+      offset: number
+      limit: number
+      columns: string[]
+      sort?: RowsSort | null
+    }
+  /** The current selection as a file (#32); `columns` apply to `metadata-csv` only. */
+  | {
+      type: 'exportSelection'
+      id: number
+      format: ExportFormat
+      columns?: string[]
+      sort?: RowsSort | null
+    }
 
 export type WorkerResponse =
   | { type: 'progress'; id: number; progress: LoadProgress }
   | { type: 'loaded'; id: number; info: DatasetInfo }
   | { type: 'results'; id: number; results: Results }
+  /** `selectionId`: id of the `setFilters` request whose selection the rows come from. */
+  | {
+      type: 'rows'
+      id: number
+      selectionId: number
+      offset: number
+      total: number
+      rows: CellValue[][]
+    }
+  /** UTF-8 bytes of the file (transferred); `rowCount` = data rows written (no header). */
+  | {
+      type: 'exported'
+      id: number
+      selectionId: number
+      rowCount: number
+      buffer: ArrayBuffer
+    }
   | { type: 'error'; id: number; message: string }

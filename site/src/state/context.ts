@@ -2,6 +2,7 @@ import { createContext } from 'react'
 import type { FieldFilter } from '../engine'
 import type { Country, HealthVocabulary, ColumnMeta } from '../worker/loader'
 import type { ColumnInfo } from '../worker/protocol'
+import type { SelectionQueries } from './queries'
 import type { DashboardState } from './store'
 
 /** Lookups shipped next to `samples.parquet` (docs/data/output-schema.md). */
@@ -13,7 +14,7 @@ export interface DashboardLookups {
 }
 
 /** What `useDashboard()` returns. */
-export interface DashboardValue extends DashboardState {
+export interface DashboardValue extends DashboardState, SelectionQueries {
   /** Set or clear (`null`) the filter of one field; other fields keep theirs. */
   setFieldFilter(field: string, filter: FieldFilter | null): void
   /** Clear every filter. */

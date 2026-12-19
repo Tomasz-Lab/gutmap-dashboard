@@ -1,0 +1,144 @@
+.scroll {
+  position: relative;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overscroll-behavior: contain;
+  font-size: var(--font-size-sm);
+}
+
+.table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-sunken);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.headRow,
+.row {
+  display: grid;
+  grid-template-columns: var(--table-columns);
+}
+
+.th {
+  min-width: 0;
+}
+
+.sortButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  cursor: pointer;
+}
+
+.th.end .sortButton {
+  flex-direction: row-reverse;
+  text-align: end;
+}
+
+.sortButton:hover {
+  background: color-mix(in srgb, var(--color-border) 45%, transparent);
+}
+
+.sortButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.headerText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sortIcon {
+  flex: none;
+  color: var(--color-text-subtle);
+  font-size: 0.7em;
+}
+
+.sortIcon[data-dir='none'] {
+  opacity: 0;
+}
+
+.sortButton:hover .sortIcon,
+.sortButton:focus-visible .sortIcon {
+  opacity: 1;
+}
+
+.sortIcon:not([data-dir='none']) {
+  color: var(--color-accent);
+}
+
+.body {
+  position: relative;
+}
+
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.alt {
+  background: color-mix(in srgb, var(--color-surface-sunken) 55%, transparent);
+}
+
+.row:hover {
+  background: var(--color-accent-soft);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.end {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.skeleton {
+  display: block;
+  width: 70%;
+  height: 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.empty {
+  position: absolute;
+  inset: 2.25rem 0 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+}
