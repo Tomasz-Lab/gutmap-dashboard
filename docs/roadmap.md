@@ -2,17 +2,17 @@
 
 The dashboard is built in phases. Each phase is a GitHub milestone with a tracking issue (`epic`) and task issues; a phase is done when its exit criteria are met, docs are updated and the work is merged on `main`. Work only on the current phase. Source of truth for behaviour: `docs/spec.md`; decisions: `docs/adr/`.
 
-Status legend: ⬜ not started · 🟨 in progress (for P3.x/P5.x: components merged, wiring pending) · ✅ done
+Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | Phase | Goal | Release | Status | Tracking |
 | --- | --- | --- | --- | --- |
 | Phase 0 – Foundations & delivery pipeline | Working repo skeleton and the full delivery path (PR → CI → release → deploy) before any feature work. | v0.0.1 | ✅ | [#40](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/40) |
-| Phase 1 – Data pipeline | Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load. | v0.0.x | 🟨 | [#41](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/41) |
+| Phase 1 – Data pipeline | Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load. | v0.0.x | ✅ | [#41](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/41) |
 | Phase 2 – App shell & data loading | The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters. | v0.0.x | 🟨 | [#42](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/42) |
-| Phase 3 – Filters | All v0.1 filters with live counts, chips, reset and shareable URLs. | v0.0.x | 🟨 | [#43](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/43) |
-| Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | 🟨 | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
-| Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | 🟨 | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
-| Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ⬜ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
+| Phase 3 – Filters | All v0.1 filters with live counts, chips, reset and shareable URLs. | v0.0.x | ✅ | [#43](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/43) |
+| Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | ✅ | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
+| Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ✅ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
+| Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | 🟨 | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
 
 ## Phase 0 – Foundations & delivery pipeline
 
@@ -49,8 +49,8 @@ Status legend: ⬜ not started · 🟨 in progress (for P3.x/P5.x: components me
 | P1.5 | Output schema, Parquet + lookups writer, CLI | [#12](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/12) | ✅ |
 | P1.6 | Data completeness report (local) | [#13](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/13) | ✅ |
 | P1.7 | CI builds the synthetic dataset into the site | [#14](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/14) | ✅ |
-| P1.8 | Local S3 emulator (moto) with bucket, CORS and synthetic data | [#57](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/57) | ⬜ |
-| P1.9 | Pipeline reads from and publishes to S3 | [#58](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/58) | ⬜ |
+| P1.8 | Local S3 emulator (moto) with bucket, CORS and synthetic data | [#57](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/57) | ✅ |
+| P1.9 | Pipeline reads from and publishes to S3 | [#58](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/58) | ✅ |
 
 ## Phase 2 – App shell & data loading
 
@@ -79,11 +79,11 @@ Status legend: ⬜ not started · 🟨 in progress (for P3.x/P5.x: components me
 
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
-| P3.1 | Checkbox filters: sex, antibiotics | [#20](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/20) | 🟨 |
-| P3.2 | Range filters: age, BMI, sequencing depth | [#21](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/21) | 🟨 |
-| P3.3 | Searchable multi-selects: continent/country, health state, study | [#22](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/22) | 🟨 |
-| P3.4 | Live counter, filter chips, Reset all | [#23](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/23) | ⬜ |
-| P3.5 | Filter state in the URL | [#24](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/24) | ⬜ |
+| P3.1 | Checkbox filters: sex, antibiotics | [#20](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/20) | ✅ |
+| P3.2 | Range filters: age, BMI, sequencing depth | [#21](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/21) | ✅ |
+| P3.3 | Searchable multi-selects: continent/country, health state, study | [#22](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/22) | ✅ |
+| P3.4 | Live counter, filter chips, Reset all | [#23](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/23) | ✅ |
+| P3.5 | Filter state in the URL | [#24](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/24) | ✅ |
 
 ## Phase 4 – World map
 
@@ -97,7 +97,7 @@ Status legend: ⬜ not started · 🟨 in progress (for P3.x/P5.x: components me
 | --- | --- | --- | --- |
 | P4.1 | Choropleth with Natural Earth geometry | [#25](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/25) | ✅ |
 | P4.2 | Map labels, tooltip, zoom and pan | [#26](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/26) | ✅ |
-| P4.3 | Map as country filter | [#27](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/27) | ⬜ |
+| P4.3 | Map as country filter | [#27](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/27) | ✅ |
 
 ## Phase 5 – Plots & completeness
 
@@ -109,9 +109,9 @@ Status legend: ⬜ not started · 🟨 in progress (for P3.x/P5.x: components me
 
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
-| P5.1 | Histograms: age, BMI, sequencing depth | [#28](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/28) | 🟨 |
-| P5.2 | Bar charts: health state, study, sex, antibiotics | [#29](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/29) | 🟨 |
-| P5.3 | Metadata completeness bars | [#30](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/30) | 🟨 |
+| P5.1 | Histograms: age, BMI, sequencing depth | [#28](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/28) | ✅ |
+| P5.2 | Bar charts: health state, study, sex, antibiotics | [#29](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/29) | ✅ |
+| P5.3 | Metadata completeness bars | [#30](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/30) | ✅ |
 
 ## Phase 6 – Sample table, export & v0.1.0
 
@@ -123,9 +123,10 @@ Status legend: ⬜ not started · 🟨 in progress (for P3.x/P5.x: components me
 
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
-| P6.1 | Sample table with sorting, paging and column picker | [#31](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/31) | ⬜ |
-| P6.2 | Export bar: sample IDs and metadata | [#32](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/32) | ⬜ |
+| P6.1 | Sample table with sorting, paging and column picker | [#31](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/31) | ✅ |
+| P6.2 | Export bar: sample IDs and metadata | [#32](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/32) | ✅ |
 | P6.3 | Accessibility and performance pass | [#33](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/33) | ⬜ |
+| P6.5 | Study filter: PubMed link per study | [#89](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/89) | ⬜ |
 | P6.4 | User guide and release v0.1.0 | [#34](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/34) | ⬜ |
 
 ## Backlog (v0.2+)

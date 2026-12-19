@@ -46,17 +46,43 @@ pnpm -C site dev
 Without it the page shows "The data could not be loaded" with a Retry button. CI and the deploy workflow run the same build on the synthetic CSV.
 
 ### Loading data from S3 (`VITE_DATA_URL`)
-`VITE_DATA_URL` is read at build time. Unset, the site uses the bundled data under `<base>data/`. Set it to a bucket prefix to read `current.json` there and the versioned files under `<prefix><data_version>/` (without `current.json` it reads `<prefix>manifest.json`). The server must send CORS headers for the site's origin. The local S3 emulator (ADR 0008) arrives with #57.
+`VITE_DATA_URL` is read at build time. Unset, the site uses the bundled data under `<base>data/`. Set it to a bucket prefix to read `current.json` there and the versioned files under `<prefix><data_version>/` (without `current.json` it reads `<prefix>manifest.json`). The server must send CORS headers for the site's origin. See the local emulator below.
+
+### Local S3 emulator (moto)
+Real data live in S3 (ADR 0008). Locally and in CI, S3 is emulated by moto: no Docker, no AWS account, data kept in memory.
+```bash
+uv run python -m pipeline s3-local            # http://localhost:4566, bucket gutmap-dev; Ctrl-C to stop
+uv run python -m pipeline s3-local --publish  # also build + publish the dashboard data
+VITE_DATA_URL=http://localhost:4566/gutmap-dev/dashboard/ pnpm -C site dev
+```
+`s3-local` creates the bucket with CORS (GET/HEAD from `localhost:5173`, `localhost:4173` and `*`, emulator only), public read on `dashboard/*`, and uploads the synthetic CSV to `metadata/source/synthetic/metadata.csv`. Options: `--port`, `--bucket` (default `$GUTMAP_BUCKET` or `gutmap-dev`).
+
+Other tools talk to it through the standard AWS env (no config files, no real credentials):
+```bash
+export AWS_ENDPOINT_URL=http://localhost:4566 GUTMAP_BUCKET=gutmap-dev
+export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1
+```
+In pytest use the `s3_client` (in-process `mock_aws`) or `moto_endpoint` (HTTP server on a free port) fixtures from `pipeline/tests/conftest.py`. E2E against the emulator: `pnpm -C site exec playwright test -c playwright.s3.config.ts` (starts the emulator and its own build on port 4174; also runs in CI).
+
+### Reading from and publishing to S3
+`build` and `report` accept `--input s3://bucket/key`. `publish` uploads a built data folder:
+- files go to `s3://<bucket>/<prefix><data_version>/` with `Cache-Control: public, max-age=31536000, immutable`;
+- `<prefix>current.json` is written last, with `no-cache`.
+
+Defaults: bucket `$GUTMAP_BUCKET`, prefix `dashboard/`, version from `manifest.json`. Versions are immutable (`--overwrite` to force) and must match `[A-Za-z0-9._-]+`. Endpoint and credentials come only from the standard AWS env (`AWS_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`). The emulator's bucket policy is local-only: a real bucket gets its own public-read policy and CORS for the Pages origin when going live (#60).
 
 ## Commands
 
 | Task | Command |
 | --- | --- |
 | Python tests / lint / format / types | `uv run pytest` · `uv run ruff check` · `uv run ruff format --check` · `uv run mypy` |
-| Build data | `uv run python -m pipeline build` (synthetic CSV → `site/public/data`); options `--input PATH --out DIR --data-version V --source synthetic\|real` |
+| Build data | `uv run python -m pipeline build` (synthetic CSV → `site/public/data`); options `--input PATH|s3://bucket/key --out DIR --data-version V --source synthetic\|real` |
 | Data report | `uv run python -m pipeline report [--input PATH] [--out FILE]` → `data/processed/report.md` (git-ignored) |
+| Local S3 | `uv run python -m pipeline s3-local [--port 4566] [--bucket gutmap-dev] [--publish]` |
+| Publish data | `uv run python -m pipeline publish --data-dir site/public/data [--bucket B] [--prefix dashboard/] [--data-version V] [--overwrite]` |
 | Dev server | `pnpm -C site dev` |
 | Frontend checks | `pnpm -C site lint` · `format:check` · `typecheck` · `test` · `e2e` · `build` |
+| E2E against local S3 | `pnpm -C site exec playwright test -c playwright.s3.config.ts` |
 
 ## Git hooks
 ```bash
