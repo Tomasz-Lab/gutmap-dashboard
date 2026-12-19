@@ -48,6 +48,12 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
           cache-dependency-path: site/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v10.4.2 # no floating major tag upstream
+      # Only synthetic data are deployed until the owner approves real data (CLAUDE.md).
+      - name: Build demo data (synthetic)
+        run: |
+          uv sync --locked
+          uv run python -m pipeline build --out site/public/data --source synthetic
       - id: pages
         uses: actions/configure-pages@v6
       - name: Build

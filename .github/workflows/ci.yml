@@ -51,6 +51,14 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
           cache-dependency-path: site/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v10.4.2 # no floating major tag upstream
+        with:
+          enable-cache: true
+      - name: Build demo data (synthetic)
+        working-directory: .
+        run: |
+          uv sync --locked
+          uv run python -m pipeline build --out site/public/data
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Lint
