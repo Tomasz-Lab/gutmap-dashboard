@@ -9,6 +9,7 @@ dependencies = [
     "pyarrow>=17",
     "pandera[polars]>=0.20",
     "pycountry>=26.2.16",
+    "boto3>=1.45.5",
 ]
 
 [project.scripts]
@@ -20,6 +21,7 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pre-commit>=4.7.0",
+    "moto[server]>=5.2.7",
 ]
 
 [build-system]
@@ -51,3 +53,8 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "N"]
 python_version = "3.12"
 strict = true
 files = ["pipeline/src", "pipeline/tests"]
+
+# boto3/botocore ship no type hints (moto does); the S3 client is used as `Any`.
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true

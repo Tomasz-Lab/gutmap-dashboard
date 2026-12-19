@@ -53,6 +53,27 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument(
         "--out", type=Path, default=DEFAULT_REPORT, help="report file (default: %(default)s)"
     )
+
+    from pipeline.s3 import default_bucket
+    from pipeline.s3local import DEFAULT_PORT
+
+    s3_local = commands.add_parser(
+        "s3-local",
+        help="run a local S3 emulator (moto) with the synthetic data",
+        description=(
+            "Start moto on 127.0.0.1:PORT, create the bucket with CORS and a public-read "
+            "dashboard/ prefix, upload the synthetic metadata, and serve until Ctrl-C. "
+            "Development only; data is kept in memory."
+        ),
+    )
+    s3_local.add_argument(
+        "--port", type=int, default=DEFAULT_PORT, help="port (default: %(default)s)"
+    )
+    s3_local.add_argument(
+        "--bucket",
+        default=default_bucket(),
+        help="bucket name (default: $GUTMAP_BUCKET or %(default)s)",
+    )
     return parser
 
 
@@ -84,6 +105,12 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _s3_local(args: argparse.Namespace) -> int:
+    from pipeline.s3local import run
+
+    return run(args.port, args.bucket)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -91,6 +118,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _build(args)
     if args.command == "report":
         return _report(args)
+    if args.command == "s3-local":
+        return _s3_local(args)
     parser.print_help()
     return 0
 
