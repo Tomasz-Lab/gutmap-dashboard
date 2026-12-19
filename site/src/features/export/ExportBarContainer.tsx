@@ -80,15 +80,9 @@ export function ExportBarContainer() {
           <option value="all">All columns ({allColumns.length})</option>
         </select>
       </div>
+      {/* Disabled buttons get no pointer events, so the wrapper carries the hover tooltip. */}
       <span className={styles.tooltipWrap}>
-        <Button
-          size="sm"
-          variant="primary"
-          className={styles.inert}
-          aria-disabled="true"
-          aria-describedby={hintId}
-          onClick={(e) => e.preventDefault()}
-        >
+        <Button size="sm" variant="primary" disabled aria-describedby={hintId}>
           Download command
         </Button>
         <span id={hintId} role="tooltip" className={styles.tooltip}>

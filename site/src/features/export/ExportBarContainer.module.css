@@ -26,11 +26,6 @@
   outline-offset: 1px;
 }
 
-.inert {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
 .tooltipWrap {
   position: relative;
   display: inline-flex;
