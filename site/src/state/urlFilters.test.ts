@@ -88,6 +88,12 @@ describe('URL filter decoding', () => {
     })
   })
 
+  it('reads exponents with a plus sign in ranges', () => {
+    expect(decodeFilters('?v=1&depth=1e+6-2.5e%2B9')).toEqual({
+      read_count: { kind: 'range', min: 1e6, max: 2.5e9, includeUnknown: false },
+    })
+  })
+
   it('drops ranges that do not filter (no bounds, unknown kept)', () => {
     expect(decodeFilters('?v=1&age=-~u')).toEqual({})
     expect(decodeFilters('?v=1&age=-')).toEqual({

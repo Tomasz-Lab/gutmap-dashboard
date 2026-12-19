@@ -42,9 +42,10 @@ function encodeValue(value: string): string {
   return encodeURIComponent(value)
 }
 
-function decodeComponent(text: string): string | null {
+/** Decodes a query component; `+` is a space in set values but an exponent sign in ranges. */
+function decodeComponent(text: string, plusIsSpace = true): string | null {
   try {
-    return decodeURIComponent(text.replaceAll('+', ' '))
+    return decodeURIComponent(plusIsSpace ? text.replaceAll('+', ' ') : text)
   } catch {
     return null
   }
@@ -125,7 +126,7 @@ export function decodeFilters(search: string): FilterState {
     const spec = BY_KEY.get(decodeComponent(rawKey) ?? '')
     if (!spec || filters[spec.field]) continue
     if (spec.kind === 'range') {
-      const range = decodeRange(decodeComponent(raw) ?? '')
+      const range = decodeRange(decodeComponent(raw, false) ?? '')
       if (range && isActive(range)) filters[spec.field] = range
     } else {
       const values: string[] = []
