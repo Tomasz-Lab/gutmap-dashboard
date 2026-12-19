@@ -135,7 +135,23 @@ const {
 } = useDashboard()
 ```
 
-Provider props: `source` (default `resolveDataSource()`), `createClient` (tests pass an in-process fake, see `site/src/test/dashboardClient.ts`), `evaluateOptions` (histogram bins etc.; pass a memoised object) and `initialFilters`. Widgets read `results.facets[col]` / `rangeFacets[col]` with `columns[col].values`, plots read `counts` / `histograms`, the map reads `results.map` with `columns.country_iso3.values` and `lookups.countries`.
+Provider props: `source` (default `resolveDataSource()`), `createClient` (tests pass an in-process fake, see `site/src/test/dashboardClient.ts`), `evaluateOptions` (histogram bins etc.; pass a memoised object) and `initialFilters` (default: the filters in the page URL; pass `{}` to ignore the URL). When the data are loaded, filters that do not fit them are dropped (`sanitizeFilters`: set values missing from the column's dictionary, unknown columns, wrong kinds), so a stale or hand-edited URL cannot select nothing by accident. Widgets read `results.facets[col]` / `rangeFacets[col]` with `columns[col].values`, plots read `counts` / `histograms`, the map reads `results.map` with `columns.country_iso3.values` and `lookups.countries`.
+
+## Filters in the URL
+
+`useUrlFilterSync()` (mounted once, by `FilterSidebar`) writes every filter change into the query string with `history.replaceState`, debounced by 300 ms, so dragging a slider does not flood the history; on `popstate` it restores the filters of that entry. `DashboardProvider` reads the URL on start. Codec: `site/src/state/urlFilters.ts` (pure, unit tested).
+
+```
+?v=1&age=20-60~u&sex=female,unknown&country=DEU,USA&health=population-based%20cohort&depth=1000000-
+```
+
+- `v=1` is the format version and is written only when a filter is set; a URL without it or with another version is ignored.
+- One short key per field: `age` (`age_years`), `sex`, `bmi`, `continent`, `country` (`country_iso3`), `health` (`health_label`), `abx` (`antibiotics`), `study` (`study_accession`), `depth` (`read_count`). Only these keys are read; other fields are not written.
+- Set filters: values joined by `,`, each value percent-encoded (`encodeURIComponent`, so a `,` inside a value is `%2C`).
+- Range filters: `min-max`, an open side left empty (`20-`, `-60`); the suffix `~u` keeps rows with an unknown value. `age=-` means "known age only"; a range with no bounds and `~u` is no filter and is not written.
+- Reading is forgiving: unknown keys, malformed ranges and undecodable values are skipped, the first of a repeated key wins, reversed bounds are swapped, and values that are not in the data are dropped once the data are loaded. Parameters that are not ours are kept when the URL is rewritten.
+
+The country filter is one `country_iso3` set: ticking a continent in the sidebar ticks all its countries (there is no separate `continent` filter in the UI), and the map toggles the same field. The map ignores it (`mapIgnores`), so all countries stay visible.
 
 ## Swapping the loader
 
