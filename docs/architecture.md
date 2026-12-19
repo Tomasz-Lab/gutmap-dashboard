@@ -18,6 +18,7 @@ createEngineClient(baseUrl)
 ```
 
 - Everything heavy (download, Parquet parsing, filtering) runs in the worker; the main thread only renders.
+- The data location comes from `resolveDataSource()` (`site/src/state/dataSource.ts`): `<BASE_URL>data/` (bundled, reads `manifest.json`) unless the build sets `VITE_DATA_URL` to a bucket prefix, which is read through `current.json` (versioned mode, see the data contract).
 - `baseUrl` is resolved against the page (`document.baseURI`) before it is posted, because inside the worker relative URLs resolve against the worker script. It points at the directory with `manifest.json` (bundled `data/`, local moto S3 or AWS S3, ADR 0008); all other files are resolved relative to the manifest.
 
 ## Code layout
@@ -34,6 +35,8 @@ createEngineClient(baseUrl)
 | `site/src/worker/handler.ts` | worker-side message handling (testable without a Worker) |
 | `site/src/worker/engine.worker.ts` | worker entry, binds the handler to `self` |
 | `site/src/worker/client.ts` | `createEngineClient` for the main thread |
+| `site/src/state/` | UI state: `DashboardProvider`, `useDashboard()`, `resolveDataSource` |
+| `site/src/components/status/` | loading bar and load-error alert (`DataStatus`) |
 
 The engine is pure TypeScript (no React, no DOM) and is tested directly in Node.
 
@@ -96,7 +99,7 @@ Benchmark (`site/src/engine/benchmark.test.ts`, 100k synthetic rows × 27 column
 
 ```ts
 type WorkerRequest =
-  | { type: 'load'; id: number; baseUrl: string }
+  | { type: 'load'; id: number; baseUrl: string; versioned?: boolean }
   | { type: 'setFilters'; id: number; filters: FilterState; options?: EvaluateOptions }
 type WorkerResponse =
   | { type: 'progress'; id: number; progress: LoadProgress } // stage: manifest | samples | lookups | parse
@@ -105,9 +108,34 @@ type WorkerResponse =
   | { type: 'error'; id: number; message: string }
 ```
 
-`createEngineClient(baseUrl)` wraps this: `load(onProgress) → Promise<DatasetInfo>`, `setFilters(filters, options) → Promise<Results | null>` (resolves `null` if a newer `setFilters` was sent before the results arrived, so stale results are never rendered), `terminate()`. A worker crash rejects all pending calls.
+`createEngineClient(baseUrl, { versioned })` wraps this: `load(onProgress) → Promise<DatasetInfo>`, `setFilters(filters, options) → Promise<Results | null>` (resolves `null` if a newer `setFilters` was sent before the results arrived, so stale results are never rendered), `terminate()`. A worker crash rejects all pending calls.
 
 `DatasetInfo.columns[].values` are the categorical dictionaries: `counts`, `facets` and `map` are indexed by those codes.
+
+## UI state (`site/src/state/`)
+
+`main.tsx` wraps the app in `<DashboardProvider>`, which owns one engine client: it loads the data on mount, calls `setFilters` on every filter change (stale results are dropped by the client) and exposes everything through `useDashboard()`:
+
+```ts
+const {
+  status, // 'loading' | 'ready' | 'error'; 'ready' once the first results arrived
+  progress, // LoadProgress | null (stage + bytes)
+  error, // load error message (status 'error'), else null
+  evaluateError, // last setFilters error; the previous results stay
+  datasetInfo, // DatasetInfo | null: manifest, rowCount, columns, lookups, loadMs
+  columns, // Record<name, ColumnInfo>: categorical `values` (codes), numeric `extent`
+  lookups, // { countries, health, columns } | null
+  filters, // FilterState (only fields with a filter are present)
+  results, // Results | null for `filters`
+  hasActiveFilters, // some filter narrows the selection ("Reset all")
+  setFieldFilter, // (field, FieldFilter | null) => void; null clears the field
+  resetFilters, // () => void
+  retry, // () => void: reload with a fresh worker
+  source, // DataSource { baseUrl, versioned }
+} = useDashboard()
+```
+
+Provider props: `source` (default `resolveDataSource()`), `createClient` (tests pass an in-process fake, see `site/src/test/dashboardClient.ts`), `evaluateOptions` (histogram bins etc.; pass a memoised object) and `initialFilters`. Widgets read `results.facets[col]` / `rangeFacets[col]` with `columns[col].values`, plots read `counts` / `histograms`, the map reads `results.map` with `columns.country_iso3.values` and `lookups.countries`.
 
 ## Swapping the loader
 
