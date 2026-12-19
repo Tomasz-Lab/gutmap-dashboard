@@ -4,6 +4,7 @@ import { createEngineClient, type EngineClient } from '../worker/client'
 import { DashboardContext, type DashboardValue } from './context'
 import { resolveDataSource, type DataSource } from './dataSource'
 import { columnsByName, dashboardReducer, hasActiveFilters, initialState } from './store'
+import { decodeFilters } from './urlFilters'
 
 export type CreateClient = (source: DataSource) => EngineClient
 
@@ -14,13 +15,20 @@ export interface DashboardProviderProps {
   createClient?: CreateClient
   /** Histogram bins etc. for every evaluation; keep the object stable (memoise it). */
   evaluateOptions?: EvaluateOptions
-  /** Filters to start with (e.g. from the URL later). */
+  /**
+   * Filters to start with. Default: the filters encoded in the page URL (`?v=1&…`, see
+   * `urlFilters.ts`); pass `{}` to ignore the URL.
+   */
   initialFilters?: FilterState
   children: ReactNode
 }
 
 const defaultCreateClient: CreateClient = (source) =>
   createEngineClient(source.baseUrl, { versioned: source.versioned })
+
+function filtersFromLocation(): FilterState {
+  return typeof window === 'undefined' ? {} : decodeFilters(window.location.search)
+}
 
 function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
@@ -41,7 +49,7 @@ export function DashboardProvider({
   const [source] = useState(() => sourceProp ?? resolveDataSource())
   const [makeClient] = useState(() => createClient)
   const [state, dispatch] = useReducer(dashboardReducer, undefined, () =>
-    initialState(source, initialFilters),
+    initialState(source, initialFilters ?? filtersFromLocation()),
   )
   const [attempt, setAttempt] = useState(0)
   const [client, setClient] = useState<EngineClient | null>(null)

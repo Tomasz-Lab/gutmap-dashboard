@@ -8,3 +8,12 @@ export type { DashboardLookups, DashboardValue } from './context'
 export { resolveDataSource, type DataSource, type DataSourceEnv } from './dataSource'
 export { hasActiveFilters, type DashboardState, type LoadStatus } from './store'
 export { useDashboard } from './useDashboard'
+export {
+  URL_FILTER_FIELDS,
+  URL_FORMAT_VERSION,
+  decodeFilters,
+  filterParams,
+  replaceFilterParams,
+  sanitizeFilters,
+} from './urlFilters'
+export { URL_SYNC_DELAY_MS, useUrlFilterSync } from './useUrlFilterSync'

@@ -4,6 +4,7 @@ import type { FieldFilter, FilterState, Results } from '../engine'
 import type { LoadProgress } from '../worker/loader'
 import type { ColumnInfo, DatasetInfo } from '../worker/protocol'
 import type { DataSource } from './dataSource'
+import { sanitizeFilters } from './urlFilters'
 
 export type LoadStatus = 'loading' | 'ready' | 'error'
 
@@ -57,8 +58,13 @@ export function dashboardReducer(state: DashboardState, action: DashboardAction)
       return { ...state, progress: action.progress }
     case 'loaded':
       // Status stays `loading` until the first results arrive, so counters never show a
-      // loaded dataset with no numbers.
-      return { ...state, datasetInfo: action.info }
+      // loaded dataset with no numbers. Filters that do not fit the data (e.g. from a shared
+      // URL: unknown values, missing columns) are dropped before the first evaluation.
+      return {
+        ...state,
+        datasetInfo: action.info,
+        filters: sanitizeFilters(state.filters, columnsByName(action.info)),
+      }
     case 'loadFailed':
       return { ...state, status: 'error', error: action.message }
     case 'results':
