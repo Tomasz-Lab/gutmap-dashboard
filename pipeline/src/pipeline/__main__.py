@@ -39,6 +39,20 @@ def build_parser() -> argparse.ArgumentParser:
         default="synthetic",
         help="where the input comes from (default: %(default)s)",
     )
+
+    from pipeline.report import DEFAULT_REPORT
+
+    report = commands.add_parser(
+        "report",
+        help="write a Markdown data completeness report",
+        description="Fill rate, top values, numeric summaries and normalisation warnings.",
+    )
+    report.add_argument(
+        "--input", type=Path, default=DEFAULT_INPUT, help="metadata CSV (default: %(default)s)"
+    )
+    report.add_argument(
+        "--out", type=Path, default=DEFAULT_REPORT, help="report file (default: %(default)s)"
+    )
     return parser
 
 
@@ -61,11 +75,22 @@ def _build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _report(args: argparse.Namespace) -> int:
+    from pipeline.raw import read_raw
+    from pipeline.report import write_report
+
+    path = write_report(read_raw(args.input), args.out, source=Path(args.input).name)
+    print(f"wrote report to {path}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "build":
         return _build(args)
+    if args.command == "report":
+        return _report(args)
     parser.print_help()
     return 0
 
