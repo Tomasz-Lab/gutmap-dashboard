@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.0.2](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.0.1...v0.0.2) (2026-12-19)
+
+
+### Features
+
+* **pipeline:** build dashboard data (output schema, writer, CLI) ([#74](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/74)) ([a9611e3](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/a9611e3fa8a2058ebd9b36a199e0b9951147cbcf))
+* **pipeline:** controlled vocabulary for health status ([#67](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/67)) ([0cc1ae1](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/0cc1ae1b2d15b6731c5978311e921cb9446bc42e))
+* **pipeline:** data completeness report ([#77](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/77)) ([9c0ed4d](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/9c0ed4d292c5c40aac8d0b28d4d16175a3944455))
+* **pipeline:** local S3 emulator with moto (s3-local) ([#83](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/83)) ([7417646](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/74176469b0d6eb61d72924026a3930d4b8bfdd8a))
+* **pipeline:** map countries to ISO3 and continent ([#66](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/66)) ([985306a](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/985306a6b79806bdc4876c93b9b01eb12e387fe2))
+* **pipeline:** normalise core fields with explicit unknowns ([#68](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/68)) ([04baa0d](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/04baa0dc81972b67a2a36625f0f085541df49526))
+* **pipeline:** read input from S3 and publish dashboard data ([#87](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/87)) ([bafa088](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/bafa08841dc1f10e31df4f16f67cc08aff338307))
+* **site:** add tree-shaken ECharts wrapper and chart theme ([#73](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/73)) ([98e5a06](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/98e5a06e03178d46e2adf8317a339e29cc5ecc35))
+* **site:** distribution plots and completeness bars ([#79](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/79)) ([22e0f30](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/22e0f3029751dc76e840703aaab93ba8c090c889))
+* **site:** filter engine and data worker ([#71](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/71)) ([7cd5414](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/7cd54141225617c7066b3f85788eeb464812159e))
+* **site:** filter widget components ([#76](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/76)) ([8047845](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/8047845778414e4119b01a1cca5e1ca3dbf86906))
+* **site:** load data in the worker and show summary counters ([#78](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/78)) ([f91f19e](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/f91f19eb0a0cf3a9215d5fc24d421a427661e597))
+* **site:** page layout and design tokens ([#69](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/69)) ([b47eecf](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/b47eecf8de7a759f87ec09ffa8ca9c172e1866ad))
+* **site:** sample table and export bar ([#88](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/88)) ([b9ef189](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/b9ef18959da0c20d233817f8b17d2223380c5f2b))
+* **site:** wire the filter panel, chips, Reset all and URL state ([#84](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/84)) ([3347788](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/334778818c016c496bd525d2636259f81291da7f))
+* **site:** wire the world map and plots into the page ([#86](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/86)) ([51fb690](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/51fb69059cdde63a66d54b6b5c0f0f483ba6381a))
+* **site:** world map component ([#80](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/80)) ([20c5839](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/20c5839683b45b5e8c4728907b4e3efccfbb54ad))
+
+
+### Documentation
+
+* close phase 0 and define the dashboard data contract ([#63](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/63)) ([eb8692d](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/eb8692d0fbd8f7155845df8945669c9efedf0235)), refs [#7](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/7) [#40](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/40)
+* **data:** add data dictionary for core fields, ignore agent worktrees ([#70](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/70)) ([b72d6ca](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/b72d6ca59cd30e629c8e73346199f537de0958fc)), refs [#9](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/9)
+* sync after wave C (data build, report, data URL, roadmap) ([#81](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/81)) ([af5d7e0](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/af5d7e09607f3156350aa05d50ec7c4e8f726c3b))
+* sync docs after phase 1-2 wave (contract, dictionary, ADR 0009) ([#72](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/72)) ([1723b76](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/1723b7684d58e0ec5380e5152cb6d31be3ccd3fe))
+* sync docs and roadmap after wave D ([#90](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/90)) ([eeae9a6](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/eeae9a662287a4fe33c5026e02c3c868e0336912))
+
+
+### CI and delivery
+
+* build the synthetic dataset into the site in CI and deploy ([#75](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/75)) ([d15a972](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/d15a972a7566559dbada4b59dc910e85630a7a5c))
+
+
+### Maintenance
+
+* add dependencies and rules for parallel work on phases 1-2 ([#65](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/65)) ([325b291](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/325b291bc596d10995ca67258a09cbc4d94b4391))
+
 ## 0.0.1 (2026-12-18)
 
 
