@@ -2,6 +2,37 @@
 import type { EvaluateOptions, FilterState, Results } from '../engine'
 import type { LoadProgress } from './loader'
 import type { DatasetInfo, WorkerRequest, WorkerResponse } from './protocol'
+import type { CellValue, ExportFormat, RowsSort } from './rows'
+
+export interface RowsRequest {
+  offset: number
+  limit: number
+  /** Column names, in output order. */
+  columns: string[]
+  sort?: RowsSort | null
+}
+
+export interface RowsPage {
+  offset: number
+  /** Rows in the selection the page comes from. */
+  total: number
+  rows: CellValue[][]
+}
+
+export interface ExportRequest {
+  format: ExportFormat
+  /** `metadata-csv` only: columns to write (default: all, in file order). */
+  columns?: string[]
+  /** Row order (default: dataset order). */
+  sort?: RowsSort | null
+}
+
+export interface ExportedFile {
+  /** UTF-8 file content. */
+  buffer: ArrayBuffer
+  /** Data rows written (the selection size; header not counted). */
+  rowCount: number
+}
 
 /** The subset of `Worker` the client uses (lets tests plug in an in-process fake). */
 export interface WorkerLike {
@@ -19,6 +50,13 @@ export interface EngineClient {
    * call superseded this one before its results arrived (stale results are dropped).
    */
   setFilters(filters: FilterState, options?: EvaluateOptions): Promise<Results | null>
+  /**
+   * Rows of the current selection (#31). Resolves `null` when the rows would come from a
+   * selection other than the latest `setFilters` one. Optional so test fakes may omit it.
+   */
+  getRows?(request: RowsRequest): Promise<RowsPage | null>
+  /** The current selection as a file (#32); `null` when superseded like `getRows`. */
+  exportSelection?(request: ExportRequest): Promise<ExportedFile | null>
   terminate(): void
 }
 
@@ -77,6 +115,22 @@ export function createEngineClient(
         pending.delete(msg.id)
         p.resolve((msg.id === latestFilterId ? msg.results : null) as never)
         return
+      case 'rows':
+        pending.delete(msg.id)
+        p.resolve(
+          (msg.selectionId === latestFilterId
+            ? { offset: msg.offset, total: msg.total, rows: msg.rows }
+            : null) as never,
+        )
+        return
+      case 'exported':
+        pending.delete(msg.id)
+        p.resolve(
+          (msg.selectionId === latestFilterId
+            ? { buffer: msg.buffer, rowCount: msg.rowCount }
+            : null) as never,
+        )
+        return
       case 'error':
         pending.delete(msg.id)
         p.reject(new Error(msg.message))
@@ -113,6 +167,25 @@ export function createEngineClient(
       const id = nextId++
       latestFilterId = id
       return request<Results | null>({ type: 'setFilters', id, filters, options: evaluateOptions })
+    },
+    getRows({ offset, limit, columns, sort }) {
+      return request<RowsPage | null>({
+        type: 'getRows',
+        id: nextId++,
+        offset,
+        limit,
+        columns,
+        sort: sort ?? null,
+      })
+    },
+    exportSelection({ format, columns, sort }) {
+      return request<ExportedFile | null>({
+        type: 'exportSelection',
+        id: nextId++,
+        format,
+        columns,
+        sort: sort ?? null,
+      })
     },
     terminate() {
       worker.terminate()

@@ -17,3 +17,4 @@ export {
   sanitizeFilters,
 } from './urlFilters'
 export { URL_SYNC_DELAY_MS, useUrlFilterSync } from './useUrlFilterSync'
+export type { SelectionQueries } from './queries'

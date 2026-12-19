@@ -3,6 +3,7 @@ import type { EvaluateOptions, FieldFilter, FilterState } from '../engine'
 import { createEngineClient, type EngineClient } from '../worker/client'
 import { DashboardContext, type DashboardValue } from './context'
 import { resolveDataSource, type DataSource } from './dataSource'
+import { selectionQueries } from './queries'
 import { columnsByName, dashboardReducer, hasActiveFilters, initialState } from './store'
 import { decodeFilters } from './urlFilters'
 
@@ -114,11 +115,13 @@ export function DashboardProvider({
   )
   const resetFilters = useCallback(() => dispatch({ type: 'resetFilters' }), [])
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
+  const queries = useMemo(() => selectionQueries(client), [client])
 
   const value = useMemo<DashboardValue>(() => {
     const info = state.datasetInfo
     return {
       ...state,
+      ...queries,
       setFieldFilter,
       resetFilters,
       retry,
@@ -128,7 +131,7 @@ export function DashboardProvider({
         ? { countries: info.countries, health: info.health, columns: info.columnMeta }
         : null,
     }
-  }, [state, setFieldFilter, resetFilters, retry])
+  }, [state, queries, setFieldFilter, resetFilters, retry])
 
   return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>
 }
