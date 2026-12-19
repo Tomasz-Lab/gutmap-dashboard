@@ -37,13 +37,24 @@ pnpm dev                                # http://localhost:5173/gutmap-dashboard
 ```
 Vite + React + TypeScript (strict). Lint: oxlint; format: Prettier; unit tests: Vitest + Testing Library (`src/**/*.test.tsx`); e2e: Playwright (`e2e/`, runs against the production build via `vite preview`). The app version shown in the footer comes from `package.json` or the `APP_VERSION` env var at build time; the base path comes from `VITE_BASE` (default `/gutmap-dashboard/`).
 
+## Data for local development
+The site loads its data at runtime from `site/public/data/` (git-ignored): `samples.parquet` (snappy), `countries.json`, `health.json`, `columns.json`, `manifest.json`. Build it before `pnpm -C site dev`, `build` or `e2e`:
+```bash
+uv run python -m pipeline build
+pnpm -C site dev
+```
+Without it the page shows "The data could not be loaded" with a Retry button. CI and the deploy workflow run the same build on the synthetic CSV.
+
+### Loading data from S3 (`VITE_DATA_URL`)
+`VITE_DATA_URL` is read at build time. Unset, the site uses the bundled data under `<base>data/`. Set it to a bucket prefix to read `current.json` there and the versioned files under `<prefix><data_version>/` (without `current.json` it reads `<prefix>manifest.json`). The server must send CORS headers for the site's origin. The local S3 emulator (ADR 0008) arrives with #57.
+
 ## Commands
 
 | Task | Command |
 | --- | --- |
 | Python tests / lint / format / types | `uv run pytest` · `uv run ruff check` · `uv run ruff format --check` · `uv run mypy` |
-| Build data *(Phase 1)* | `uv run python -m pipeline build --input data/synthetic/metadata_synthetic.csv --out site/public/data` |
-| Data report *(Phase 1)* | `uv run python -m pipeline report` |
+| Build data | `uv run python -m pipeline build` (synthetic CSV → `site/public/data`); options `--input PATH --out DIR --data-version V --source synthetic\|real` |
+| Data report | `uv run python -m pipeline report [--input PATH] [--out FILE]` → `data/processed/report.md` (git-ignored) |
 | Dev server | `pnpm -C site dev` |
 | Frontend checks | `pnpm -C site lint` · `format:check` · `typecheck` · `test` · `e2e` · `build` |
 
