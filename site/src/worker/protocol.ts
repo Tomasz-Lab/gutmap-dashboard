@@ -24,7 +24,8 @@ export interface DatasetInfo {
 }
 
 export type WorkerRequest =
-  | { type: 'load'; id: number; baseUrl: string }
+  /** `versioned`: `baseUrl` is a bucket prefix with `current.json` (see `ParquetLoaderOptions`). */
+  | { type: 'load'; id: number; baseUrl: string; versioned?: boolean }
   | { type: 'setFilters'; id: number; filters: FilterState; options?: EvaluateOptions }
 
 export type WorkerResponse =

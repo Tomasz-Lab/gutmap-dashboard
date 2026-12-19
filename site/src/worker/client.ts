@@ -24,6 +24,8 @@ export interface EngineClient {
 
 export interface EngineClientOptions {
   createWorker?: () => WorkerLike
+  /** `baseUrl` is a bucket prefix: read `current.json` first (ADR 0008, issue #59). */
+  versioned?: boolean
 }
 
 interface Pending {
@@ -98,7 +100,12 @@ export function createEngineClient(
   return {
     load(onProgress) {
       return request<DatasetInfo>(
-        { type: 'load', id: nextId++, baseUrl: absoluteUrl(baseUrl) },
+        {
+          type: 'load',
+          id: nextId++,
+          baseUrl: absoluteUrl(baseUrl),
+          versioned: options.versioned ?? false,
+        },
         onProgress,
       )
     },

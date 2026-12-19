@@ -12,7 +12,7 @@ function errorMessage(err: unknown): string {
 /** Returns a function that handles one request and replies through `post`. */
 export function createWorkerHandler(
   post: Post,
-  makeLoader: (baseUrl: string) => DataLoader,
+  makeLoader: (baseUrl: string, versioned: boolean) => DataLoader,
 ): (request: WorkerRequest) => Promise<void> {
   let engine: FilterEngine | null = null
 
@@ -21,7 +21,7 @@ export function createWorkerHandler(
     try {
       if (request.type === 'load') {
         const t0 = performance.now()
-        const data = await makeLoader(request.baseUrl).load((progress) =>
+        const data = await makeLoader(request.baseUrl, !!request.versioned).load((progress) =>
           post({ type: 'progress', id, progress }),
         )
         engine = createFilterEngine(data.dataset)

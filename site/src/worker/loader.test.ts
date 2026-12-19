@@ -155,6 +155,72 @@ describe('createParquetLoader', () => {
   })
 })
 
+describe('createParquetLoader in versioned mode (bucket prefix)', () => {
+  const PREFIX = 'http://localhost:4566/gutmap-dev/dashboard/'
+
+  it('reads current.json and loads files from the versioned prefix', async () => {
+    const current = { ...manifest({ countries: 'countries.json' }), data_version: 'v 2' }
+    const fetchFn = fakeFetch({
+      [`${PREFIX}current.json`]: current,
+      [`${PREFIX}v%202/samples.parquet`]: fixtureParquet(),
+      [`${PREFIX}v%202/countries.json`]: [{ iso3: 'SWE', name: 'Sweden', continent: 'Europe' }],
+    })
+    const data = await createParquetLoader({
+      baseUrl: PREFIX.slice(0, -1),
+      versioned: true,
+      fetch: fetchFn,
+    }).load()
+    expect(data.manifest.data_version).toBe('v 2')
+    expect(data.dataset.rowCount).toBe(3)
+    expect(data.countries).toHaveLength(1)
+  })
+
+  it('falls back to manifest.json when there is no current.json', async () => {
+    const fetchFn = fakeFetch({
+      [`${PREFIX}manifest.json`]: manifest(),
+      [`${PREFIX}samples.parquet`]: fixtureParquet(),
+    })
+    const data = await createParquetLoader({
+      baseUrl: PREFIX,
+      versioned: true,
+      fetch: fetchFn,
+    }).load()
+    expect(data.dataset.rowCount).toBe(3)
+  })
+
+  it('does not read current.json in plain mode', async () => {
+    const urls: string[] = []
+    const inner = fakeFetch({
+      [`${BASE}manifest.json`]: manifest(),
+      [`${BASE}samples.parquet`]: fixtureParquet(),
+    })
+    const fetchFn = ((input: RequestInfo | URL) => {
+      urls.push(String(input))
+      return inner(input)
+    }) as typeof fetch
+    await createParquetLoader({ baseUrl: BASE, fetch: fetchFn }).load()
+    expect(urls.some((u) => u.endsWith('current.json'))).toBe(false)
+  })
+
+  it('reports other HTTP errors on current.json', async () => {
+    const fetchFn = (async () => new Response('boom', { status: 500 })) as typeof fetch
+    const loader = createParquetLoader({ baseUrl: PREFIX, versioned: true, fetch: fetchFn })
+    await expect(loader.load()).rejects.toThrow(/current\.json: HTTP 500/)
+  })
+})
+
+describe('network errors', () => {
+  it('names the URL and suggests CORS when fetch itself fails', async () => {
+    const fetchFn = (async () => {
+      throw new TypeError('Failed to fetch')
+    }) as typeof fetch
+    const loader = createParquetLoader({ baseUrl: BASE, versioned: true, fetch: fetchFn })
+    await expect(loader.load()).rejects.toThrow(
+      /could not reach https:\/\/data\.example\/dashboard\/v1\/current\.json \(Failed to fetch\).*CORS/,
+    )
+  })
+})
+
 describe('fetchBytes', () => {
   it('reports progress with the content length', async () => {
     const calls: [number, number | null][] = []
