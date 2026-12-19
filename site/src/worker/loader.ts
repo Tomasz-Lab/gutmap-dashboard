@@ -61,6 +61,12 @@ export interface DataLoader {
 export interface ParquetLoaderOptions {
   /** Absolute URL of the directory holding `manifest.json` (trailing slash optional). */
   baseUrl: string
+  /**
+   * `baseUrl` is a bucket prefix (ADR 0008): read `current.json` there and load the files it
+   * lists from `<baseUrl><data_version>/`. Falls back to `manifest.json` in `baseUrl` when there
+   * is no `current.json` (HTTP 403/404).
+   */
+  versioned?: boolean
   fetch?: typeof fetch
   /**
    * Extra Parquet decompressors (hyparquet handles SNAPPY and UNCOMPRESSED only).
@@ -81,7 +87,30 @@ export async function fetchBytes(
   url: string,
   onProgress?: (loaded: number, total: number | null) => void,
 ): Promise<ArrayBuffer> {
-  const res = await fetchFn(url)
+  return readBody(await fetchOrExplain(fetchFn, url), url, onProgress)
+}
+
+/**
+ * `fetch` that turns the bare `TypeError: Failed to fetch` (offline, DNS, blocked by CORS) into
+ * a message that names the URL; it crosses the worker boundary as plain text.
+ */
+async function fetchOrExplain(fetchFn: typeof fetch, url: string): Promise<Response> {
+  try {
+    return await fetchFn(url)
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err)
+    throw new Error(
+      `could not reach ${url} (${reason}). Check the network connection and that the data ` +
+        `server allows cross-origin requests (CORS) from this site.`,
+    )
+  }
+}
+
+async function readBody(
+  res: Response,
+  url: string,
+  onProgress?: (loaded: number, total: number | null) => void,
+): Promise<ArrayBuffer> {
   if (!res.ok) throw new Error(`failed to fetch ${url}: HTTP ${res.status}`)
   const header = Number(res.headers.get('content-length'))
   const total = Number.isFinite(header) && header > 0 ? header : null
@@ -109,9 +138,39 @@ export async function fetchBytes(
   return out.buffer
 }
 
-async function fetchJson<T>(fetchFn: typeof fetch, url: string): Promise<T> {
-  const bytes = await fetchBytes(fetchFn, url)
+function decodeJson<T>(bytes: ArrayBuffer): T {
   return JSON.parse(new TextDecoder().decode(bytes)) as T
+}
+
+async function fetchJson<T>(fetchFn: typeof fetch, url: string): Promise<T> {
+  return decodeJson<T>(await fetchBytes(fetchFn, url))
+}
+
+/**
+ * Find the manifest. Plain mode: `<base>manifest.json`, files relative to it. Versioned mode:
+ * `<base>current.json` (a copy of the live version's manifest), files relative to
+ * `<base><data_version>/`; without `current.json` (403/404) fall back to plain mode.
+ */
+async function fetchManifest(
+  fetchFn: typeof fetch,
+  base: string,
+  versioned: boolean,
+): Promise<{ manifest: Manifest; filesBase: string }> {
+  if (versioned) {
+    const currentUrl = new URL('current.json', base).href
+    const res = await fetchOrExplain(fetchFn, currentUrl)
+    if (res.ok) {
+      const manifest = decodeJson<Manifest>(await readBody(res, currentUrl))
+      if (!manifest.data_version) throw new Error(`${currentUrl} has no data_version`)
+      const filesBase = new URL(`${encodeURIComponent(manifest.data_version)}/`, base).href
+      return { manifest, filesBase }
+    }
+    if (res.status !== 403 && res.status !== 404) {
+      throw new Error(`failed to fetch ${currentUrl}: HTTP ${res.status}`)
+    }
+  }
+  const manifestUrl = new URL('manifest.json', base).href
+  return { manifest: await fetchJson<Manifest>(fetchFn, manifestUrl), filesBase: manifestUrl }
 }
 
 /**
@@ -158,9 +217,8 @@ export function createParquetLoader(options: ParquetLoaderOptions): DataLoader {
   return {
     async load(onProgress) {
       onProgress?.({ stage: 'manifest', loaded: 0, total: null })
-      const manifestUrl = new URL('manifest.json', base).href
-      const manifest = await fetchJson<Manifest>(fetchFn, manifestUrl)
-      const resolve = (path: string) => new URL(path, manifestUrl).href
+      const { manifest, filesBase } = await fetchManifest(fetchFn, base, !!options.versioned)
+      const resolve = (path: string) => new URL(path, filesBase).href
       const { files } = manifest
 
       const samplesPromise = fetchBytes(fetchFn, resolve(files.samples), (loaded, total) =>

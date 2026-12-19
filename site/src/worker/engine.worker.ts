@@ -12,7 +12,7 @@ interface WorkerScope {
 const scope = self as unknown as WorkerScope
 const handle = createWorkerHandler(
   (message, transfer) => scope.postMessage(message, transfer ?? []),
-  (baseUrl) => createParquetLoader({ baseUrl }),
+  (baseUrl, versioned) => createParquetLoader({ baseUrl, versioned }),
 )
 scope.onmessage = (event) => {
   void handle(event.data)
