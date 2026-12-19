@@ -37,6 +37,13 @@ createEngineClient(baseUrl)
 | `site/src/worker/client.ts` | `createEngineClient` for the main thread |
 | `site/src/state/` | UI state: `DashboardProvider`, `useDashboard()`, `resolveDataSource` |
 | `site/src/components/status/` | loading bar and load-error alert (`DataStatus`) |
+| `site/src/worker/rows.ts` | sorting, row slicing and CSV/TXT export for the table and the export bar |
+| `site/src/state/queries.ts` | `getRows` / `exportSelection` exposed by `useDashboard()` |
+| `site/src/state/urlFilters.ts`, `useUrlFilterSync.ts` | filter state ↔ page URL |
+| `site/src/features/` | one slot per page area (`filters`, `map`, `plots`, `table`, `export`) composed by `App.tsx` |
+| `site/src/features/table/tableView.ts` | visible columns (localStorage) and sort, shared by the table and the export bar |
+| `site/src/components/table/` | `VirtualTable`, `ColumnPicker` |
+| `site/src/components/{filters,map,plots,charts}/` | filter widgets, world map, plots, the shared lazy-loaded ECharts wrapper |
 
 The engine is pure TypeScript (no React, no DOM) and is tested directly in Node.
 
@@ -101,12 +108,22 @@ Benchmark (`site/src/engine/benchmark.test.ts`, 100k synthetic rows × 27 column
 type WorkerRequest =
   | { type: 'load'; id: number; baseUrl: string; versioned?: boolean }
   | { type: 'setFilters'; id: number; filters: FilterState; options?: EvaluateOptions }
+  | { type: 'getRows'; id: number; offset: number; limit: number; columns: string[]; sort?: RowsSort | null }
+  | { type: 'exportSelection'; id: number; format: ExportFormat; columns?: string[]; sort?: RowsSort | null }
 type WorkerResponse =
   | { type: 'progress'; id: number; progress: LoadProgress } // stage: manifest | samples | lookups | parse
   | { type: 'loaded'; id: number; info: DatasetInfo } // manifest, rowCount, columns (dictionaries, extents), lookups, loadMs
   | { type: 'results'; id: number; results: Results }
+  | { type: 'rows'; id: number; selectionId: number; offset: number; total: number; rows: CellValue[][] }
+  | { type: 'exported'; id: number; selectionId: number; rowCount: number; buffer: ArrayBuffer }
   | { type: 'error'; id: number; message: string }
 ```
+
+The worker keeps its own copy of the latest selection and the id of the `setFilters` request that produced it (`selectionId`). `getRows` returns rows `offset … offset + limit` of that selection, sorted by `sort` when given: stably, unknown values (categorical `unknown`, NaN, empty text) last in both directions, text compared numeric-aware. Cells are `string | number | null` (`null` = unknown). `exportSelection` builds the file in the worker and transfers its UTF-8 bytes:
+- `ids-txt`: one `run_accession` per line, LF, no header;
+- `ids-csv`, `metadata-csv`: RFC 4180, CRLF, header of column names; categorical unknown is written `unknown`, numeric unknown and empty text as an empty field; `metadata-csv` writes `columns` (all when none given). Rows follow `sort`.
+
+`client.getRows(req)` and `client.exportSelection(req)` resolve `null` when the reply comes from a selection other than the latest `setFilters` one.
 
 `createEngineClient(baseUrl, { versioned })` wraps this: `load(onProgress) → Promise<DatasetInfo>`, `setFilters(filters, options) → Promise<Results | null>` (resolves `null` if a newer `setFilters` was sent before the results arrived, so stale results are never rendered), `terminate()`. A worker crash rejects all pending calls.
 
@@ -132,10 +149,14 @@ const {
   resetFilters, // () => void
   retry, // () => void: reload with a fresh worker
   source, // DataSource { baseUrl, versioned }
+  getRows, // ({ offset, limit, columns, sort }) => Promise<RowsPage | null>; null = filters changed meanwhile
+  exportSelection, // ({ format, columns, sort }) => Promise<ExportedFile | null>
 } = useDashboard()
 ```
 
 Provider props: `source` (default `resolveDataSource()`), `createClient` (tests pass an in-process fake, see `site/src/test/dashboardClient.ts`), `evaluateOptions` (histogram bins etc.; pass a memoised object) and `initialFilters` (default: the filters in the page URL; pass `{}` to ignore the URL). When the data are loaded, filters that do not fit them are dropped (`sanitizeFilters`: set values missing from the column's dictionary, unknown columns, wrong kinds), so a stale or hand-edited URL cannot select nothing by accident. Widgets read `results.facets[col]` / `rangeFacets[col]` with `columns[col].values`, plots read `counts` / `histograms`, the map reads `results.map` with `columns.country_iso3.values` and `lookups.countries`.
+
+`main.tsx` passes `{ histograms: PLOT_HISTOGRAMS }` as `evaluateOptions`. The map's country clicks and the sidebar's continent → country widget share one `country_iso3` set filter (ticking a continent ticks all its countries; the UI never sets `continent`), and the map ignores that field so it keeps showing every country. ECharts is code-split: the map and plots load it lazily, in parallel with the data.
 
 ## Filters in the URL
 

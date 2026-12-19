@@ -29,6 +29,8 @@ Default location: `site/public/data/` (git-ignored, built from `data/synthetic/m
 
 On S3 (ADR 0008) each version lives under `dashboard/<data_version>/` (with its own `manifest.json`), and `dashboard/current.json` is a copy of the live version's manifest. The site, given the bucket prefix `…/dashboard/` (`VITE_DATA_URL`), reads `current.json` and resolves the file paths against `…/dashboard/<data_version>/` (URL-encoded). If the prefix has no `current.json` (HTTP 403/404) it reads `manifest.json` in the prefix instead.
 
+Published by `python -m pipeline publish`: versioned files with `Cache-Control: public, max-age=31536000, immutable`, `current.json` with `no-cache` (written last); `data_version` matches `[A-Za-z0-9._-]+`.
+
 ## `samples.parquet` columns
 
 Conventions:
