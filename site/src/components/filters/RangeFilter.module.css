@@ -1,0 +1,141 @@
+.range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.summary {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  position: relative;
+  height: 2.75rem;
+  margin: 0 var(--space-2);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.histogram {
+  position: absolute;
+  inset: 0 0 1rem;
+  pointer-events: none;
+}
+
+.bar {
+  position: absolute;
+  bottom: 0;
+  background: var(--color-accent);
+  border-radius: 1px 1px 0 0;
+  opacity: 0.35;
+}
+
+.barOut {
+  background: var(--chart-unknown);
+  opacity: 0.3;
+}
+
+.track {
+  position: absolute;
+  right: 0;
+  bottom: calc(0.5rem - 2px);
+  left: 0;
+  height: 4px;
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+
+.fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+}
+
+.thumb {
+  position: absolute;
+  bottom: 0;
+  width: 1rem;
+  height: 1rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(-50%);
+  cursor: grab;
+  transition: box-shadow var(--duration-fast) var(--easing-standard);
+}
+
+.thumb[data-dragging] {
+  cursor: grabbing;
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.inputs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 1.875rem;
+  padding: 0 var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.dash {
+  color: var(--color-text-muted);
+}
+
+.unknown {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.unknown input {
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}

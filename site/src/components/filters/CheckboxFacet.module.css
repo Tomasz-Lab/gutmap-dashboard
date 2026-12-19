@@ -1,0 +1,98 @@
+.facet {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.75rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+}
+
+.option:hover {
+  background: var(--color-surface-sunken);
+}
+
+.checkbox {
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.count {
+  flex: none;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.only {
+  flex: none;
+  padding: 0 var(--space-1);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.option:hover .only,
+.only:focus-visible {
+  opacity: 1;
+}
+
+.only:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.unknown .label {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.empty .label,
+.empty .count {
+  color: var(--color-text-subtle);
+  opacity: 0.6;
+}
+
+@media (hover: none) {
+  .only {
+    opacity: 1;
+  }
+}
