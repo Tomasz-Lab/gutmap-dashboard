@@ -75,6 +75,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: End-to-end tests
         run: pnpm e2e
+      - name: End-to-end tests (local S3 emulator)
+        run: pnpm exec playwright test -c playwright.s3.config.ts
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

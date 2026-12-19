@@ -12,6 +12,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import tempfile
 import threading
 from collections.abc import Sequence
 from pathlib import Path
@@ -110,8 +111,29 @@ def start_server(port: int = DEFAULT_PORT, host: str = DEFAULT_HOST) -> Threaded
     return server
 
 
-def run(port: int, bucket: str, *, stop: threading.Event | None = None) -> int:
-    """Start the emulator, prepare the bucket and serve until Ctrl-C (or ``stop`` is set)."""
+def build_and_publish(bucket: str, metadata_uri: str) -> dict[str, Any]:
+    """Build the dashboard data from ``metadata_uri`` and publish it to ``dashboard/``."""
+    from pipeline import s3
+    from pipeline.build import build_samples, default_data_version, write_dashboard_data
+    from pipeline.raw import read_raw
+
+    with s3.local_input(metadata_uri) as csv, tempfile.TemporaryDirectory() as out:
+        write_dashboard_data(
+            build_samples(read_raw(csv)),
+            out,
+            data_version=default_data_version("synthetic"),
+            source="synthetic",
+        )
+        return s3.publish(out, bucket, prefix=DASHBOARD_PREFIX, overwrite=True)
+
+
+def run(
+    port: int, bucket: str, *, publish: bool = False, stop: threading.Event | None = None
+) -> int:
+    """Start the emulator, prepare the bucket and serve until Ctrl-C (or ``stop`` is set).
+
+    With ``publish``, also build and publish the dashboard data so the site can read it.
+    """
     from pipeline import s3 as s3mod
 
     server = start_server(port)
@@ -123,6 +145,12 @@ def run(port: int, bucket: str, *, stop: threading.Event | None = None) -> int:
         uri = seed_metadata(client, bucket)
         print(f"local S3 (moto) at {endpoint}, bucket {bucket}")
         print(f"  metadata: {uri}")
+        if publish:
+            manifest = build_and_publish(bucket, uri)
+            print(
+                f"  dashboard: s3://{bucket}/{DASHBOARD_PREFIX}{manifest['data_version']}/ "
+                f"({manifest['row_count']} rows) + {DASHBOARD_PREFIX}current.json"
+            )
         print("use it from another shell with:")
         print(f"  export AWS_ENDPOINT_URL={endpoint} GUTMAP_BUCKET={bucket}")
         print("  export " + " ".join(f"{k}={v}" for k, v in LOCAL_AWS_ENV.items()))
