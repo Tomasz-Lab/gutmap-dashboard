@@ -1,6 +1,14 @@
 import { act, cleanup, render as rtlRender, screen, waitFor, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+// jsdom has no canvas: the map and plots get a no-op ECharts instance.
+vi.mock('./components/charts/echarts', () => ({
+  echarts: {
+    init: () => ({ setOption() {}, on() {}, off() {}, resize() {}, dispose() {} }),
+    registerMap() {},
+  },
+}))
 import App from './App'
 import { DashboardProvider, useDashboard, type CreateClient } from './state'
 import { failingLoader, inProcessClient, pendingClient } from './test/dashboardClient'

@@ -63,7 +63,12 @@ export function EChart({
       instance.on(name, fn)
       return [name, fn] as const
     })
-    return () => bound.forEach(([name, fn]) => instance.off(name, fn))
+    return () => {
+      // The init effect's cleanup runs first on unmount (and on StrictMode's simulated
+      // unmount) and has disposed the instance; `off` on it would log "disposed" warnings.
+      if (chart.current !== instance) return
+      bound.forEach(([name, fn]) => instance.off(name, fn))
+    }
   }, [onEvents])
 
   return (
