@@ -52,7 +52,8 @@ describe('buildMapOption', () => {
   it('shows a log colour bar with readable labels, or a linear one', () => {
     const log = option('log').visualMap
     expect(log).toMatchObject({ type: 'continuous', min: 0, max: 3, text: ['1K', '1'] })
-    expect(log.formatter(2)).toBe('100')
+    // No hover-indicator label: it would duplicate the end labels (e.g. the max at the top).
+    expect(log.formatter(3)).toBe('')
     const linear = option('linear').visualMap
     expect(linear).toMatchObject({ min: 1, max: 1000, text: ['1K', '1'] })
   })

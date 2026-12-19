@@ -1,0 +1,95 @@
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { WorldMapProps } from '../../components/map/WorldMap'
+import { DashboardProvider, useDashboard, type DashboardValue } from '../../state'
+import { inProcessClient, pendingClient } from '../../test/dashboardClient'
+
+// The real map needs canvas and geometry; a stub shows the props it gets.
+let mapProps: WorldMapProps | null = null
+vi.mock('../../components/map/WorldMap', () => ({
+  WorldMap: (props: WorldMapProps) => {
+    mapProps = props
+    return <div data-testid="world-map-stub" />
+  },
+}))
+
+const { MapPanel } = await import('./MapPanel')
+
+afterEach(() => {
+  cleanup()
+  mapProps = null
+})
+
+const source = { baseUrl: '/data/', versioned: false }
+
+function renderPanel(createClient = () => inProcessClient()) {
+  const dash: { current: DashboardValue | null } = { current: null }
+  function Grab() {
+    dash.current = useDashboard()
+    return null
+  }
+  render(
+    <DashboardProvider source={source} createClient={createClient}>
+      <MapPanel />
+      <Grab />
+    </DashboardProvider>,
+  )
+  return () => dash.current!
+}
+
+describe('MapPanel', () => {
+  it('shows a skeleton until results arrive', () => {
+    renderPanel(pendingClient)
+    expect(screen.getByTestId('chart-skeleton')).toBeInTheDocument()
+    expect(screen.queryByTestId('world-map-stub')).not.toBeInTheDocument()
+  })
+
+  it('passes counts by ISO3, the map total and country names', async () => {
+    renderPanel()
+    await screen.findByTestId('world-map-stub')
+    expect(mapProps!.counts).toEqual({ SWE: 1, USA: 1, unknown: 1 })
+    expect(mapProps!.total).toBe(3)
+    expect(mapProps!.selected).toEqual([])
+    expect(mapProps!.countryNames).toEqual({ SWE: 'Sweden', USA: 'United States' })
+    expect(mapProps!.showScaleToggle).toBe(false)
+    expect(screen.getByTestId('map-unknown-note')).toHaveTextContent(
+      '1 sample with unknown country is not shown on the map.',
+    )
+  })
+
+  it('toggles the clicked country in the country_iso3 filter', async () => {
+    const dash = renderPanel()
+    await screen.findByTestId('world-map-stub')
+
+    act(() => mapProps!.onToggleCountry('SWE'))
+    expect(dash().filters.country_iso3).toEqual({ kind: 'set', values: ['SWE'] })
+    await waitFor(() => expect(dash().results?.selectedCount).toBe(1))
+    expect(mapProps!.selected).toEqual(['SWE'])
+    // The map ignores the country filter: counts and total stay the same.
+    expect(mapProps!.counts).toEqual({ SWE: 1, USA: 1, unknown: 1 })
+    expect(mapProps!.total).toBe(3)
+
+    act(() => mapProps!.onToggleCountry('USA'))
+    expect(dash().filters.country_iso3).toEqual({ kind: 'set', values: ['SWE', 'USA'] })
+
+    act(() => mapProps!.onToggleCountry('SWE'))
+    act(() => mapProps!.onToggleCountry('USA'))
+    expect(dash().filters.country_iso3).toBeUndefined()
+  })
+
+  it('ignores countries that are not in the data', async () => {
+    const dash = renderPanel()
+    await screen.findByTestId('world-map-stub')
+    act(() => mapProps!.onToggleCountry('FRA'))
+    expect(dash().filters).toEqual({})
+  })
+
+  it('switches between log and linear in the panel header', async () => {
+    renderPanel()
+    await screen.findByTestId('world-map-stub')
+    expect(mapProps!.scale).toBe('log')
+    const group = screen.getByRole('group', { name: 'Colour scale' })
+    act(() => within(group).getByRole('button', { name: 'Linear' }).click())
+    expect(mapProps!.scale).toBe('linear')
+  })
+})

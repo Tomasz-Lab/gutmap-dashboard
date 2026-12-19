@@ -135,7 +135,10 @@ export function buildMapOption({
       text: [formatScaleLabel(max, scale), formatScaleLabel(min, scale)],
       textGap: 6,
       textStyle,
-      formatter: (value: unknown) => formatScaleLabel(Number(value), scale),
+      // The hover indicator marks the country's level on the bar without a text label: next
+      // to the end labels it would print the max (or min) a second time, and the tooltip
+      // already shows the exact count.
+      formatter: () => '',
       inRange: { color: mapPalette(theme) },
     },
     series: [
