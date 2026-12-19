@@ -4,6 +4,8 @@ const port = 4173
 
 export default defineConfig({
   testDir: './e2e',
+  // Needs the local S3 emulator: run with `-c playwright.s3.config.ts`.
+  testIgnore: '**/s3.spec.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['html', { open: 'never' }], ['github']] : 'list',
