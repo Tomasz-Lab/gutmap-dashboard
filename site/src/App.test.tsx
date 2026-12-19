@@ -1,6 +1,20 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { act, cleanup, render as rtlRender, screen, waitFor, within } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { DashboardProvider, useDashboard, type CreateClient } from './state'
+import { failingLoader, inProcessClient, pendingClient } from './test/dashboardClient'
+
+const source = { baseUrl: '/data/', versioned: false }
+
+/** Renders inside a provider whose data never finish loading, unless a client is given. */
+function render(ui: ReactElement, createClient: CreateClient = pendingClient) {
+  return rtlRender(
+    <DashboardProvider source={source} createClient={createClient}>
+      {ui}
+    </DashboardProvider>,
+  )
+}
 
 // Vitest runs without globals, so Testing Library does not clean up on its own.
 afterEach(cleanup)
@@ -77,5 +91,69 @@ describe('App', () => {
     levels.forEach((level, i) => {
       if (i > 0) expect(level - levels[i - 1]!).toBeLessThanOrEqual(1)
     })
+  })
+
+  it('shows a loading state while the data load', () => {
+    render(<App />)
+    expect(screen.getByRole('status')).toHaveTextContent('Loading sample metadata')
+    expect(screen.getByRole('progressbar', { name: 'Data loading progress' })).toBeInTheDocument()
+  })
+})
+
+const liveCount = () => screen.getByTestId('filter-live-count')
+const exportCount = () => screen.getByTestId('export-count')
+
+describe('App with data', () => {
+  it('shows the counters once the data are loaded', async () => {
+    render(<App />, () => inProcessClient())
+    await waitFor(() => expect(screen.getByTestId('counter-samples')).toHaveTextContent('Samples3'))
+    expect(screen.getByTestId('counter-studies')).toHaveTextContent('Studies2')
+    expect(screen.getByTestId('counter-countries')).toHaveTextContent('Countries2')
+    expect(screen.getByTestId('filter-live-count')).toHaveTextContent('3 of 3 samples')
+    expect(screen.getByTestId('export-count')).toHaveTextContent('3 samples selected')
+    expect(screen.queryByTestId('data-loading')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset all' })).toBeDisabled()
+  })
+
+  it('updates the counters with the selection and resets', async () => {
+    let setFilter: ReturnType<typeof useDashboard>['setFieldFilter'] = () => {}
+    function Grab() {
+      setFilter = useDashboard().setFieldFilter
+      return null
+    }
+    render(
+      <>
+        <App />
+        <Grab />
+      </>,
+      () => inProcessClient(),
+    )
+    await waitFor(() => expect(liveCount()).toHaveTextContent('3 of 3 samples'))
+    act(() => setFilter('sex', { kind: 'set', values: ['female'] }))
+    await waitFor(() => expect(exportCount()).toHaveTextContent('1 sample selected'))
+    expect(screen.getByTestId('filter-live-count')).toHaveTextContent('1 of 3 samples')
+    expect(screen.getByTestId('counter-studies')).toHaveTextContent('Studies1')
+
+    const reset = screen.getByRole('button', { name: 'Reset all' })
+    expect(reset).toBeEnabled()
+    act(() => reset.click())
+    await waitFor(() => expect(exportCount()).toHaveTextContent('3 samples selected'))
+  })
+
+  it('shows the error and retries', async () => {
+    let fail = true
+    const createClient = vi.fn(() =>
+      inProcessClient(fail ? failingLoader('could not reach /data/manifest.json') : undefined),
+    )
+    render(<App />, createClient)
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('The data could not be loaded')
+    expect(alert).toHaveTextContent('could not reach /data/manifest.json')
+    expect(screen.getByTestId('counter-samples')).toHaveTextContent('\u2013')
+
+    fail = false
+    act(() => within(alert).getByRole('button', { name: 'Retry' }).click())
+    await waitFor(() => expect(liveCount()).toHaveTextContent('3 of 3 samples'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

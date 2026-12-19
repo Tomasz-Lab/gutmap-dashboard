@@ -11,6 +11,8 @@ import {
   REPO_URL,
   SummaryCounters,
 } from './components/layout'
+import { DataStatus } from './components/status'
+import { useDashboard } from './state'
 
 /** Filters from the spec, in display order (widgets arrive in Phase 3). */
 const FILTERS = [
@@ -38,13 +40,27 @@ const PLOTS = [
   { id: 'completeness', title: 'Metadata completeness', subtitle: 'Known vs unknown per field' },
 ] as const
 
+/** The dashboard page. Reads everything from `useDashboard()` (wrap it in `<DashboardProvider>`). */
 export default function App() {
+  const { status, progress, error, results, datasetInfo, hasActiveFilters, resetFilters, retry } =
+    useDashboard()
   return (
     <AppShell
       header={<Header version={__APP_VERSION__} />}
-      counters={<SummaryCounters samples={null} studies={null} countries={null} />}
+      counters={
+        <SummaryCounters
+          samples={results?.selectedCount ?? null}
+          studies={results?.studyCount ?? null}
+          countries={results?.countryCount ?? null}
+        />
+      }
       filters={
-        <FilterPanel selected={null} total={null} resetDisabled>
+        <FilterPanel
+          selected={results?.selectedCount ?? null}
+          total={datasetInfo?.rowCount ?? null}
+          onReset={resetFilters}
+          resetDisabled={!hasActiveFilters}
+        >
           {FILTERS.map((filter) => (
             <FilterGroup key={filter.id} title={filter.title}>
               <Placeholder label={filter.widget} minHeight="2rem" />
@@ -52,7 +68,7 @@ export default function App() {
           ))}
         </FilterPanel>
       }
-      exportBar={<ExportBar selected={null} />}
+      exportBar={<ExportBar selected={results?.selectedCount ?? null} />}
       footer={
         <p>
           gutMAP dashboard v{__APP_VERSION__} · <a href={REPO_URL}>Source on GitHub</a> ·{' '}
@@ -60,6 +76,8 @@ export default function App() {
         </p>
       }
     >
+      <DataStatus status={status} progress={progress} error={error} onRetry={retry} />
+
       <Panel
         title="Samples by country"
         subtitle="Sample count per country for the current selection"
