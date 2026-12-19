@@ -53,3 +53,10 @@ How each column of `samples.parquet` is derived from the raw metadata. The colum
 
 ### Health status
 See [health-vocabulary.md](health-vocabulary.md) (owner-approved 2026-12-18). `health_status_raw` keeps the original value (null if empty); `health_label` and `health_group` come from `pipeline/src/pipeline/vocab/health.csv`, matched case-insensitively with whitespace collapsed. Empty → `unknown`/`unknown`. Unmapped values fail the pipeline; add them to the vocabulary (the owner allows committing the list of real labels, without any sample rows).
+
+## Data report
+`uv run python -m pipeline report [--input PATH] [--out FILE]` writes `data/processed/report.md` (git-ignored; never commit a report built from real data).
+- *Fill rate*: per column, rows with a known value vs `unknown` (cat) / null (num, text, id).
+- *Top values*: the 10 most frequent values per categorical column, the rest as "other".
+- *Numeric columns*: known count, min, median, mean, max after normalisation.
+- *Normalisation warnings*: raw values that were lost (unrecognised categorical → `unknown`, unparseable or implausible numbers → null). A high count means a mapping rule is missing; fix it in code + tests + this file.
