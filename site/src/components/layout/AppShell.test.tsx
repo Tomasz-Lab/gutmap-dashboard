@@ -49,9 +49,6 @@ describe('AppShell filter drawer', () => {
   it('renders the main landmark with a skip link target', () => {
     renderShell()
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main')
-    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute(
-      'href',
-      '#main',
-    )
+    expect(screen.getByRole('link', { name: 'Skip to results' })).toHaveAttribute('href', '#main')
   })
 })

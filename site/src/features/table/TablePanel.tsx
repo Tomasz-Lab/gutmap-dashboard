@@ -105,7 +105,7 @@ export function TablePanel() {
         emptyMessage="No samples match the current filters."
       />
       <div className={styles.footer}>
-        <p aria-live="polite" data-testid="table-count">
+        <p data-testid="table-count">
           {total === 0 ? (
             'No samples'
           ) : (

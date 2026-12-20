@@ -31,6 +31,7 @@ function groupLabel(group: string): string {
 export function ColumnPicker({ columns, visible, onChange, onReset }: ColumnPickerProps) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const panelId = useId()
 
   useEffect(() => {
@@ -39,7 +40,10 @@ export function ColumnPicker({ columns, visible, onChange, onReset }: ColumnPick
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      // Focus was in the popover, which unmounts: return it to the button.
+      if (rootRef.current?.contains(document.activeElement)) buttonRef.current?.focus()
     }
     document.addEventListener('pointerdown', onPointer)
     document.addEventListener('keydown', onKey)
@@ -66,6 +70,7 @@ export function ColumnPicker({ columns, visible, onChange, onReset }: ColumnPick
   return (
     <div className={styles.root} ref={rootRef}>
       <Button
+        ref={buttonRef}
         size="sm"
         aria-expanded={open}
         aria-controls={panelId}

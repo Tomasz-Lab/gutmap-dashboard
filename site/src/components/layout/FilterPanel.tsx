@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Button } from './Button'
 import { formatCount } from './format'
 import styles from './FilterPanel.module.css'
@@ -15,7 +15,13 @@ export interface FilterPanelProps {
   children?: ReactNode
 }
 
-/** Content of the left filter column: heading, live counter, Reset all, filter widgets. */
+/** Id of the "Filters" heading; focus lands there when the last filter is cleared. */
+export const FILTERS_HEADING_ID = 'filters-heading'
+
+/**
+ * Content of the left filter column: heading, counter, Reset all, filter widgets. The counter is
+ * not a live region: `SelectionAnnouncer` announces the selection, debounced, for the whole page.
+ */
 export function FilterPanel({
   selected,
   total,
@@ -23,15 +29,23 @@ export function FilterPanel({
   resetDisabled = true,
   children,
 }: FilterPanelProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  // "Reset all" disables itself; move focus to the heading so it does not fall back to <body>.
+  const reset = () => {
+    onReset?.()
+    headingRef.current?.focus()
+  }
   return (
     <div className={styles.panel} data-testid="filter-panel">
       <div className={styles.head}>
-        <h2 className={styles.title}>Filters</h2>
-        <Button variant="ghost" size="sm" onClick={onReset} disabled={resetDisabled}>
+        <h2 id={FILTERS_HEADING_ID} ref={headingRef} className={styles.title} tabIndex={-1}>
+          Filters
+        </h2>
+        <Button variant="ghost" size="sm" onClick={reset} disabled={resetDisabled}>
           Reset all
         </Button>
       </div>
-      <p className={styles.count} aria-live="polite" data-testid="filter-live-count">
+      <p className={styles.count} data-testid="filter-live-count">
         <strong>{formatCount(selected)}</strong> of {formatCount(total)} samples
       </p>
       <div className={styles.filters}>{children}</div>

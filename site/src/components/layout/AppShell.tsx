@@ -56,7 +56,7 @@ export function AppShell({
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#main">
-        Skip to main content
+        Skip to results
       </a>
       {header}
       <div className={styles.frame}>

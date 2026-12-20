@@ -103,7 +103,7 @@ describe('App', () => {
 
   it('shows a loading state while the data load', () => {
     render(<App />)
-    expect(screen.getByRole('status')).toHaveTextContent('Loading sample metadata')
+    expect(screen.getByTestId('data-loading')).toHaveTextContent('Loading sample metadata')
     expect(screen.getByRole('progressbar', { name: 'Data loading progress' })).toBeInTheDocument()
   })
 })
