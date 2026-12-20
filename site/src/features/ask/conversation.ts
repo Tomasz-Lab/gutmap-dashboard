@@ -24,6 +24,10 @@ export const ASK_EXAMPLES = [
   'Not on antibiotics',
 ] as const
 
+/** The confirmation when an answer changes nothing (e.g. "how many samples are there?"). */
+export const NO_CHANGES =
+  'No filter changes. Try naming a country, health state, age, sex, BMI, antibiotics, study or sequencing depth.'
+
 /** Earlier turns the model sees with each question. */
 export const ASK_HISTORY_TURNS = 6
 
@@ -179,7 +183,7 @@ export function resolveAnswer(
     output,
     opsApplied: result.ops,
     notUnderstood: explainErrors(result.errors),
-    confirmation: describeOps(result.ops, vocab),
+    confirmation: result.ops.length > 0 ? describeOps(result.ops, vocab) : NO_CHANGES,
     stateBefore: filters,
     stateAfter,
   }

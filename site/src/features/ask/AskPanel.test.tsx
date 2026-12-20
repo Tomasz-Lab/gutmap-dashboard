@@ -131,6 +131,14 @@ describe('AskPanelBody', () => {
     )
   })
 
+  it('changes nothing for a question that is not about filters, and says what works', async () => {
+    const input = await ready(fake())
+    ask(input, 'how many samples are there?')
+    await waitFor(() => expect(screen.getAllByTestId('ask-turn')).toHaveLength(1))
+    expect(filters()).toEqual({})
+    expect(screen.getByTestId('ask-turn')).toHaveTextContent('No filter changes. Try naming')
+  })
+
   it('keeps manual changes made between turns, and Undo restores the state before a turn', async () => {
     const input = await ready(fake())
     ask(input, 'from Germany')

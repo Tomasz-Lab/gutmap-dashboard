@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { FilterState } from '../../engine'
 import {
   ASK_HISTORY_TURNS,
+  NO_CHANGES,
   announcement,
   applyFilterState,
   buildRequest,
@@ -127,8 +128,15 @@ describe('resolveAnswer', () => {
   it('changes nothing on unreadable output', () => {
     const turn = resolveAnswer('not json', DEU, vocab)
     expect(turn.stateAfter).toEqual(DEU)
-    expect(turn.confirmation).toBe('No filter changes.')
+    expect(turn.confirmation).toBe(NO_CHANGES)
     expect(turn.notUnderstood).toEqual(['The model’s answer could not be read.'])
+  })
+
+  it('hints at what Ask understands when nothing changes', () => {
+    const turn = resolveAnswer('{"ops":[],"reply":"There are 5,000 samples."}', DEU, vocab)
+    expect(turn.stateAfter).toEqual(DEU)
+    expect(turn.confirmation).toBe(NO_CHANGES)
+    expect(turn.confirmation).toContain('Try naming a country')
   })
 })
 
