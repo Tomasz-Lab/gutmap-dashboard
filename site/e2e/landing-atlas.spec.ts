@@ -42,10 +42,14 @@ test('the intro counts up and can be skipped', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Skip intro' })).toHaveCount(0)
   await finalCounters(page)
   await expect(page.getByText('Fig. 1')).toBeVisible()
+  await expect(
+    page.getByText(/Bases sequenced leaves out 20 runs without a base count/),
+  ).toBeVisible()
 })
 
 test('the intro ends by itself on the final numbers', async ({ page }) => {
   await page.goto('./')
+  await expect(figure(page)).toHaveAttribute('data-intro', 'running')
   await expect(figure(page)).toHaveAttribute('data-intro', 'done', { timeout: 10_000 })
   await finalCounters(page)
 })
@@ -124,5 +128,21 @@ test.describe('with reduced motion', () => {
     await expect(figure(page)).toHaveAttribute('data-intro', 'done')
     await expect(page.getByRole('button', { name: 'Skip intro' })).toHaveCount(0)
     await finalCounters(page)
+  })
+})
+
+test.describe('on a narrow screen', () => {
+  test.use({ viewport: { width: 420, height: 860 } })
+
+  test('the counters end on the final numbers and Table 1 opens the dashboard', async ({
+    page,
+  }) => {
+    await page.goto('./')
+    await finalCounters(page)
+    await page
+      .getByTestId('hero-map')
+      .getByRole('button', { name: /Germany/ })
+      .click()
+    await expect(page).toHaveURL(/\?view=explore&v=1&country=DEU$/)
   })
 })

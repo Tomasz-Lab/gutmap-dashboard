@@ -520,6 +520,9 @@ export class SampleAtlas {
     if (typeof IntersectionObserver === 'function') {
       const io = new IntersectionObserver(([entry]) => {
         this.visible = entry?.isIntersecting ?? true
+        // Nobody watches an intro off-screen (or hidden on narrow screens): end it, so the
+        // counters show the final numbers.
+        if (!this.visible) this.finishIntro()
         if (this.visible) {
           this.last = performance.now()
           this.kick()

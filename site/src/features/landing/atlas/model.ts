@@ -81,6 +81,10 @@ export interface AtlasModel {
   maxSamples: number
   /** Samples whose country is unknown (counted, not mapped). */
   unknownCountrySamples: number
+  /** Samples from countries without a shape in the geometry (counted, not drawn). */
+  undrawnCountrySamples: number
+  /** Runs without a base count (left out of `totals.bases`). */
+  basesUnknownSamples: number
   /** Samples whose study is unknown (counted, not drawn as a colony). */
   unknownStudySamples: number
   /** True when `landing.json` holds fewer points than samples (the deepest zoom is a subset). */
@@ -166,6 +170,9 @@ export function buildAtlasModel(
       }
     })
   const countryIndex = new Map(countries.map((c, k) => [c.iso3, k]))
+  let undrawnCountrySamples = 0
+  for (const [iso3, c] of perCountry)
+    if (!countryIndex.has(iso3)) undrawnCountrySamples += c.samples
 
   const p = landing.points
   const points: AtlasPoints = {
@@ -199,6 +206,8 @@ export function buildAtlasModel(
     maxSamples,
     unknownCountrySamples,
     unknownStudySamples: landing.unknown_study_samples,
+    undrawnCountrySamples,
+    basesUnknownSamples: landing.bases_unknown_samples,
     capped: p.count < landing.samples,
     source: landing.source,
   }

@@ -389,6 +389,12 @@ export function AtlasFigure({
     (unmapped
       ? `${formatCount(unmapped)} sample${unmapped === 1 ? '' : 's'} with unknown country ${unmapped === 1 ? 'is' : 'are'} counted but not mapped. `
       : '') +
+    (model.undrawnCountrySamples
+      ? `${formatCount(model.undrawnCountrySamples)} from countries without a map shape are counted but not drawn. `
+      : '') +
+    (model.basesUnknownSamples
+      ? `Bases sequenced leaves out ${formatCount(model.basesUnknownSamples)} run${model.basesUnknownSamples === 1 ? '' : 's'} without a base count. `
+      : '') +
     (model.unknownStudySamples
       ? `${formatCount(model.unknownStudySamples)} with unknown study are counted but not drawn as colonies. `
       : '') +
@@ -401,7 +407,7 @@ export function AtlasFigure({
     <div
       className={styles.figure}
       ref={rootRef}
-      data-intro={atlas && introRunning ? 'running' : 'done'}
+      data-intro={!atlas ? 'pending' : introRunning ? 'running' : 'done'}
     >
       <canvas
         ref={canvasRef}

@@ -52,6 +52,20 @@ describe('buildAtlasModel', () => {
     expect(p.label[0]).toBe('healthy')
   })
 
+  it('counts samples from countries without a shape', () => {
+    const summary = {
+      ...SUMMARY,
+      per_country: [
+        ...SUMMARY.per_country,
+        { iso3: 'SGP', name: 'Singapore', continent: 'Asia', samples: 4, studies: 1 },
+      ],
+    }
+    const m = buildAtlasModel(GEO, LANDING, summary)
+    expect(m.undrawnCountrySamples).toBe(4)
+    expect(model.undrawnCountrySamples).toBe(0)
+    expect(m.basesUnknownSamples).toBe(0)
+  })
+
   it('works without summary.json', () => {
     const m = buildAtlasModel(GEO, LANDING, null)
     expect(m.totals.countries).toBe(2)
