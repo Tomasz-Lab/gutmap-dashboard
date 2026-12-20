@@ -43,16 +43,16 @@ The owner delegated the design decisions. This ADR records them so P9.2–P9.6 (
 
 ### 1. One set of tokens for landing and dashboard
 
-`site/src/styles/tokens.css` stays the single source of truth. **Existing token names keep their names and get new values.** Components and `theme.test.ts` already read `--color-bg`, `--color-surface`, `--color-text-*`, `--color-accent*`, `--color-border-strong` and `--chart-*`, so P9.2 is mostly a value swap, not a rename. Only the tokens marked _new_ are added. The landing's `--l-*` variables become aliases of these tokens, so `.landing` keeps its own names but has no separate palette (`--l-bg: var(--color-bg)` and so on, always in the dark set). `features/landing/atlas/palette.ts` keeps raw hex for the canvas (`BG`, `INK`, `SUBTLE`, `VIRIDIS`, `HEALTH_CATEGORIES`), with a comment that these hex values must stay equal to the dark tokens. A unit test compares them.
+`site/src/styles/tokens.css` stays the single source of truth. **Existing token names keep their names and get new values.** Components and `theme.test.ts` already read `--color-bg`, `--color-surface`, `--color-text-*`, `--color-accent*`, `--color-border-strong` and `--chart-*`, so P9.2 is mostly a value swap, not a rename. Only the tokens marked _new_ are added. The landing's `--l-*` variables become aliases of these tokens (`--l-bg: var(--color-bg)` and so on), so `.landing` keeps its own names but has no separate palette. `features/landing/atlas/palette.ts` keeps raw hex for the canvas (`BG`, `INK`, `SUBTLE`, `VIRIDIS`, `HEALTH_CATEGORIES`), with a comment that these hex values must stay equal to the dark tokens. A unit test compares them.
 
 **Theme mechanism.**
 
-- `:root` holds the **dark** values, so dark is the default.
-- `:root[data-theme='paper']` holds the paper values.
+- `:root, .landing { … }` holds the **dark** values, so dark is the default. Declaring them on `.landing` too keeps the landing dark: a custom property set on `.landing` itself wins over the paper value it would otherwise inherit from `<html>`.
+- `:root[data-theme='paper'] { … }` holds the paper values.
 - The `@media (prefers-color-scheme: dark)` block is removed. The OS setting no longer picks the theme, because the landing ignores it too.
 - A header switch ("Dark" / "Paper", a two-option segmented control with `aria-pressed`) writes `localStorage['gutmap-theme']`.
 - A ~200-byte inline script in `index.html` sets `data-theme` before first paint, so there is no flash.
-- The landing always uses the dark set: `.landing` sets its aliases from dark values even when `data-theme='paper'`, as ADR 0011 says the landing is dark only.
+- The landing always uses the dark set (via the `.landing` selector above), as ADR 0011 says the landing is dark only.
 - `useChartTheme` and `mapOption.ts` stop listening to `matchMedia('(prefers-color-scheme: dark)')`. They watch `data-theme` on `<html>` with a `MutationObserver` (or a small theme store) and re-read the tokens.
 - `color-scheme` is `dark` on `:root` and `light` under `[data-theme='paper']`, so native controls and scrollbars follow.
 - `theme.test.ts` splits tokens.css at `:root[data-theme='paper']` instead of the media query: the first block is dark, then paper is dark overridden by the paper block. Every pair listed under "Accessibility" below is asserted in both themes.
@@ -162,7 +162,7 @@ Every visual is a numbered figure: **Fig. 1** the map; **Fig. 2a–g** the distr
 - **Place:** the sticky **export bar** at the bottom stays (it is always visible, and `export-bar` / `export-count` test ids keep their meaning). It is full width, `--layout-exportbar-height` (72 px) tall, `--color-surface` with a hairline on top.
   - Left: the selection in words, "**5,000** samples selected" (the `export-count` text is unchanged), then mono subtle "40 studies · 26 countries".
   - Right: **one primary button**, "Download" plus the count, e.g. `Download  5,000 →`. It is 48 px tall, has at least 200 px minimum width, is filled `--color-primary` with `--color-primary-contrast` text, square, and uses the landing's arrow that slides 6 px on hover/focus.
-  - Accessible name: "Download selection (5,000 samples)".
+  - Accessible name: "Download 5,000 samples". It contains the visible text, as WCAG 2.5.3 requires.
 - **The five old buttons move into the modal.** "Download command" moves too (as a disabled slot, #35). Nothing else in the bar competes with the button.
 - **Disabled** only while data load or when 0 samples are selected (then the label reads "Nothing to download" and the button is outlined, not filled).
 - **The page reserves the bar's height:** `scroll-padding-bottom: var(--layout-exportbar-height)` on `html`, and the same bottom padding on the content, so the bar never covers a focused element (WCAG 2.4.11).
@@ -194,14 +194,12 @@ A native `<dialog>` opened with `showModal()`. That gives the focus trap and Esc
   - Columns "11";
   - Row order "Table sort: Run accession ↑" (or "Run accession" when unsorted);
   - File name, exactly as saved, e.g. `gutmap_metadata_5000_2026-12-20.csv`;
-  - Estimated size "≈ 1.3 MB";
+  - Size "≈ 1.3 MB" (always an estimate, see below);
   - a preview of the first 3 lines of the file in a mono block (header + 2 rows), from `getRows`;
   - the credit note in serif: "These samples come from 40 studies. Please cite the original studies (BioProject and PMID are included in the metadata)."
 - **Footer:** "Cancel" (secondary, outlined) and the primary "**Download gutmap_metadata_5000_2026-12-20.csv**" (`--color-primary`). While the file is being built the button says "Preparing…" and is busy (`aria-busy`). Errors appear in a `role="alert"` line above the footer. The modal closes after the save starts.
 - **Remembered choice:** the last content/format/columns choice is kept for the session. Download → Enter downloads again in two keystrokes.
-- **Size estimate:**
-  - TXT IDs are exact: the sum of accession lengths + LF.
-  - CSV and metadata are estimated: n × (Σ of each chosen column's mean UTF-8 width in the full dataset + one byte per comma) + CRLF + header.
+- **Size estimate** (every format, always shown with "≈"): n × (Σ of each chosen column's mean UTF-8 width in the full dataset + one byte per separator) + line ends + header. For TXT IDs that is n × (mean accession width + 1).
   - The worker computes the mean widths once at load and adds them to `DatasetInfo.columns[].meanBytes`, so each estimate costs nothing per filter change.
   - The value is shown with "≈" and 2 significant figures. The e2e checks that it is within ±25 % of the real file.
 - **Download** reuses `exportSelection` with the same `format`, `columns` and `sort` as today.
@@ -218,6 +216,8 @@ Contrast ratios, computed with the WCAG formula (same as `contrastRatio` in `com
 | text-subtle on accent-soft | 4.60 | 5.15 | 4.5 |
 | accent on bg / surface / raised / sunken | 7.94 / 7.42 / 7.04 / 7.76 | 6.91 / 7.41 / 7.74 / 6.50 | 4.5 |
 | danger on bg / surface / raised | 8.34 / 7.79 / 7.39 | 5.87 / 6.29 / 6.57 | 4.5 |
+| accent / danger on accent-soft | 6.65 / 6.98 | 6.51 / 5.53 | 4.5 |
+| accent / danger on sunken | 7.76 / 8.14 | 6.50 / 5.52 | 4.5 |
 | accent-contrast on accent | 7.94 | 7.74 | 4.5 |
 | primary-contrast on primary / primary-hover | 15.69 / 18.88 | 17.01 / 13.02 | 4.5 |
 | primary (button) on bg / surface | 15.82 / 14.79 | 15.87 / 17.01 | 3 (1.4.11) |
@@ -232,7 +232,7 @@ Contrast ratios, computed with the WCAG formula (same as `contrastRatio` in `com
 Notes:
 
 - The landing's subtle `#7e838a` gives 4.66:1 on `#16181b` but only 4.42:1 on `#1b1d21` (modal), so the shared token is lightened to `#868a91`.
-- Okabe-Ito on paper: orange (2.16), sky blue (2.21) and yellow (1.27) are under 3:1 against `#fbfaf6`, as they are on white today. Colour is never the only carrier: every bar has a text label and a count, and on paper every categorical fill gets a 1 px `--color-text` outline at 40 % opacity. On dark, only `#0072b2` is under 4.5 (3.43, above 3).
+- Okabe-Ito on paper: orange (2.16), sky blue (2.21), reddish purple (2.93) and yellow (1.27) are under 3:1 against `#fbfaf6`, as they are on white today. Colour is never the only carrier: every bar has a text label and a count. On paper every categorical fill also gets a 1 px full-strength `--color-text` outline (17.01:1 against the surface), so each bar's edge is visible. A 40 % outline would only reach 2.51:1. On dark, only `#0072b2` is under 4.5 (3.43, above 3).
 - Map: the lowest ramp step against `--chart-empty` is 2.57 (dark) / 2.87 (paper). This is acceptable under 1.4.11 because sampled countries also carry their printed count, the tooltip, and the "View as table" alternative, and empty land has no count.
 - Unknown vs ink in charts (1.63 dark) is separated by the hatch, the position (last, after a gap) and the label.
 - Other requirements: focus is a 2 px `--color-focus` outline at 2 px offset on every control. Targets are at least 24×24 px (2.5.8); the theme switch, chips' × and map controls are 32 px. The sticky bar never hides focus (2.4.11, `scroll-padding-bottom`). The modal is a labelled `<dialog>` with a focus trap, Esc and focus return. Reduced motion removes the cue and all transitions. The theme switch is a labelled group with `aria-pressed`.
@@ -243,7 +243,7 @@ Notes:
 - No new dependencies. Hatches use the ECharts `decal` already in the charts chunk. The projection is the landing's ~40-line `projection.ts`; importing it into the map chunk adds < 1 kB gzip.
 - CSS stays under the 13 kB gzip budget, or rises by at most 1.5 kB with a justification in the P9.2 PR. Removing card and shadow rules should offset the new figure classes.
 - The inline theme script is < 300 bytes. The cue is one CSS animation on a pseudo-element, with no JS timers besides the existing debounce.
-- The size estimate is O(columns) per change, computed in the main thread from `meanBytes`. No extra worker round trip.
+- The size estimate is O(columns) per change, computed in the main thread from `meanBytes`. No extra worker round trip, so it is always approximate ("≈").
 
 ## Consequences
 

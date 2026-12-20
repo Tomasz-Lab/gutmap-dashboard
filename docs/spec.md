@@ -115,8 +115,8 @@ Redesigned in v0.4.0 (Phase 9; ADR 0014, sections 5–7). Exporting is the main 
 - **Left:** "**N** samples selected", then a mono line "S studies · C countries".
 - **Right:** one primary **Download** button carrying the count (e.g. `Download 5,000 →`).
   - It is filled with the theme's primary colour (paper on dark, ink on paper), at least 48 px tall.
-  - Its accessible name is "Download selection (N samples)".
-  - It is disabled only while data load. With 0 samples it reads "Nothing to download" and is outlined.
+  - Its accessible name is "Download N samples", which contains the visible text.
+  - It is disabled while data load and when 0 samples are selected. With 0 samples it reads "Nothing to download" and is outlined.
 - No other export controls are in the bar. The page keeps bottom padding and `scroll-padding-bottom` equal to the bar's height, so the bar never hides a focused element.
 
 **Selection cue.** When the selection count changes after a filter change, the button tells the user calmly that the download has changed.
@@ -148,7 +148,7 @@ Redesigned in v0.4.0 (Phase 9; ADR 0014, sections 5–7). Exporting is the main 
   - the number of columns;
   - the row order (the table's current sort, or run accession);
   - the exact file name (`gutmap_{samples|metadata}_{N}_{YYYY-MM-DD}.{txt|csv}`);
-  - the estimated size (exact for TXT; for CSV estimated from mean column widths and shown with "≈");
+  - the estimated size (from mean column widths, always shown with "≈");
   - a three-line preview of the file;
   - the credit note: "These samples come from S studies. Please cite the original studies (BioProject and PMID are included in the metadata)."
 - **Footer:** Cancel, and the primary button "Download ‹file name›".
