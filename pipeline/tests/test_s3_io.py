@@ -25,6 +25,7 @@ VERSION_FILES = (
     "countries.json",
     "health.json",
     "columns.json",
+    "summary.json",
     "manifest.json",
 )
 
@@ -206,7 +207,7 @@ def test_emulator_serves_what_the_site_loader_reads(moto_endpoint: str) -> None:
     assert headers["cache-control"] == IMMUTABLE
     assert headers["access-control-allow-origin"] == "http://localhost:4173"
     assert pl.read_parquet(io.BytesIO(body)).height == 5000
-    for name in ("countries", "health", "columns"):
+    for name in ("countries", "health", "columns", "summary"):
         status, _, body = _http_get(moto_endpoint, base + current["files"][name])
         assert status == 200
         json.loads(body)

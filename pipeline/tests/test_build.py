@@ -143,6 +143,7 @@ def test_manifest(built: Path) -> None:
             "countries": "countries.json",
             "health": "health.json",
             "columns": "columns.json",
+            "summary": "summary.json",
         },
     }
     for name in manifest["files"].values():

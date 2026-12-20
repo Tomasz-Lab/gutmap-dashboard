@@ -1,7 +1,8 @@
 """Build the dashboard data files (``docs/data/output-schema.md``).
 
 :func:`build_samples` composes the normalisation steps into the contract table;
-:func:`write_dashboard_data` writes ``samples.parquet`` and the JSON lookups.
+:func:`write_dashboard_data` writes ``samples.parquet``, the JSON lookups
+and ``summary.json``.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from pipeline.countries import countries_lookup, normalise_country
 from pipeline.health import health_lookup, normalise_health
 from pipeline.normalise import normalise_core
 from pipeline.schema import CONTRACT_COLUMNS, SCHEMA_VERSION, validate_samples
+from pipeline.summary import summary_json
 
 Source = Literal["synthetic", "real"]
 
@@ -31,6 +33,7 @@ FILES = {
     "countries": "countries.json",
     "health": "health.json",
     "columns": "columns.json",
+    "summary": "summary.json",
 }
 
 _GEO_HEALTH_COLUMNS = (
@@ -97,6 +100,9 @@ def write_dashboard_data(
     )
     _write_json(out / FILES["health"], health_lookup())
     _write_json(out / FILES["columns"], columns_json())
+    _write_json(
+        out / FILES["summary"], summary_json(samples, data_version=data_version, source=source)
+    )
     stamp = (created_at or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
     manifest: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,

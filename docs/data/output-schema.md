@@ -13,6 +13,7 @@ Default location: `site/public/data/` (git-ignored, built from `data/synthetic/m
 | `countries.json` | country lookup for the map and the grouped country filter |
 | `health.json` | health-status vocabulary (label → group) |
 | `columns.json` | column metadata for the table, filters and completeness bars |
+| `summary.json` | headline stats for the landing page (a few kB; the landing reads it instead of `samples.parquet`) |
 
 ### `manifest.json`
 ```json
@@ -22,7 +23,7 @@ Default location: `site/public/data/` (git-ignored, built from `data/synthetic/m
   "source": "synthetic",
   "created_at": "2026-12-18T12:00:00Z",
   "row_count": 5000,
-  "files": { "samples": "samples.parquet", "countries": "countries.json", "health": "health.json", "columns": "columns.json" }
+  "files": { "samples": "samples.parquet", "countries": "countries.json", "health": "health.json", "columns": "columns.json", "summary": "summary.json" }
 }
 ```
 `source` is `synthetic` or `real`. File paths are relative to the manifest.
@@ -98,3 +99,23 @@ Contains every country present in the data (may contain more).
 [{ "name": "age_years", "label": "Age", "kind": "num", "group": "host", "unit": "years", "filter": "range", "default_visible": true }]
 ```
 `kind`: `id` | `text` | `cat` | `num`. `filter`: `checkbox` | `multiselect` | `range` | `none`. Order = default table column order.
+
+`summary.json` (headline stats for the landing page, derived from `samples.parquet`)
+```json
+{
+  "schema_version": 1,
+  "data_version": "synthetic-2026-12-18",
+  "source": "synthetic",
+  "samples": 5000,
+  "studies": 40,
+  "countries": 26,
+  "continents": 6,
+  "per_country": [{ "iso3": "DEU", "name": "Germany", "continent": "Europe", "samples": 1169, "studies": 7 }],
+  "unknown_country_samples": 2
+}
+```
+- `samples` = row count (equals `manifest.row_count`).
+- `studies` = distinct `study_accession` values other than `unknown`.
+- `countries`, `continents` = distinct known values (`unknown` excluded); samples without a country are counted in `unknown_country_samples`, so `sum(per_country.samples) + unknown_country_samples == samples`.
+- `per_country` has one entry per known country in the data, sorted by `samples` (desc), then `iso3`; `studies` is the distinct known `study_accession` count in that country.
+- `data_version` and `source` are those of the build (`publish --data-version` renames the S3 folder but does not rewrite this file).
