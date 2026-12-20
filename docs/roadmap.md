@@ -92,7 +92,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 **Goal:** Interactive choropleth of the current selection that also acts as the country filter.
 
-**Exit criteria:** Map behaves as in the spec: log/linear scale, grey zeros, counts, tooltip, click-to-toggle, zoom/pan, outlines, ignores its own filter.
+**Exit criteria:** Map behaves as in the spec: log/linear scale, grey zeros, counts, tooltip, click-to-toggle, zoom/pan, outlines; with a country filter only the selected countries are coloured (#159).
 
 **Release:** v0.0.x
 
