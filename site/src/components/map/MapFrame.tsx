@@ -21,8 +21,13 @@ export function MapFrame({ ticks = true, children }: MapFrameProps) {
       </div>
       {ticks && (
         <div aria-hidden="true">
-          {LON_TICKS.map((t) => (
-            <span key={t.label} className={styles.lon} style={{ left: `${t.at}%` }}>
+          {LON_TICKS.map((t, i) => (
+            <span
+              key={t.label}
+              // Every 60° (incl. 0°) stays on narrow frames; the others would overlap.
+              className={i % 2 === 0 ? `${styles.lon} ${styles.minor}` : styles.lon}
+              style={{ left: `${t.at}%` }}
+            >
               {t.label}
             </span>
           ))}
