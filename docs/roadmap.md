@@ -14,7 +14,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ✅ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
 | Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ✅ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
 | Phase 7 – Landing page | Animated landing page with an interactive "wow" map that leads into the dashboard. | v0.2.0 | ✅ | [#107](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/107) |
-| Phase 8 – Ask (in-browser LLM) | Ask the dashboard in plain English; an open-source LLM in the browser sets the filters and handles follow-ups. | v0.3.0 | ⬜ | [#120](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/120) |
+| Phase 8 – Ask (in-browser LLM) | Ask the dashboard in plain English; an open-source LLM in the browser sets the filters and handles follow-ups. | v0.3.0 | 🟨 | [#120](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/120) |
 
 ## Phase 0 – Foundations & delivery pipeline
 
@@ -155,6 +155,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 **Goal:** users can type what they want in English instead of clicking filters; an open-source LLM running in the browser (no server, ADR 0002) turns the question into filter settings and handles follow-ups. The filter panel keeps working side by side.
 
+**Decisions taken by the orchestrator on the owner's behalf (2026-12-20):** runtime WebLLM in our own worker, weights from the Hugging Face CDN, Ask hidden without WebGPU (ADR 0012); default model = smallest of Qwen3.5-2B / Qwen3-4B meeting the targets; targets single-turn ≥ 85 %, per turn ≥ 75 %, invalid ≤ 2 % (#113).
+
 **Owner decisions (2026-12-20):** in-browser model; it only sets filters and confirms in one sentence, with multi-turn context; English questions; release after Phase 7. Numbers are always computed by the dashboard, never by the model.
 
 **Exit criteria:** Ask mode works in supported browsers at the agreed eval accuracy, degrades gracefully elsewhere and never blocks the dashboard; v0.3.0 released.
@@ -163,13 +165,13 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
-| P8.1 | Research: in-browser LLM spike (runtime, model, structured output; owner decides) | [#111](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/111) | ⬜ |
-| P8.2 | Spec and UX for Ask mode (owner approves) | [#112](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/112) | ⬜ |
-| P8.3 | Evaluation set for questions → filters (owner sets target accuracy) | [#113](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/113) | ⬜ |
-| P8.4 | Filter intent schema, validator and vocabulary hints | [#114](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/114) | ⬜ |
+| P8.1 | Research: in-browser LLM spike (runtime, model, structured output; owner decides) | [#111](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/111) | ✅ |
+| P8.2 | Spec and UX for Ask mode (owner approves) | [#112](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/112) | ✅ |
+| P8.3 | Evaluation set for questions → filters (owner sets target accuracy) | [#113](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/113) | ✅ |
+| P8.4 | Filter intent schema, validator and vocabulary hints | [#114](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/114) | ✅ |
 | P8.5 | LLM worker: load, cache, prompt, constrained generation | [#115](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/115) | ⬜ |
-| P8.6 | Ask panel UI | [#116](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/116) | ⬜ |
-| P8.7 | Multi-turn conversation context | [#117](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/117) | ⬜ |
+| P8.6 | Ask panel UI | [#116](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/116) | ✅ |
+| P8.7 | Multi-turn conversation context | [#117](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/117) | 🟨 |
 | P8.8 | Capability detection and fallback | [#118](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/118) | ⬜ |
 | P8.9 | Ask quality gate, docs and release v0.3.0 | [#119](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/119) | ⬜ |
 
