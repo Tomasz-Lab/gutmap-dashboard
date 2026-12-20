@@ -93,7 +93,9 @@ Hooks: large-file and merge-conflict checks, YAML/JSON checks, end-of-file and w
 ## Continuous integration
 `.github/workflows/ci.yml` runs on every PR and push to `main`:
 - **pipeline** job: `uv sync --locked`, ruff check, ruff format check, mypy, pytest
-- **site** job: `pnpm install --frozen-lockfile`, oxlint, Prettier check, tsc, Vitest, build, Playwright e2e (report uploaded on failure)
+- **site** job: `pnpm install --frozen-lockfile`, oxlint, Prettier check, tsc, Vitest, build, bundle-size budget, Playwright e2e and the e2e against the local S3 emulator (report uploaded on failure)
+
+**Bundle-size budget.** After `pnpm -C site build`, run `node site/scripts/check-bundle-size.mjs` (CI runs it in the `site` job). It prints the gzip size of the initial JS, the worker, the lazy ECharts chunk, other lazy chunks and CSS, and fails when one is over its budget. Budgets are constants at the top of the script (measured size + ~15%); raise one only on purpose and say why in the PR.
 
 Both jobs are required checks on `main`. `pr-title.yml` checks that PR titles follow Conventional Commits (the squash commit uses the PR title, and release-please reads it). Run the same commands locally before pushing.
 

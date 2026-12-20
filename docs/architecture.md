@@ -127,7 +127,7 @@ The worker keeps its own copy of the latest selection and the id of the `setFilt
 
 `createEngineClient(baseUrl, { versioned })` wraps this: `load(onProgress) → Promise<DatasetInfo>`, `setFilters(filters, options) → Promise<Results | null>` (resolves `null` if a newer `setFilters` was sent before the results arrived, so stale results are never rendered), `terminate()`. A worker crash rejects all pending calls.
 
-`DatasetInfo.columns[].values` are the categorical dictionaries: `counts`, `facets` and `map` are indexed by those codes.
+`DatasetInfo.columns[].values` are the categorical dictionaries: `counts`, `facets` and `map` are indexed by those codes. `DatasetInfo.studies` maps study accession → `{ dataset, pmid, pubYear }`, built once in the worker from the sample columns (each field takes the most frequent known value per study, ties to the smallest); the study filter uses it to link each study to ENA and PubMed.
 
 ## UI state (`site/src/state/`)
 
@@ -156,7 +156,9 @@ const {
 
 Provider props: `source` (default `resolveDataSource()`), `createClient` (tests pass an in-process fake, see `site/src/test/dashboardClient.ts`), `evaluateOptions` (histogram bins etc.; pass a memoised object) and `initialFilters` (default: the filters in the page URL; pass `{}` to ignore the URL). When the data are loaded, filters that do not fit them are dropped (`sanitizeFilters`: set values missing from the column's dictionary, unknown columns, wrong kinds), so a stale or hand-edited URL cannot select nothing by accident. Widgets read `results.facets[col]` / `rangeFacets[col]` with `columns[col].values`, plots read `counts` / `histograms`, the map reads `results.map` with `columns.country_iso3.values` and `lookups.countries`.
 
-`main.tsx` passes `{ histograms: PLOT_HISTOGRAMS }` as `evaluateOptions`. The map's country clicks and the sidebar's continent → country widget share one `country_iso3` set filter (ticking a continent ticks all its countries; the UI never sets `continent`), and the map ignores that field so it keeps showing every country. ECharts is code-split: the map and plots load it lazily, in parallel with the data.
+`main.tsx` passes `{ histograms: PLOT_HISTOGRAMS }` as `evaluateOptions`. The map's country clicks and the sidebar's continent → country widget share one `country_iso3` set filter (ticking a continent ticks all its countries; the UI never sets `continent`), and the map ignores that field so it keeps showing every country. ECharts is code-split: the `WorldMap` / `PlotChart` chunks and the country geometry start downloading at page load, in parallel with the data.
+
+`EChart` owns the accessible name (`ariaLabel`) and an optional visually hidden `description` (`aria-describedby`) with a text version of the data; ECharts' own aria component is not registered. Charts skip animations under `prefers-reduced-motion`. Charts outside the viewport (plus 200 px) do not redraw on filter changes: they keep the newest option and draw it when scrolled into view. A single `SelectionAnnouncer` (polite, debounced 600 ms) announces the selection size when it changes; it stays silent at load and when the count is unchanged. Other counters are not live regions.
 
 ## Filters in the URL
 

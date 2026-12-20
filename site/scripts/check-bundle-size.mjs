@@ -14,7 +14,7 @@ const BUDGETS_KB = {
   // Web Worker (hyparquet + filter engine).
   worker: 27,
   // Lazy ECharts chunk.
-  charts: 258,
+  charts: 240,
   // Any other lazy JS chunk, each.
   otherLazyChunk: 10,
   // All CSS together.

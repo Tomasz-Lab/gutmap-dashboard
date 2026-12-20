@@ -8,7 +8,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | --- | --- | --- | --- | --- |
 | Phase 0 – Foundations & delivery pipeline | Working repo skeleton and the full delivery path (PR → CI → release → deploy) before any feature work. | v0.0.1 | ✅ | [#40](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/40) |
 | Phase 1 – Data pipeline | Turn the raw metadata CSV into one clean, validated, typed table plus lookups the browser can load. | v0.0.x | ✅ | [#41](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/41) |
-| Phase 2 – App shell & data loading | The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters. | v0.0.x | 🟨 | [#42](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/42) |
+| Phase 2 – App shell & data loading | The page layout from the spec, data loaded in a Web Worker, and a tested filter engine behind summary counters. | v0.0.x | ✅ | [#42](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/42) |
 | Phase 3 – Filters | All v0.1 filters with live counts, chips, reset and shareable URLs. | v0.0.x | ✅ | [#43](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/43) |
 | Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | ✅ | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
 | Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ✅ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
@@ -66,7 +66,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P2.2 | Load Parquet in a Web Worker | [#16](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/16) | ✅ |
 | P2.3 | Filter engine core with tests | [#17](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/17) | ✅ |
 | P2.4 | Summary counters | [#18](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/18) | ✅ |
-| P2.5 | Playwright smoke test and performance budget in CI | [#19](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/19) | ⬜ |
+| P2.5 | Playwright smoke test and performance budget in CI | [#19](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/19) | ✅ |
 | P2.6 | Site loads data from a configurable URL (bundled / local S3 / AWS) | [#59](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/59) | ✅ |
 
 ## Phase 3 – Filters
@@ -125,8 +125,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | --- | --- | --- | --- |
 | P6.1 | Sample table with sorting, paging and column picker | [#31](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/31) | ✅ |
 | P6.2 | Export bar: sample IDs and metadata | [#32](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/32) | ✅ |
-| P6.3 | Accessibility and performance pass | [#33](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/33) | ⬜ |
-| P6.5 | Study filter: PubMed link per study | [#89](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/89) | ⬜ |
+| P6.3 | Accessibility and performance pass | [#33](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/33) | ✅ |
+| P6.5 | Study filter: PubMed link per study | [#89](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/89) | ✅ |
 | P6.4 | User guide and release v0.1.0 | [#34](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/34) | ⬜ |
 
 ## Backlog (v0.2+)
