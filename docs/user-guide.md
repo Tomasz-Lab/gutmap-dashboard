@@ -15,7 +15,10 @@ The site opens on a landing page with headline numbers and an interactive sample
 - **World map**: samples per country for the current selection.
 - **Distributions**: plots of age, BMI, sex, antibiotics, health state, samples per study, sequencing depth, and metadata completeness.
 - **Samples**: a table of the selected samples.
-- **Export bar** (bottom, always visible): downloads for the current selection.
+- **Export bar** (bottom, always visible): the number of selected samples and the **Download** button.
+- **Theme**: switch between **Dark** (default, like the landing page) and **Paper** (light) in the header; the choice is remembered.
+
+The map, plots and table are laid out as numbered figures (Fig. 1 map, Fig. 2a–g distributions, Fig. 3 metadata completeness, Table 1 samples).
 
 ## Filtering
 
@@ -42,7 +45,7 @@ Instead of ticking filters you can type a question, e.g. _"healthy women from Ge
 
 ## World map
 
-- Colour shows the number of samples per country; switch between **Log** (default) and **Linear** scale. Grey means no samples.
+- Colour shows the number of samples per country (darker blue = few, yellow = many in the dark theme); switch between **Log** (default) and **Linear** scale. Dark grey land means no samples; the hatched swatch counts samples with unknown country.
 - **Click a country** to add it to (or remove it from) the country filter. The map itself always shows all countries, so you can keep adding them.
 - Hover for the count and share; scroll or pinch to zoom, drag to pan, **Reset view** to go back.
 - **View as table** lists every country with its count. Samples with unknown country, and countries too small to draw, are listed under the map.
@@ -59,10 +62,14 @@ All plots follow the current selection and always show the unknown share. _Metad
 
 ## Export
 
-- **Sample IDs (TXT)**: one run accession per line.
-- **Sample IDs (CSV)**: run accessions with a header.
-- **Metadata (CSV)**: the selected samples with the table's visible columns (or all columns, chosen in the export bar), in the table's sort order. Unknown categorical values are written as `unknown`, unknown numbers as empty fields.
-- **Download command** (disabled): a ready-to-run command to fetch gutMAP outputs for the selection will come once the S3 file locations are added.
+- The **Download** button in the bottom bar shows how many samples are selected. When the selection changes it pulses once (not if your system asks for reduced motion).
+- Clicking it opens **Download selection**, which shows exactly what you will get before you download:
+  - **Content**: _Sample IDs_ (run accessions) or a _Metadata table_. _Data files_ (a command to fetch gutMAP outputs from S3) will come once the file locations are added.
+  - **Format**: TXT or CSV for IDs, CSV for metadata.
+  - **Columns**: the table's columns, all 41, or a custom pick. Run accession, study accession and PMID are always included so the original studies can be credited.
+  - A **manifest**: number of samples, studies and countries, columns, row order, the file name, an estimated size and a preview of the first lines.
+- Metadata rows follow the table's sort order. Unknown categorical values are written as `unknown`, unknown numbers as empty fields.
+- The dialog remembers your last choice for the session; press **Download**, then **Enter**, to download again.
 
 ## Accessibility
 
