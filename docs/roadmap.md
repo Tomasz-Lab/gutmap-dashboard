@@ -15,6 +15,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ✅ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
 | Phase 7 – Landing page | Animated landing page with an interactive "wow" map that leads into the dashboard. | v0.2.0 | ✅ | [#107](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/107) |
 | Phase 8 – Ask (in-browser LLM) | Ask the dashboard in plain English; an open-source LLM in the browser sets the filters and handles follow-ups. | v0.3.0 | ✅ | [#120](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/120) |
+| Phase 9 – Dashboard redesign | Dashboard restyled to match the landing (figure style, dark/paper themes), prominent download with a configuration modal. | v0.4.0 | ✅ | [#133](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/133) |
 
 ## Phase 0 – Foundations & delivery pipeline
 
@@ -175,6 +176,26 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P8.8 | Capability detection and fallback | [#118](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/118) | ✅ |
 | P8.9 | Ask quality gate, docs and release v0.3.0 | [#119](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/119) | ✅ |
 | P8.10 | Follow-up: more blind multi-turn conversations in the eval set (held-out per turn 6/13) | [#150](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/150) | ⬜ |
+
+## Phase 9 – Dashboard redesign
+
+**Goal:** the dashboard looks like the landing page (scientific figure style), and export, the main goal of the app, is impossible to miss.
+
+**Owner request (2026-12-20):** restyle the dashboard and its map to match the landing; a much more visible download button that signals when the selection changes; a modal that shows exactly what will be downloaded. Design decisions delegated to the orchestrator (ADR 0014).
+
+**Exit criteria:** dashboard matches the ADR 0014 mock in dark and paper themes; Lighthouse ≥ 90 performance and 100 accessibility/best practices on landing and dashboard; v0.4.0 released.
+
+**Result:** Lighthouse (median of 3, synthetic data) landing 99 desktop / 97 mobile, dashboard 100 / 90; accessibility and best practices 100.
+
+| ID | Item | Issue | Status |
+| --- | --- | --- | --- |
+| P9.1 | Design direction (ADR 0014) and spec | [#137](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/137) | ✅ |
+| P9.2 | Design tokens, dark/paper theme and layout shell | [#138](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/138) | ✅ |
+| P9.3 | Dashboard map as the landing-style Fig. 1 | [#139](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/139) | ✅ |
+| P9.4 | Plots, completeness and table in the figure style | [#140](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/140) | ✅ |
+| P9.5 | Prominent Download button with a selection cue | [#141](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/141) | ✅ |
+| P9.6 | Export configuration modal | [#142](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/142) | ✅ |
+| P9.7 | Quality gate, docs and release v0.4.0 | [#143](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/143) | ✅ |
 
 ## Backlog (v0.2+)
 
