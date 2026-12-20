@@ -158,7 +158,7 @@ export function FilterSidebar() {
         <Group id={FILTER_FIELDS.study}>
           <MultiSelect
             label="Study (BioProject)"
-            options={studyOptions(study, facets[FILTER_FIELDS.study], names)}
+            options={studyOptions(study, facets[FILTER_FIELDS.study], names, datasetInfo?.studies)}
             selected={selectedOf(FILTER_FIELDS.study)}
             onChange={setValues(FILTER_FIELDS.study)}
             placeholder="Search studies or accessions"

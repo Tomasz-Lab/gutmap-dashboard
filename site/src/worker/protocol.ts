@@ -2,6 +2,9 @@
 import type { ColumnKind, EvaluateOptions, FilterState, Results } from '../engine'
 import type { ColumnMeta, Country, HealthVocabulary, LoadProgress, Manifest } from './loader'
 import type { CellValue, ExportFormat, RowsSort } from './rows'
+import type { StudyLookup } from './studies'
+
+export type { StudyInfo, StudyLookup } from './studies'
 
 /** What the UI needs to know about one column (no row data). */
 export interface ColumnInfo {
@@ -20,6 +23,8 @@ export interface DatasetInfo {
   countries: Country[]
   health: HealthVocabulary
   columnMeta: ColumnMeta[] | null
+  /** Study accession -> dataset name, PMID and publication year (#89). */
+  studies: StudyLookup
   /** Download + parse time in milliseconds. */
   loadMs: number
 }

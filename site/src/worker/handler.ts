@@ -2,6 +2,7 @@
 import { createFilterEngine, knownExtent, transferables, type FilterEngine } from '../engine'
 import type { DataLoader } from './loader'
 import { createRowSource, type RowSource } from './rows'
+import { buildStudyLookup } from './studies'
 import type { ColumnInfo, DatasetInfo, WorkerRequest, WorkerResponse } from './protocol'
 
 export type Post = (message: WorkerResponse, transfer?: Transferable[]) => void
@@ -47,6 +48,7 @@ export function createWorkerHandler(
           countries: data.countries,
           health: data.health,
           columnMeta: data.columns,
+          studies: buildStudyLookup(data.dataset),
           loadMs: performance.now() - t0,
         }
         post({ type: 'loaded', id, info })

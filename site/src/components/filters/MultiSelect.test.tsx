@@ -144,4 +144,46 @@ describe('MultiSelect', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear Country' }))
     expect(spy).toHaveBeenLastCalledWith([])
   })
+  it('renders several links per option without toggling it', () => {
+    const spy = vi.fn()
+    render(
+      <Harness
+        spy={spy}
+        groups={undefined}
+        selected={[]}
+        options={[
+          {
+            value: 'PRJSYN0001',
+            label: 'Synth_2023 (PRJSYN0001)',
+            count: 10,
+            links: [
+              {
+                label: 'ENA',
+                href: 'https://www.ebi.ac.uk/ena/browser/view/PRJSYN0001',
+                ariaLabel: 'ENA record for PRJSYN0001',
+              },
+              {
+                label: 'PubMed',
+                href: 'https://pubmed.ncbi.nlm.nih.gov/99000001/',
+                ariaLabel: 'PubMed 99000001',
+              },
+            ],
+          },
+          { value: 'PRJSYN0002', count: 3, links: [{ label: 'Docs', href: 'https://x.test/' }] },
+        ]}
+      />,
+    )
+    openList()
+    const ena = screen.getByRole('link', { name: 'ENA record for PRJSYN0001' })
+    expect(ena).toHaveAttribute('href', 'https://www.ebi.ac.uk/ena/browser/view/PRJSYN0001')
+    expect(ena).toHaveTextContent('ENA')
+    const pubmed = screen.getByRole('link', { name: 'PubMed 99000001' })
+    expect(pubmed).toHaveAttribute('href', 'https://pubmed.ncbi.nlm.nih.gov/99000001/')
+    expect(pubmed).toHaveAttribute('target', '_blank')
+    expect(pubmed).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', 'https://x.test/')
+    fireEvent.click(ena)
+    fireEvent.click(pubmed)
+    expect(spy).not.toHaveBeenCalled()
+  })
 })
