@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.3.0...v0.4.0) (2026-12-20)
+
+
+### Features
+
+* **site:** dashboard map as the landing-style Fig. 1 (P9.3) ([#149](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/149)) ([9ff4a32](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/9ff4a32dfc39c468891d2d6b6c0e70a1e467cc06))
+* **site:** design tokens, dark/paper theme and layout shell (P9.2) ([#146](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/146)) ([75638f3](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/75638f37ac3fd5a680ab3b928ebbe3747352f59e))
+* **site:** Download button with a selection cue and the download modal (P9.5, P9.6) ([#147](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/147)) ([c2b310b](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/c2b310b9e774ec3590d5e2223a11b46cc477c183))
+* **site:** plots, completeness and sample table in the figure style (P9.4) ([#148](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/148)) ([30f53b9](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/30f53b95bcd15e3db035573b9305aec734aafc6a))
+
+
+### Documentation
+
+* Phase 9 roadmap, user guide for the redesign and release v0.4.0 ([#153](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/153)) ([8767740](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/87677407b9db45e3ff3aeed215357104d1c22c59))
+
 ## [0.3.0](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.2.0...v0.3.0) (2026-12-20)
 
 
