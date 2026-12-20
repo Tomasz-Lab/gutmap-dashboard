@@ -173,7 +173,7 @@ When the selection count changes after the user changes a filter, the button say
 
 1. The **count in the button** updates to the new number. It does not count up and does not flash.
 2. **One pulse:** a 2 px ring in `--color-cue` grows from the button edge to 6 px out and fades, over `--duration-cue` (900 ms), once. The landing CTA's infinite `scan` animation is **not** reused: the cue happens once per change, never in a loop.
-3. **Timing:** the cue fires on the same settled change as `SelectionAnnouncer`, after the user pauses (`ANNOUNCE_DELAY_MS`). Dragging a slider gives one cue, not one per step. Like the announcer, it skips the count at load and does nothing when the count did not change. A new change during a pulse restarts it.
+3. **Timing:** the cue fires on the same settled change as `SelectionAnnouncer`, after the user pauses (`ANNOUNCE_DELAY_MS`). Dragging a slider gives one cue, not one per step. It skips the count at load and does nothing when the count did not change. (Since #95 the announcer itself does speak when filters change without changing the count, saying "Filters changed; still N of M samples selected"; the cue still fires only on a real count change.) A new change during a pulse restarts it.
 4. **Reduced motion:** no ring and no movement. Only the count changes.
 5. **Screen readers:** no new live region. The existing polite `SelectionAnnouncer` already says "N of M samples selected", so a second announcement would be noise.
 6. **Testable hook:** while the pulse runs the button has `data-cue="on"` (removed after `--duration-cue`). Under reduced motion `data-cue` is never set. The #141 e2e asserts both.
