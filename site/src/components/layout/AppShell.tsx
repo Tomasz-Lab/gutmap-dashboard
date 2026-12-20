@@ -11,7 +11,7 @@ export interface AppShellProps {
   counters?: ReactNode
   /** Left column content, usually `<FilterPanel />`. Becomes a drawer below 64rem. */
   filters: ReactNode
-  /** Sticky bar at the bottom, usually `<ExportBar />`. */
+  /** Sticky bar at the bottom, usually `<ExportBarContainer />`. */
   exportBar?: ReactNode
   /** Page footer content. */
   footer?: ReactNode

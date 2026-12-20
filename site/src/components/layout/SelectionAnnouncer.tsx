@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ANNOUNCE_DELAY_MS, selectionMessage } from './format'
+import { emitSelectionSettled } from './selectionSettled'
 
 export interface SelectionAnnouncerProps {
   /** Samples in the current selection; `null` while data are not loaded. */
@@ -21,15 +22,21 @@ export function SelectionAnnouncer({
   delayMs = ANNOUNCE_DELAY_MS,
 }: SelectionAnnouncerProps) {
   const [message, setMessage] = useState('')
-  const first = useRef<number | null>(null)
+  // The last count announced (or loaded): a change that settles back on it is no change.
+  const settled = useRef<number | null>(null)
 
   useEffect(() => {
     if (selected == null) return
-    if (first.current === null) {
-      first.current = selected
+    if (settled.current === null) {
+      settled.current = selected
       return
     }
-    const timer = setTimeout(() => setMessage(selectionMessage(selected, total)), delayMs)
+    const timer = setTimeout(() => {
+      setMessage(selectionMessage(selected, total))
+      if (selected === settled.current) return
+      settled.current = selected
+      emitSelectionSettled(selected)
+    }, delayMs)
     return () => clearTimeout(timer)
   }, [selected, total, delayMs])
 

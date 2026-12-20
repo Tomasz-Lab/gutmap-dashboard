@@ -1,6 +1,5 @@
 export { AppShell, FILTER_DRAWER_ID, type AppShellProps } from './AppShell'
 export { Button, type ButtonProps } from './Button'
-export { ExportBar, type ExportBarProps } from './ExportBar'
 export {
   FILTERS_HEADING_ID,
   FilterGroup,
