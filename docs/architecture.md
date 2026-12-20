@@ -178,6 +178,11 @@ The dashboard lives at `?view=explore`; the site root is the landing page (ADR 0
 
 The country filter is one `country_iso3` set: ticking a continent in the sidebar ticks all its countries (there is no separate `continent` filter in the UI), and the map toggles the same field. The map ignores it (`mapIgnores`), so all countries stay visible.
 
+
+## Landing preload
+
+While the landing is shown, `whenIdle()` (after `load`, then `requestIdleCallback`) starts the data load in a shared engine client (`state/sharedClient.ts`, one per data source). `Root` passes `sharedClients.createClient` to `DashboardProvider`, which still mounts on every dashboard entry and reads its filters from the URL, but its client is a handle on the shared worker: `load()` reuses the running or finished load and `terminate()` only detaches. So StrictMode's remount, back/forward and re-entries do not download or parse the data again, and the worker lives for the whole page session. A failed load forgets the client; a failed preload falls back to a fresh load on entry, and Retry always starts a fresh client. `openDashboard()` switches the view inside a View Transition (`flushSync` so the new view is captured), instant without the API or with reduced motion; back/forward is instant.
+
 ## Swapping the loader
 
 The worker only needs something that implements
