@@ -234,7 +234,9 @@ Semantics (`applyOps(state, ops, vocab)`, operations in order, untouched fields 
 
 `buildIntentSchema(vocab, { variant })` is the JSON Schema (draft 2020-12 subset: `type`, `enum`, `const`, `anyOf`, `required`, `additionalProperties`, `minItems`/`maxItems`, `minimum`/`maximum`, `maxLength`; no `$ref`, `if/then` or `patternProperties`) for constrained decoding: one `anyOf` branch per set field with its values as an `enum`, one per range field with bounds from the data, plus `clear` and `reset`. On the synthetic data the full schema is 4.5 kB (26 countries, 27 health labels, 40 studies); on the real data expect ~10–20 kB (≈ 70–200 countries, hundreds of studies). The `compact` variant (3.1 kB, values as plain strings) is for engines where the enums make the grammar slow; the validator then does the value check. Engines may ignore parts of a schema, so validation is always required.
 
-`vocabularyHints(vocab, question?)` is compact prompt text: fields and units, countries with aliases, continents, health groups and synonyms, age words, studies and the rules above. With a question, only entries it mentions are kept (6 kB in full on the synthetic data, about 1 kB for a typical question, since the fields and rules are always included). Synonym tables live in `intent/aliases.ts`:
+`namedValues(vocab, text)` / `namedLine` (#115) match the word n-grams of a question (longest first, plural `s` dropped, "us" only after the/from/in) against names and aliases and list the exact values it names, e.g. `"ibd" -> health: Crohn's disease | ulcerative colitis | inflammatory bowel disease`; "healthy" gives healthy + control. Study names also match without a trailing year (`QinJ_2012` → `QinJ`) when only one study has that base. Value lists in the schema have `maxItems` (the number of values), which stops repetition loops.
+
+`vocabularyHints(vocab, question?, { named? })` is compact prompt text: fields and units, countries with aliases, continents, health groups and synonyms, age words, studies and the rules above. With a question, only entries it mentions are kept (6 kB in full on the synthetic data, about 1 kB for a typical question, since the fields and rules are always included). Synonym tables live in `intent/aliases.ts`:
 
 | Words | Mapping |
 | --- | --- |
@@ -292,7 +294,8 @@ interface AskRequest {
   question: string
   history: { question: string; output: string; confirmation: string }[] // last 6 turns
   currentOps: Op[]  // stateToOps(current filters)
-  hints: string     // vocabularyHints(vocab, question + earlier questions)
+  hints: string     // vocabularyHints(vocab, question + earlier questions, { named: false })
+  named?: string    // namedLine(vocab, question): exact values the question names (deterministic pre-matching)
   schema: JsonSchema // buildIntentSchema(vocab)
 }
 interface AskModel {
@@ -321,7 +324,7 @@ The real model (issues #115, #118; ADR 0012) is WebLLM (`@mlc-ai/web-llm`, pinne
 | `config.ts` | webllmModel | `ASK_MODEL_ID` (the one place to change the model), `ASK_MODELS` (id, Hugging Face URL, download size, VRAM estimate), `ASK_MAX_TOKENS` (200), `ASK_MIN_DEVICE_MEMORY_GB` (4) |
 | `support.ts` | webllmModel | `checkAskSupport()`: `navigator.gpu`, `requestAdapter()` not null, `shader-f16`, and `navigator.deviceMemory` ≥ 4 where the browser reports it. `isModelCached(info)`: the model's `tensor-cache.json` is in Cache Storage `webllm/model` (checked without WebLLM). `explainLoadError()`: out of GPU memory, lost device, network, in words |
 | `webllmModel.ts` | `webllmModel-*.js` (lazy, ~3 kB) | `createWebLlmModel({ vocab })`: the `AskModel` for the `default` kind. Status `unsupported` (with the reason and browsers that work) / `idle` (`sizeBytes`, `cached`) / `downloading` / `ready` / `error`. Creates the worker on `load`, sends a hidden warm-up request, calls `navigator.storage.persist()` after the load, and has `remove()` ("Remove downloaded model") |
-| `prompt.ts` | webllmModel | `buildMessages(request)`: system prompt (instructions, examples unlike the eval questions, `hints`), the last turns as user/assistant pairs with the model's raw output, and `Current filters: …` + the question |
+| `prompt.ts` | webllmModel | `buildMessages(request)`: system prompt (instructions, examples unlike the eval questions, `hints` without named values), the last turns as `Question: …` / raw-output pairs (unanswered turns left out), and a last message `Current filters: …` + `request.named` + `Question: …` |
 | `protocol.ts` | – | message types |
 | `host.ts` | llm worker | the worker's logic, testable without WebLLM: one request at a time (a queue), `cancel` → `interruptGenerate()`, `<think>…</think>` stripped, `finish_reason === 'length'` is a failure |
 | `llm.worker.ts` | `llm.worker-*.js` (lazy, budget `llmWorker`) | wires `host.ts` to `CreateMLCEngine` and `deleteModelAllInfoInCache` |
