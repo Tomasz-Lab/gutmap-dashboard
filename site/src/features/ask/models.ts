@@ -11,8 +11,23 @@ const cache = new Map<AskModelKind, Promise<AskModel>>()
  * The model of `kind`, created once per page: it outlives the panel (closing Ask or going back
  * to the landing keeps a downloaded model).
  */
-export function getAskModel(kind: AskModelKind, vocab: Vocabulary): Promise<AskModel> {
+export function getAskModel(
+  kind: AskModelKind,
+  vocab: Vocabulary,
+  /** Checks support again (an unsupported model is dropped and created anew). */
+  recheck = false,
+): Promise<AskModel> {
   let model = cache.get(kind)
+  if (model && recheck) {
+    const previous = model
+    model = previous.then((m) => {
+      if (m.status().state !== 'unsupported') return m
+      cache.delete(kind)
+      return getAskModel(kind, vocab)
+    })
+    cache.set(kind, model)
+    return model
+  }
   if (!model) {
     model =
       kind === 'default'

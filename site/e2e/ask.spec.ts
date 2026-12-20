@@ -29,10 +29,60 @@ async function ask(page: Page, question: string, turns: number) {
   await expect(page.getByTestId('ask-turn')).toHaveCount(turns)
 }
 
-test('Ask is not offered without a model', async ({ page }) => {
+// The real model (#115, #118). CI has no GPU, so these never download anything: WebGPU is
+// stubbed, and model hosts are blocked so a load can only fail.
+const isLlmWorker = (url: string) => /\/llm\.worker[-.]/.test(url)
+
+test('without WebGPU, Ask explains why and points to the filters', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'gpu', { get: () => undefined, configurable: true })
+  })
+  const llm: string[] = []
+  page.on('request', (r) => isLlmWorker(r.url()) && llm.push(r.url()))
   await page.goto('./?view=explore')
   await expect(page.getByTestId('filter-live-count')).toContainText(`of ${TOTAL} samples`)
-  await expect(page.getByTestId('ask-toggle')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ask in plain English' }).click()
+  const notice = page.getByTestId('ask-unsupported')
+  await expect(notice).toContainText('needs WebGPU')
+  await expect(notice).toContainText('Chrome or Edge')
+  await expect(page.getByTestId('ask-download')).toHaveCount(0)
+  await page.getByTestId('ask-use-filters').click()
+  await expect(page.locator('[data-testid^="filter-"] :focus')).toHaveCount(1)
+  expect(llm).toEqual([])
+})
+
+test('the model worker loads only after consent, and a failed load offers a retry', async ({
+  page,
+  context,
+}) => {
+  // A WebGPU adapter with shader-f16, so the consent screen is shown.
+  await page.addInitScript(() => {
+    const adapter = { features: new Set(['shader-f16']), limits: {} }
+    Object.defineProperty(Navigator.prototype, 'gpu', {
+      get: () => ({ requestAdapter: async () => adapter }),
+      configurable: true,
+    })
+  })
+  await context.route(/huggingface\.co|\.hf\.co|raw\.githubusercontent\.com/, (route) =>
+    route.abort(),
+  )
+  const llm: string[] = []
+  page.on('request', (r) => isLlmWorker(r.url()) && llm.push(r.url()))
+  await page.goto('./?view=explore')
+  await expect(page.getByTestId('filter-live-count')).toContainText(`of ${TOTAL} samples`)
+  await page.getByRole('button', { name: 'Ask in plain English' }).click()
+  await expect(page.getByTestId('ask-consent')).toContainText('2.3 GB')
+  await page.waitForTimeout(500)
+  expect(llm).toEqual([])
+
+  await page.getByRole('button', { name: 'Download model' }).click()
+  await expect.poll(() => llm.length).toBeGreaterThan(0)
+  const error = page.getByTestId('ask-error')
+  await expect(error).toBeVisible({ timeout: 60_000 })
+  await expect(error.getByTestId('ask-retry')).toBeVisible()
+  await expect(error.getByTestId('ask-use-filters')).toBeVisible()
+  // The dashboard keeps working.
+  await expect(page.getByTestId('filter-live-count')).toContainText(`of ${TOTAL} samples`)
 })
 
 test('ask, refine, undo and start over; the sidebar stays in sync', async ({ page }) => {

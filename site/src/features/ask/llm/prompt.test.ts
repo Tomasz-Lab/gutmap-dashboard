@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { buildRequest } from '../conversation'
+import { buildIntentSchema } from '../intent'
+import { syntheticVocabulary } from '../intent/__fixtures__/synthetic'
+import { buildMessages } from './prompt'
+
+const vocab = syntheticVocabulary()
+const schema = buildIntentSchema(vocab)
+
+describe('buildMessages', () => {
+  it('sends the instructions with hints, the history and the current filters', () => {
+    const turns = [
+      { question: 'women from Germany', output: '{"ops":[]}', confirmation: 'Set Sex to Female.' },
+    ]
+    const filters = { sex: { kind: 'set' as const, values: ['female'] } }
+    const messages = buildMessages(buildRequest('now only men', turns, filters, vocab, schema))
+    expect(messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user'])
+    expect(messages[0]!.content).toContain('Answer with JSON only')
+    expect(messages[0]!.content).toContain('DEU Germany')
+    expect(messages[2]!.content).toBe('{"ops":[]}')
+    expect(messages[3]!.content).toBe(
+      'Current filters: [{"op":"set","field":"sex","values":["female"]}]\nQuestion: now only men',
+    )
+  })
+
+  it('says "none" without filters', () => {
+    const messages = buildMessages(buildRequest('hi', [], {}, vocab, schema))
+    expect(messages.at(-1)!.content).toBe('Current filters: none\nQuestion: hi')
+  })
+})

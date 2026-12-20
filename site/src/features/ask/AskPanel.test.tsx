@@ -207,10 +207,10 @@ describe('AskPanelBody', () => {
 })
 
 describe('askModelKind', () => {
-  it('offers Ask only with a model', () => {
-    expect(askModelKind('')).toBeNull()
+  it('offers the real model by default and fakes on request', () => {
+    expect(askModelKind('')).toBe('default')
     expect(askModelKind('?view=explore&askModel=fake')).toBe('fake')
     expect(askModelKind('?askModel=fake-unsupported')).toBe('fake-unsupported')
-    expect(askModelKind('?askModel=nonsense')).toBeNull()
+    expect(askModelKind('?askModel=nonsense')).toBe('default')
   })
 })
