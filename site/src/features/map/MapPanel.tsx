@@ -9,7 +9,7 @@ import { MapScaleToggle } from '../../components/map/MapScaleToggle'
 import type { MapScale } from '../../components/map/scale'
 import { useDashboard } from '../../state'
 import { CountryTable } from './CountryTable'
-import { COUNTRY_FIELD, mapCounts, selectedCountries, toggleCountry } from './countries'
+import { COUNTRY_FIELD, mapDisplay, selectedCountries, toggleCountry } from './countries'
 import styles from './MapPanel.module.css'
 
 // ECharts is loaded in its own chunk (keeps the main bundle small). The import starts when this
@@ -31,7 +31,7 @@ const skeleton = (
 
 /**
  * Fig. 1, the world map (ADR 0014): sample counts by country; clicking a country toggles the
- * country filter. The legend, the controls, the table and the footnote live here, outside the
+ * country filter. With a country filter only the selected countries are coloured (`mapDisplay`). The legend, the controls, the table and the footnote live here, outside the
  * lazy map chunk, so they work while the map loads or when it fails.
  */
 export function MapPanel() {
@@ -42,9 +42,13 @@ export function MapPanel() {
   const tableId = useId()
 
   const values = columns[COUNTRY_FIELD]?.values ?? NO_VALUES
-  const data = useMemo(() => (results ? mapCounts(results.map, values) : null), [results, values])
-  const domain = useMemo(() => (data ? scaleCounts(toCountMap(data.counts)) : []), [data])
   const selected = useMemo(() => selectedCountries(filters), [filters])
+  const data = useMemo(
+    () =>
+      results ? mapDisplay(results.map, results.counts[COUNTRY_FIELD], values, selected) : null,
+    [results, values, selected],
+  )
+  const domain = useMemo(() => (data ? scaleCounts(toCountMap(data.counts)) : []), [data])
   const names = useMemo(
     () => Object.fromEntries((lookups?.countries ?? []).map((c) => [c.iso3, c.name])),
     [lookups],
@@ -69,6 +73,7 @@ export function MapPanel() {
         <Suspense fallback={skeleton}>
           <WorldMap
             counts={data.counts}
+            addable={data.addable}
             total={data.total}
             selected={selected}
             scale={scale}
@@ -111,12 +116,18 @@ export function MapPanel() {
           id={tableId}
           open={tableOpen}
           counts={data.counts}
+          addable={data.addable}
           total={data.total}
           names={names}
           selected={selected}
         />
       )}
       <p className={styles.foot}>
+        {data?.addable && (
+          <span data-testid="map-selected-note">
+            Showing the selected countries; click another country to add it.{' '}
+          </span>
+        )}
         Natural Earth I projection; Antarctica is not drawn.{' '}
         {data && data.unknown > 0 && (
           <span data-testid="map-unknown-note">

@@ -50,6 +50,8 @@ describe('MapPanel', () => {
     expect(mapProps!.counts).toEqual({ SWE: 1, USA: 1, unknown: 1 })
     expect(mapProps!.total).toBe(3)
     expect(mapProps!.selected).toEqual([])
+    expect(mapProps!.addable).toBeNull()
+    expect(screen.queryByTestId('map-selected-note')).toBeNull()
     expect(mapProps!.countryNames).toEqual({ SWE: 'Sweden', USA: 'United States' })
     expect(screen.getByTestId('map-unknown-note')).toHaveTextContent(
       '1 sample with unknown country is counted but not mapped.',
@@ -76,6 +78,21 @@ describe('MapPanel', () => {
     ])
   })
 
+  it('lists the selected countries first and the others as addable in the table', async () => {
+    const dash = renderPanel()
+    await screen.findByTestId('world-map-stub')
+    act(() => mapProps!.onToggleCountry('SWE'))
+    await waitFor(() => expect(dash().results?.selectedCount).toBe(1))
+    act(() => screen.getByRole('button', { name: 'View as table' }).click())
+    const table = await screen.findByRole('table', { name: 'Samples by country' })
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'Sweden (filtered)1100%',
+      'Not selected · samples each would add',
+      'United States1\u2013',
+    ])
+  })
+
   it('toggles the clicked country in the country_iso3 filter', async () => {
     const dash = renderPanel()
     await screen.findByTestId('world-map-stub')
@@ -84,12 +101,21 @@ describe('MapPanel', () => {
     expect(dash().filters.country_iso3).toEqual({ kind: 'set', values: ['SWE'] })
     await waitFor(() => expect(dash().results?.selectedCount).toBe(1))
     expect(mapProps!.selected).toEqual(['SWE'])
-    // The map ignores the country filter: counts and total stay the same.
-    expect(mapProps!.counts).toEqual({ SWE: 1, USA: 1, unknown: 1 })
-    expect(mapProps!.total).toBe(3)
+    // With a country filter only the selected countries are coloured (#159); the others are
+    // offered with what they would add.
+    expect(mapProps!.counts).toEqual({ SWE: 1 })
+    expect(mapProps!.addable).toEqual({ USA: 1 })
+    expect(mapProps!.total).toBe(1)
+    expect(screen.getByTestId('map-selected-note')).toHaveTextContent(
+      'Showing the selected countries; click another country to add it.',
+    )
+    expect(screen.getByTestId('map-legend')).toHaveTextContent('Unknown country: 0')
+    expect(screen.queryByTestId('map-unknown-note')).toBeNull()
 
     act(() => mapProps!.onToggleCountry('USA'))
     expect(dash().filters.country_iso3).toEqual({ kind: 'set', values: ['SWE', 'USA'] })
+    await waitFor(() => expect(mapProps!.counts).toEqual({ SWE: 1, USA: 1 }))
+    expect(mapProps!.addable).toEqual({})
 
     act(() => mapProps!.onToggleCountry('SWE'))
     act(() => mapProps!.onToggleCountry('USA'))

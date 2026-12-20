@@ -18,12 +18,20 @@ import type { MapScale } from './scale'
 import styles from './WorldMap.module.css'
 
 export interface WorldMapProps {
-  /** Sample count per ISO3 code. Codes without a shape (e.g. `unknown`) are ignored. */
+  /**
+   * Sample count per ISO3 code for the countries coloured on the ramp and labelled (with a
+   * country filter: only the selected ones; see `mapDisplay`). Codes without a shape (e.g.
+   * `unknown`) are ignored. The colour domain spans these counts.
+   */
   counts: CountryCounts
   /**
-   * Size of the current selection; the tooltip shows each country's count as a share of it.
-   * Map counts ignore the country filter, so pass the selection total without that filter
-   * (the sum of `counts`) to keep shares ≤ 100%.
+   * With a country filter: the other countries' counts under the other filters. They are drawn
+   * as plain land but stay hoverable ("Click to add · N samples") and clickable.
+   */
+  addable?: CountryCounts | null
+  /**
+   * Size of the current selection; the tooltip shows each country's count as a share of it
+   * (the sum of `counts`, plus samples with unknown country).
    */
   total: number
   /** Selected countries (ISO3); drawn with an accent outline. */
@@ -56,6 +64,7 @@ interface RoamState {
  */
 export function WorldMap({
   counts,
+  addable,
   total,
   selected,
   scale,
@@ -78,6 +87,7 @@ export function WorldMap({
   }, [view])
 
   const countMap = useMemo(() => toCountMap(counts), [counts])
+  const addableMap = useMemo(() => (addable ? toCountMap(addable) : null), [addable])
   const ready = geometry.status === 'ready' ? geometry.geometry : null
 
   const nameOf = useCallback(
@@ -94,6 +104,7 @@ export function WorldMap({
       areas: ready.areas,
       zoom: view.zoom,
       outline: { color: colors.accent, width: OUTLINE_WIDTH },
+      addable: addableMap,
     })
     return buildMapOption({
       data,
@@ -105,7 +116,7 @@ export function WorldMap({
       view,
       domainCounts: scaleCounts(countMap),
     })
-  }, [ready, countMap, selected, scale, view, colors, theme, nameOf, total])
+  }, [ready, countMap, addableMap, selected, scale, view, colors, theme, nameOf, total])
 
   const onEvents = useMemo<EChartEventHandlers>(
     () => ({
@@ -157,9 +168,15 @@ export function WorldMap({
             onEvents={onEvents}
             height="100%"
             testId="world-map-chart"
-            ariaLabel={`World map of sample counts by country, ${scale} colour scale; ${withSamples} ${
-              withSamples === 1 ? 'country has' : 'countries have'
-            } samples. Click a country to filter by it.`}
+            ariaLabel={
+              addableMap
+                ? `World map of sample counts by country, ${scale} colour scale; showing the ${selected.length} selected ${
+                    selected.length === 1 ? 'country' : 'countries'
+                  }. Click another country to add it.`
+                : `World map of sample counts by country, ${scale} colour scale; ${withSamples} ${
+                    withSamples === 1 ? 'country has' : 'countries have'
+                  } samples. Click a country to filter by it.`
+            }
           />
         )}
       </MapFrame>
