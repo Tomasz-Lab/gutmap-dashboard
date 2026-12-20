@@ -16,6 +16,7 @@ import { TablePanel } from './features/table/TablePanel'
 import { PLOT_HISTOGRAMS } from './components/plots/adapters'
 import type { EvaluateOptions } from './engine'
 import { DashboardProvider, sharedClients, useDashboard } from './state'
+import styles from './App.module.css'
 
 /** Histogram bins for the plots; a module constant, so the provider sees a stable object. */
 const EVALUATE_OPTIONS: EvaluateOptions = { histograms: PLOT_HISTOGRAMS }
@@ -76,9 +77,14 @@ export default function App() {
       }
     >
       <DataStatus status={status} progress={progress} error={error} onRetry={retry} />
-      <MapPanel />
-      <PlotsSection />
-      <TablePanel />
+      {/* The loading status lies over the top of the figures: until the data are in, what it
+          covers (e.g. the map's Log/Linear toggle) is inert, so Tab cannot reach a hidden
+          control (WCAG 2.4.11). The status itself stays outside, readable. */}
+      <div className={styles.results} inert={status === 'loading'} data-testid="results">
+        <MapPanel />
+        <PlotsSection />
+        <TablePanel />
+      </div>
     </AppShell>
   )
 }
