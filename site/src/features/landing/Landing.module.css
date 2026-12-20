@@ -74,7 +74,8 @@
   font-weight: 300;
   line-height: 0.95;
   letter-spacing: -0.04em;
-  clip-path: inset(0 100% 0 0);
+  /* Negative top/bottom insets keep the descender of the g (line-height < 1) inside the clip. */
+  clip-path: inset(-0.15em 100% -0.3em 0);
   animation: wipe 1.2s var(--l-ease) 0.25s forwards;
 }
 
@@ -823,7 +824,7 @@
 
 @keyframes wipe {
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(-0.15em 0 -0.3em 0);
   }
 }
 
