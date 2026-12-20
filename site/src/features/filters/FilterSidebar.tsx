@@ -24,8 +24,8 @@ import styles from './FilterSidebar.module.css'
  * give under the other filters. The filters are mirrored in the URL (`useUrlFilterSync`).
  *
  * Continent → country is one `country_iso3` set filter: ticking a continent ticks all of its
- * countries (no separate `continent` filter), the same field the map toggles on click. The
- * map ignores it, so it still shows every country.
+ * countries (no separate `continent` filter), the same field the map toggles on click. With
+ * it, the map colours only the selected countries and offers the others to add (#159).
  *
  * Not shown yet (spec rows without data, backlog #36): "MAGs per sample" (range) and
  * "Data available" (taxonomy / genes / MAGs checkboxes). Add them here once the columns exist.
