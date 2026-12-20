@@ -2,7 +2,7 @@
 
 :func:`build_samples` composes the normalisation steps into the contract table;
 :func:`write_dashboard_data` writes ``samples.parquet``, the JSON lookups
-and ``summary.json``.
+``summary.json`` and ``landing.json``.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import pyarrow.parquet as pq  # type: ignore[import-untyped]
 from pipeline.columns import columns_json
 from pipeline.countries import countries_lookup, normalise_country
 from pipeline.health import health_lookup, normalise_health
+from pipeline.landing import landing_json
 from pipeline.normalise import normalise_core
 from pipeline.schema import CONTRACT_COLUMNS, SCHEMA_VERSION, validate_samples
 from pipeline.summary import summary_json
@@ -34,6 +35,7 @@ FILES = {
     "health": "health.json",
     "columns": "columns.json",
     "summary": "summary.json",
+    "landing": "landing.json",
 }
 
 _GEO_HEALTH_COLUMNS = (
@@ -69,8 +71,13 @@ def default_data_version(source: Source, today: date | None = None) -> str:
     return f"{source}-{(today or date.today()).isoformat()}"
 
 
-def _write_json(path: Path, content: Any) -> None:
-    path.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def _write_json(path: Path, content: Any, *, compact: bool = False) -> None:
+    text = (
+        json.dumps(content, ensure_ascii=False, separators=(",", ":"))
+        if compact
+        else json.dumps(content, ensure_ascii=False, indent=2)
+    )
+    path.write_text(text + "\n", encoding="utf-8")
 
 
 def write_dashboard_data(
@@ -102,6 +109,11 @@ def write_dashboard_data(
     _write_json(out / FILES["columns"], columns_json())
     _write_json(
         out / FILES["summary"], summary_json(samples, data_version=data_version, source=source)
+    )
+    _write_json(
+        out / FILES["landing"],
+        landing_json(samples, data_version=data_version, source=source),
+        compact=True,
     )
     stamp = (created_at or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
     manifest: dict[str, Any] = {

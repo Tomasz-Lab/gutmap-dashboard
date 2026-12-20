@@ -1,5 +1,5 @@
-// `summary.json` (docs/data/output-schema.md): headline stats for the landing page. Fetched on
-// the main thread without the worker's loader, so the landing does not pull hyparquet.
+// `summary.json` and `landing.json` (docs/data/output-schema.md): the landing's own data.
+// Fetched on the main thread without the worker's loader, so the landing does not pull hyparquet.
 import type { DataSource } from '../../state/dataSource'
 
 export interface CountrySummary {
@@ -22,9 +22,53 @@ export interface Summary {
   unknown_country_samples: number
 }
 
+/** `landing.json` → `studies[]` (docs/data/output-schema.md). */
+export interface StudyRecord {
+  accession: string
+  dataset: string | null
+  pmid: string | null
+  pub_year: number | null
+  samples: number
+  bases: number
+  /** Samples per `LandingData.health_groups` entry. */
+  health: number[]
+  /** `[iso3, samples, health counts]` per known country, largest first. */
+  countries: [string, number, number[]][]
+  unknown_country_samples: number
+}
+
+/** `landing.json`: studies and a capped set of sample points for the atlas (ADR 0011). */
+export interface LandingData {
+  schema_version: number
+  data_version: string
+  source: 'synthetic' | 'real'
+  samples: number
+  bases: number
+  bases_unknown_samples: number
+  unknown_study_samples: number
+  health_groups: string[]
+  sex_values: string[]
+  studies: StudyRecord[]
+  points: {
+    cap: number
+    count: number
+    isos: string[]
+    health_labels: string[]
+    run: string[]
+    study: number[]
+    country: number[]
+    health: number[]
+    label: number[]
+    sex: number[]
+    age: (number | null)[]
+  }
+}
+
+type ListedFile = 'summary' | 'landing'
+
 interface ManifestFiles {
   data_version?: string
-  files?: { summary?: string }
+  files?: Partial<Record<ListedFile, string>>
 }
 
 async function getJson<T>(fetchFn: typeof fetch, url: string): Promise<T> {
@@ -35,13 +79,10 @@ async function getJson<T>(fetchFn: typeof fetch, url: string): Promise<T> {
 
 /**
  * Reads the manifest the same way as the worker's loader (versioned: `current.json`, files in
- * `<prefix><data_version>/`, falling back to `manifest.json`), then the file it lists as
- * `summary`. Resolves to `null` when the build has no `summary.json` (older data).
+ * `<prefix><data_version>/`, falling back to `manifest.json`). Returns the manifest's file
+ * list and the base URL the files resolve against.
  */
-export async function fetchSummary(
-  source: DataSource,
-  fetchFn: typeof fetch = fetch.bind(globalThis),
-): Promise<Summary | null> {
+async function readManifest(source: DataSource, fetchFn: typeof fetch) {
   const base = new URL(source.baseUrl, window.location.href).href
   let manifest: ManifestFiles | null = null
   let filesBase = base
@@ -57,7 +98,44 @@ export async function fetchSummary(
     }
   }
   manifest ??= await getJson<ManifestFiles>(fetchFn, new URL('manifest.json', base).href)
-  const file = manifest.files?.summary
-  if (!file) return null
-  return getJson<Summary>(fetchFn, new URL(file, filesBase).href)
+  return { files: manifest.files ?? {}, filesBase }
+}
+
+export interface LandingContent {
+  /** `null` when the build has no `summary.json` (older data). */
+  summary: Summary | null
+  /** `null` when the build has no `landing.json` or it could not be read (no atlas). */
+  landing: LandingData | null
+}
+
+/**
+ * The landing's own data: `summary.json` and `landing.json`, both listed in the manifest
+ * (read once). A missing or unreadable `landing.json` only disables the atlas figure.
+ */
+export async function fetchLandingContent(
+  source: DataSource,
+  fetchFn: typeof fetch = fetch.bind(globalThis),
+): Promise<LandingContent> {
+  const { files, filesBase } = await readManifest(source, fetchFn)
+  const get = <T>(key: ListedFile): Promise<T | null> => {
+    const file = files[key]
+    return file ? getJson<T>(fetchFn, new URL(file, filesBase).href) : Promise.resolve(null)
+  }
+  const [summary, landing] = await Promise.all([
+    get<Summary>('summary'),
+    get<LandingData>('landing').catch((err: unknown) => {
+      console.warn('gutMAP landing: landing.json not available', err)
+      return null
+    }),
+  ])
+  return { summary, landing }
+}
+
+/** `summary.json` only (resolves to `null` for a build without it). */
+export async function fetchSummary(
+  source: DataSource,
+  fetchFn: typeof fetch = fetch.bind(globalThis),
+): Promise<Summary | null> {
+  const { files, filesBase } = await readManifest(source, fetchFn)
+  return files.summary ? getJson<Summary>(fetchFn, new URL(files.summary, filesBase).href) : null
 }

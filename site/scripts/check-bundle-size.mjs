@@ -15,10 +15,13 @@ const BUDGETS_KB = {
   worker: 27,
   // Lazy ECharts chunk.
   charts: 240,
+  // Lazy landing page (ADR 0011): sample-atlas Canvas engine + React chrome, no dependencies.
+  landing: 22,
   // Any other lazy JS chunk, each.
   otherLazyChunk: 10,
-  // All CSS together.
-  css: 8,
+  // All CSS together. Raised from 8 for the landing's own stylesheet (~3.5 kB gzip, a
+  // separate lazy file: the dashboard does not load it).
+  css: 12,
 }
 
 const distDir = resolve(process.argv[2] ?? new URL('../dist', import.meta.url).pathname)
@@ -42,14 +45,16 @@ const js = files.filter((f) => f.endsWith('.js'))
 const css = files.filter((f) => f.endsWith('.css'))
 const isWorker = (f) => /\.worker-[^/]+\.js$/.test(f)
 const isCharts = (f) => /^charts-[^/]+\.js$/.test(f)
+const isLanding = (f) => /^Landing-[^/]+\.js$/.test(f)
 
 /** @type {{ name: string, files: string[], budget: number }[]} */
 const groups = [
   { name: 'initial JS', files: [...initialFiles], budget: BUDGETS_KB.initialJs },
   { name: 'worker', files: js.filter(isWorker), budget: BUDGETS_KB.worker },
   { name: 'charts (lazy)', files: js.filter(isCharts), budget: BUDGETS_KB.charts },
+  { name: 'landing (lazy)', files: js.filter(isLanding), budget: BUDGETS_KB.landing },
   ...js
-    .filter((f) => !initialFiles.has(f) && !isWorker(f) && !isCharts(f))
+    .filter((f) => !initialFiles.has(f) && !isWorker(f) && !isCharts(f) && !isLanding(f))
     .map((f) => ({ name: `lazy ${f}`, files: [f], budget: BUDGETS_KB.otherLazyChunk })),
   { name: 'CSS', files: css, budget: BUDGETS_KB.css },
 ]
