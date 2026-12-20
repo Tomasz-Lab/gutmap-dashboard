@@ -250,15 +250,21 @@ export function AskPanelBody({
           <p className={styles.title}>Ask the dashboard in plain English</p>
           <p>
             Ask sets the filters for you from a question such as “women from Germany over 60”. It
-            uses a small language model that runs entirely in your browser.
+            uses a language model that runs entirely in your browser, so it has to be downloaded
+            first.
           </p>
           <ul className={styles.facts}>
             <li>
-              One-time download
-              {status.sizeBytes ? ` of about ${formatBytes(status.sizeBytes)}` : ''}; your browser
-              caches it for later visits.
+              <strong>
+                Large one-time download
+                {status.sizeBytes ? ` of about ${formatBytes(status.sizeBytes)}` : ''}
+              </strong>{' '}
+              (several minutes on a typical connection). It is stored on this device by your
+              browser, so later visits start in seconds; you can remove it at any time.
             </li>
+            <li>Needs a computer with a recent graphics chip (about 4 GB of graphics memory).</li>
             <li>{PRIVACY}</li>
+            <li>No need to download anything to use the filters: they always work without Ask.</li>
           </ul>
           <Button variant="primary" onClick={load} data-testid="ask-download">
             Download model
