@@ -79,27 +79,40 @@ describe('options', () => {
     ])
   })
 
-  it('names studies after their dataset and links them to ENA', () => {
+  it('names studies after their dataset and links them to ENA and PubMed', () => {
     expect(accessionOfDataset('Author_2022 (PRJEB123)')).toBe('PRJEB123')
     expect(accessionOfDataset('no accession')).toBeNull()
     const names = studyNames(cat('dataset', ['unknown', 'Synth_2023 (PRJSYN1)']))
+    const ena = (acc: string) => ({
+      label: 'ENA',
+      href: `https://www.ebi.ac.uk/ena/browser/view/${acc}`,
+      ariaLabel: `ENA record for ${acc}`,
+    })
     const options = studyOptions(
-      cat('study_accession', ['unknown', 'PRJSYN1', 'PRJSYN2']),
-      [1, 2, 3],
+      cat('study_accession', ['unknown', 'PRJSYN1', 'PRJSYN2', 'PRJSYN3']),
+      [1, 2, 3, 4],
       names,
+      {
+        PRJSYN1: { dataset: 'Synth_2023 (PRJSYN1)', pmid: '99000001', pubYear: 2023 },
+        PRJSYN2: { dataset: null, pmid: null, pubYear: null },
+        PRJSYN3: { dataset: 'Other_2020 (PRJSYN3)', pmid: null, pubYear: 2020 },
+      },
     )
     expect(options).toEqual([
-      {
-        value: 'PRJSYN2',
-        label: 'PRJSYN2',
-        count: 3,
-        href: 'https://www.ebi.ac.uk/ena/browser/view/PRJSYN2',
-      },
+      { value: 'PRJSYN3', label: 'Other_2020 (PRJSYN3)', count: 4, links: [ena('PRJSYN3')] },
+      { value: 'PRJSYN2', label: 'PRJSYN2', count: 3, links: [ena('PRJSYN2')] },
       {
         value: 'PRJSYN1',
         label: 'Synth_2023 (PRJSYN1)',
         count: 2,
-        href: 'https://www.ebi.ac.uk/ena/browser/view/PRJSYN1',
+        links: [
+          ena('PRJSYN1'),
+          {
+            label: 'PubMed',
+            href: 'https://pubmed.ncbi.nlm.nih.gov/99000001/',
+            ariaLabel: 'PubMed 99000001',
+          },
+        ],
       },
       { value: 'unknown', label: 'Unknown', count: 1 },
     ])

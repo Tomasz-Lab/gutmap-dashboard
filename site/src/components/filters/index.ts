@@ -2,6 +2,7 @@ export { CheckboxFacet, type CheckboxFacetProps, type FacetOption } from './Chec
 export {
   MultiSelect,
   type MultiSelectGroup,
+  type MultiSelectLink,
   type MultiSelectOption,
   type MultiSelectProps,
 } from './MultiSelect'
@@ -31,4 +32,4 @@ export {
   valueToFraction,
   type RangeScale,
 } from './scale'
-export { enaBrowserUrl } from './links'
+export { enaBrowserUrl, pubmedUrl } from './links'

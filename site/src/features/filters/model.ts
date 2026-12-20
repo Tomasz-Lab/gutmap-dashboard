@@ -1,10 +1,10 @@
 // Pure helpers that turn engine results + lookups into widget props and filter chips.
-import { enaBrowserUrl, UNKNOWN, type FacetOption } from '../../components/filters'
+import { enaBrowserUrl, pubmedUrl, UNKNOWN, type FacetOption } from '../../components/filters'
 import type { MultiSelectGroup, MultiSelectOption } from '../../components/filters'
 import { formatRangeValue, type RangeHistogram } from '../../components/filters'
 import type { FieldFilter, FilterState, Histogram } from '../../engine'
 import type { DashboardLookups } from '../../state'
-import type { ColumnInfo } from '../../worker/protocol'
+import type { ColumnInfo, StudyLookup } from '../../worker/protocol'
 
 /** Sidebar filters in display order. */
 export const FILTER_FIELDS = {
@@ -142,17 +142,34 @@ export function studyNames(dataset: ColumnInfo | undefined): Map<string, string>
   return names
 }
 
-/** Studies (`study_accession`) labelled with their dataset name and linked to ENA. */
+/**
+ * Studies (`study_accession`) labelled with their dataset name and linked to their ENA record
+ * and, when the study has a PMID, its PubMed page (`studies` from the worker, #89).
+ */
 export function studyOptions(
   column: ColumnInfo,
   facet: ArrayLike<number> | undefined,
   names: Map<string, string>,
+  studies: StudyLookup = {},
 ): MultiSelectOption[] {
   const options: MultiSelectOption[] = []
   for (const [value, count] of facetCounts(column, facet)) {
-    if (value === UNKNOWN) options.push({ value, label: 'Unknown', count })
-    else
-      options.push({ value, label: names.get(value) ?? value, count, href: enaBrowserUrl(value) })
+    if (value === UNKNOWN) {
+      options.push({ value, label: 'Unknown', count })
+      continue
+    }
+    const study = studies[value]
+    const links = [
+      { label: 'ENA', href: enaBrowserUrl(value), ariaLabel: `ENA record for ${value}` },
+    ]
+    if (study?.pmid)
+      links.push({
+        label: 'PubMed',
+        href: pubmedUrl(study.pmid),
+        ariaLabel: `PubMed ${study.pmid}`,
+      })
+    const label = names.get(value) ?? study?.dataset ?? value
+    options.push({ value, label, count, links })
   }
   return options.sort(byLabel)
 }

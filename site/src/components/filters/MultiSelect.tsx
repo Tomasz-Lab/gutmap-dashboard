@@ -18,6 +18,15 @@ export interface MultiSelectGroup {
   label: string
 }
 
+/** A link shown next to an option (e.g. the study's ENA record or its publication). */
+export interface MultiSelectLink {
+  /** Visible text, e.g. "ENA". */
+  label: string
+  href: string
+  /** Accessible name, e.g. "ENA record for PRJEB1"; defaults to `label`. */
+  ariaLabel?: string
+}
+
 export interface MultiSelectOption {
   value: string
   /** Display text; defaults to `value`. */
@@ -26,8 +35,10 @@ export interface MultiSelectOption {
   group?: string
   /** Samples this option would give under the other active filters. */
   count: number
-  /** Optional source link shown next to the option (e.g. the study's ENA page). */
+  /** Optional source link shown as "↗" next to the option (kept for single links). */
   href?: string
+  /** Links shown next to the option, after `href`. Clicking one does not toggle the option. */
+  links?: readonly MultiSelectLink[]
 }
 
 export interface MultiSelectProps {
@@ -343,6 +354,21 @@ export function MultiSelect({
                     {'\u2197'}
                   </a>
                 )}
+                {option.links?.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={-1}
+                    className={styles.link}
+                    aria-label={link.ariaLabel}
+                    title={link.ariaLabel ?? link.label}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {link.label}
+                  </a>
+                ))}
                 <span className={styles.count}>{formatCount(option.count)}</span>
               </li>
             )

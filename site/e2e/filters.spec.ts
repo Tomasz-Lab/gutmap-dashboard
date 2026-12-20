@@ -73,3 +73,19 @@ test('a shared URL with unknown params and values is restored safely', async ({ 
   // Invalid parts are dropped from the URL, foreign params are kept.
   await expect(page).toHaveURL(/\?foo=bar&v=1&sex=female&country=DEU$/)
 })
+
+test('study options link to their ENA record and PubMed page', async ({ page }) => {
+  await page.goto('./')
+  expect(await selectedCount(page)).toBe(TOTAL)
+
+  const study = page.getByRole('combobox', { name: 'Study (BioProject)' })
+  await study.fill('PRJSYN0001')
+  const listbox = page.getByRole('listbox', { name: 'Study (BioProject)' })
+  await expect(listbox.getByRole('option', { name: /SynthStudy01_2023/ })).toBeVisible()
+
+  const ena = listbox.getByRole('link', { name: 'ENA record for PRJSYN0001' })
+  await expect(ena).toHaveAttribute('href', 'https://www.ebi.ac.uk/ena/browser/view/PRJSYN0001')
+  const pubmed = listbox.getByRole('link', { name: 'PubMed 99000001' })
+  await expect(pubmed).toHaveAttribute('href', 'https://pubmed.ncbi.nlm.nih.gov/99000001/')
+  await expect(pubmed).toHaveAttribute('target', '_blank')
+})
