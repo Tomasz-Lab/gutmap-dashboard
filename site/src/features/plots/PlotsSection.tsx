@@ -5,7 +5,10 @@ import { useDashboard } from '../../state'
 import styles from './PlotsSection.module.css'
 
 // ECharts is loaded in its own chunk, in parallel with the data (keeps the main bundle small).
-const PlotChart = lazy(() => import('./PlotChart'))
+// Start fetching the charts chunk as soon as the page loads, in parallel with the data, rather
+// than when the first results render.
+const plotChartModule = import('./PlotChart')
+const PlotChart = lazy(() => plotChartModule)
 
 /** Plot panels below the map, in display order. Test ids are stable (`panel-plot-<id>`). */
 const PLOTS: {

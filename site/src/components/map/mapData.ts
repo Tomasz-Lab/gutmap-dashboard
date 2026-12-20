@@ -76,3 +76,18 @@ export function formatShare(count: number, total: number): string {
   if (pct > 0 && pct < 0.1) return '<0.1%'
   return `${pct.toFixed(pct >= 10 ? 0 : 1)}%`
 }
+
+/**
+ * Countries with samples but no shape in the geometry (small territories such as Singapore or
+ * Malta are missing from the 110m shapes), largest first. `unknown` is left out.
+ */
+export function unmappedCounts(
+  counts: Map<string, number>,
+  areas: ReadonlyMap<string, number>,
+): { iso3: string; count: number }[] {
+  const out: { iso3: string; count: number }[] = []
+  for (const [iso3, count] of counts) {
+    if (count > 0 && iso3 !== 'unknown' && !areas.has(iso3)) out.push({ iso3, count })
+  }
+  return out.sort((a, b) => b.count - a.count || a.iso3.localeCompare(b.iso3))
+}

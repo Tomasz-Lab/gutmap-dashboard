@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LABEL_MIN_AREA } from './labels'
-import { buildMapData, formatShare, toCountMap } from './mapData'
+import { buildMapData, formatShare, toCountMap, unmappedCounts } from './mapData'
 
 const areas = new Map([
   ['USA', 1000],
@@ -85,5 +85,22 @@ describe('formatShare', () => {
     expect(formatShare(1, 10_000)).toBe('<0.1%')
     expect(formatShare(0, 100)).toBe('0%')
     expect(formatShare(5, 0)).toBe('\u2013')
+  })
+})
+
+describe('unmappedCounts', () => {
+  it('lists countries with samples but no shape, largest first, without unknown', () => {
+    const counts = new Map([
+      ['NLD', 40],
+      ['SGP', 3],
+      ['MLT', 12],
+      ['HKG', 0],
+      ['unknown', 7],
+    ])
+    const areas = new Map([['NLD', 5]])
+    expect(unmappedCounts(counts, areas)).toEqual([
+      { iso3: 'MLT', count: 12 },
+      { iso3: 'SGP', count: 3 },
+    ])
   })
 })

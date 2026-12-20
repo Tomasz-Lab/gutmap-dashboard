@@ -7,6 +7,7 @@ import { inProcessClient, pendingClient } from '../../test/dashboardClient'
 // The real map needs canvas and geometry; a stub shows the props it gets.
 let mapProps: WorldMapProps | null = null
 vi.mock('../../components/map/WorldMap', () => ({
+  prefetchWorldGeometry: () => undefined,
   WorldMap: (props: WorldMapProps) => {
     mapProps = props
     return <div data-testid="world-map-stub" />
@@ -55,6 +56,23 @@ describe('MapPanel', () => {
     expect(screen.getByTestId('map-unknown-note')).toHaveTextContent(
       '1 sample with unknown country is not shown on the map.',
     )
+  })
+
+  it('offers the counts as a table for screen reader and keyboard users', async () => {
+    renderPanel()
+    await screen.findByTestId('world-map-stub')
+    const details = screen.getByTestId('map-table')
+    expect(within(details).queryByRole('table')).toBeNull()
+    act(() => {
+      details.querySelector('summary')!.click()
+    })
+    const table = await within(details).findByRole('table', { name: 'Samples by country' })
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'Sweden133%',
+      'United States133%',
+      'Unknown133%',
+    ])
   })
 
   it('toggles the clicked country in the country_iso3 filter', async () => {

@@ -60,6 +60,7 @@
 }
 
 .main {
+  position: relative; /* anchors the loading status overlay */
   display: flex;
   flex-direction: column;
   gap: var(--space-6);

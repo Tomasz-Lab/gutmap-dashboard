@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EChart, useChartTheme, type ECharts, type EChartEventHandlers } from '../charts'
 import { Button } from '../layout/Button'
-import { useWorldGeometry } from './geometry'
-import { buildMapData, toCountMap, type CountryCounts } from './mapData'
+import { formatCount } from '../layout/format'
+import { loadWorldGeometry, useWorldGeometry } from './geometry'
+import { buildMapData, toCountMap, unmappedCounts, type CountryCounts } from './mapData'
 import { buildMapOption, useMapColors, type MapView } from './mapOption'
 import { MapScaleToggle } from './MapScaleToggle'
 import type { MapScale } from './scale'
@@ -29,6 +30,14 @@ export interface WorldMapProps {
   showScaleToggle?: boolean
   /** Map height as a CSS length or pixels. */
   height?: number | string
+}
+
+/**
+ * Start downloading the country shapes before the map first renders (e.g. while the sample data
+ * are still loading). Errors are left to `useWorldGeometry`, which shows them with a retry.
+ */
+export function prefetchWorldGeometry(): void {
+  loadWorldGeometry().catch(() => undefined)
 }
 
 const OUTLINE_WIDTH = 2.5
@@ -103,6 +112,11 @@ export function WorldMap({
     [onToggleCountry],
   )
 
+  const unmapped = useMemo(
+    () => (ready ? unmappedCounts(countMap, ready.areas) : []),
+    [ready, countMap],
+  )
+
   const moved = view.zoom !== 1 || view.center !== undefined
   const resetView = () => {
     clearTimeout(settle.current)
@@ -147,6 +161,12 @@ export function WorldMap({
           Reset view
         </Button>
       </div>
+      {unmapped.length > 0 && (
+        <p className={styles.note} data-testid="map-unmapped-note">
+          Too small to draw at this map scale:{' '}
+          {unmapped.map((c) => `${nameOf(c.iso3)} (${formatCount(c.count)})`).join(', ')}.
+        </p>
+      )}
     </div>
   )
 }

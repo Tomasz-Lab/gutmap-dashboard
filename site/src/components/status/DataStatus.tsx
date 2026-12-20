@@ -28,7 +28,7 @@ export function DataStatus({ status, progress, error, onRetry }: DataStatusProps
   }
   const downloading = progress?.stage === 'samples' && progress.total != null
   return (
-    <div className={styles.status} role="status" data-testid="data-loading">
+    <div className={`${styles.status} ${styles.loading}`} role="status" data-testid="data-loading">
       <div className={styles.text}>
         <p className={styles.title}>Loading sample metadata</p>
         <p className={styles.detail}>{describeProgress(progress)}</p>
