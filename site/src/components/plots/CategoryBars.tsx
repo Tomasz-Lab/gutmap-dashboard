@@ -4,6 +4,7 @@ import { EChart, useChartTheme, type EChartEventHandlers } from '../charts'
 import type { CategoryItem } from './adapters'
 import { buildCategoryBarsOption, categoryBarsHeight, categoryColors } from './options'
 import { PlotEmpty } from './PlotEmpty'
+import { categorySummary } from './summaries'
 import styles from './plots.module.css'
 
 export interface CategoryBarsProps {
@@ -54,6 +55,7 @@ export function CategoryBars({
       },
     [onBarClick, items],
   )
+  const description = useMemo(() => categorySummary(items, formatLabel), [items, formatLabel])
   const total = items.reduce((a, d) => a + d.count, 0)
   if (total === 0) return <PlotEmpty />
   return (
@@ -62,6 +64,7 @@ export function CategoryBars({
         option={option}
         onEvents={onEvents}
         height={categoryBarsHeight(items.length)}
+        description={description}
         ariaLabel={`${label}: ${items.length} bars, ${total.toLocaleString('en-US')} samples`}
       />
       {legend.length > 0 && (

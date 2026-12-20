@@ -1,5 +1,6 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, type CSSProperties } from 'react'
 import { echarts, type ECharts, type EChartsOption } from './echarts'
+import { usePrefersReducedMotion } from './useReducedMotion'
 
 export type EChartEventHandlers = Record<string, (params: unknown, chart: ECharts) => void>
 
@@ -7,8 +8,13 @@ export interface EChartProps {
   option: EChartsOption
   /** Event name → handler, e.g. `{ click: (p) => … }`. */
   onEvents?: EChartEventHandlers
-  /** Accessible description of what the chart shows (rendered for screen readers). */
+  /** Accessible name of the chart: what it shows, in one short phrase. */
   ariaLabel: string
+  /**
+   * Text version of the data (e.g. every bar with its count), rendered visually hidden and
+   * linked with `aria-describedby`, since the canvas itself is not readable.
+   */
+  description?: string
   height?: number | string
   className?: string
   style?: CSSProperties
@@ -25,6 +31,7 @@ export function EChart({
   option,
   onEvents,
   ariaLabel,
+  description,
   height = 320,
   className,
   style,
@@ -33,6 +40,8 @@ export function EChart({
 }: EChartProps) {
   const el = useRef<HTMLDivElement>(null)
   const chart = useRef<ECharts | null>(null)
+  const descriptionId = useId()
+  const reducedMotion = usePrefersReducedMotion()
 
   useEffect(() => {
     if (!el.current) return
@@ -52,8 +61,12 @@ export function EChart({
   }, [])
 
   useEffect(() => {
-    chart.current?.setOption({ aria: { enabled: true }, ...option }, { notMerge: true })
-  }, [option])
+    // The accessible name and description live on the container (below); ECharts' own aria
+    // component is not registered, so nothing overwrites them.
+    chart.current?.setOption(reducedMotion ? { ...option, animation: false } : option, {
+      notMerge: true,
+    })
+  }, [option, reducedMotion])
 
   useEffect(() => {
     const instance = chart.current
@@ -72,13 +85,21 @@ export function EChart({
   }, [onEvents])
 
   return (
-    <div
-      ref={el}
-      role="img"
-      aria-label={ariaLabel}
-      className={className}
-      data-testid={testId}
-      style={{ width: '100%', height, ...style }}
-    />
+    <>
+      <div
+        ref={el}
+        role="img"
+        aria-label={ariaLabel}
+        aria-describedby={description ? descriptionId : undefined}
+        className={className}
+        data-testid={testId}
+        style={{ width: '100%', height, ...style }}
+      />
+      {description && (
+        <p id={descriptionId} className="visually-hidden">
+          {description}
+        </p>
+      )}
+    </>
   )
 }

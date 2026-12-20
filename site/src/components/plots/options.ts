@@ -13,6 +13,9 @@ import {
 } from './format'
 
 const FONT_SIZE = 11
+/** Reference-line labels: two lines of text above the plot area. */
+const REF_LABEL_LINE = 12
+const REF_LABEL_HEIGHT = 2 * REF_LABEL_LINE + 4
 
 /** Smallest "nice" integer axis maximum (`ticks` steps of 1/2/2.5/5 × 10^k) that is ≥ `value`. */
 export function niceMax(value: number, ticks = 4): number {
@@ -143,7 +146,8 @@ export function buildHistogramOption(
     grid: {
       left: 4,
       right: 8,
-      top: 12,
+      // Room above the plot for the two-line reference-line labels (value, then name).
+      top: lines.length > 0 ? 12 + REF_LABEL_HEIGHT : 12,
       bottom: 4,
       outerBoundsMode: 'same',
       outerBoundsContain: 'all',
@@ -221,13 +225,17 @@ export function buildHistogramOption(
           animation: false,
           lineStyle: { color: theme.text, type: 'dashed', width: 1, opacity: 0.7 },
           label: {
-            position: 'insideEndTop',
+            // Horizontal, above the plot: rotated labels inside it were clipped at the top.
+            position: 'end',
+            distance: 2,
             color: theme.text,
             fontSize: FONT_SIZE - 1,
+            lineHeight: REF_LABEL_LINE,
+            align: 'center',
             formatter: (p: unknown) => (p as { name: string }).name,
           },
           data: lines.map(({ line, x }) => ({
-            name: `${formatNumber(line.value)} ${line.label}`,
+            name: `${formatNumber(line.value)}\n${line.label}`,
             xAxis: x,
           })),
         },
