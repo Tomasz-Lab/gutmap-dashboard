@@ -56,7 +56,8 @@ test.describe('world map', () => {
     const point = await findCountry(page, chart, 'United States of America', [0.22, 0.36])
     await page.mouse.click(point.x, point.y)
     await expect(countries).toHaveText(/Countries\s*1$/)
-    await expect(samples).not.toContainText('5,000')
+    // Filtered: "N of 5,000", so check the number before "of".
+    await expect(samples.locator('dd')).not.toHaveText(/^5,000/)
     // The map ignores the country filter: the tooltip share stays relative to all samples.
     await page.mouse.move(point.x, point.y + 1)
     await expect(chart.getByText(/of selection/)).not.toContainText('100%')
