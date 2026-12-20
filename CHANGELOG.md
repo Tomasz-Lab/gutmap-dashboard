@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.0...v0.4.1) (2026-12-20)
+
+
+### Bug fixes
+
+* **site:** strip the leading v from the release tag in the app version ([#155](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/155)) ([0f44b8c](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/0f44b8cab584d0afddca4d5bf04591f00bd3eaf4)), refs [#154](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/154)
+
 ## [0.4.0](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.3.0...v0.4.0) (2026-12-20)
 
 
