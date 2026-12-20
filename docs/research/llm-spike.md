@@ -196,3 +196,46 @@ node rescore.mjs                               # re-score stored outputs after e
 ```
 
 `run.mjs` bundles the bench page with esbuild, serves it with the lookups on `127.0.0.1:4711`, and drives installed Google Chrome (`--channel=chromium` for Playwright's own build; `--headed` to watch). The browser profile, and with it the model cache, and the JSON results go to `$SPIKE_OUT` (default `$TMPDIR/gutmap-llm-spike`), never into the repo.
+
+## P8.5 / P8.3: the full eval set with the production worker (#115, #117)
+
+Date: 2026-12-20. Same Mac (Apple M5, 16 GB) and Chrome 159 headless. This time the model runs in the app's own worker (`site/src/features/ask/llm/`), with the production prompt (`prompt.ts`), the P8.4 schema and validator, and the panel's `buildRequest`, through `toEvalModel` + `runEval`. The eval set is the full #113 set: 102 single-turn questions and 20 conversations (62 turns), on the synthetic dictionaries. Settings: temperature 0, `max_tokens` 200, a hidden warm-up after load, and one request at a time. Run it with `node site/src/features/ask/eval/real/run.mjs <modelId>` (see `docs/architecture.md`, "Ask: LLM worker").
+
+**Held-out split.** `eval/holdout.ts` holds out every fifth question and conversation (s005, s010, …, s100; m05, m10, m15, m20). That is 20 single-turn questions and 4 conversations with 13 turns, about 20% of the set. Prompt changes were made only from failures in the other 82 questions and 49 turns. The held-out failures were not read while tuning. The prompt examples are the same five as in the baseline, and none of them comes from the eval set.
+
+Targets (owner-delegated, #117): single-turn exact ≥ 85%, per-turn exact ≥ 75%, invalid output ≤ 2%.
+
+| Model, prompt | Single exact (full) | Single, held-out | Per-turn exact (full) | Per-turn, held-out | Conversations | Invalid (single / turns) | Median / p90 | Download |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5-2B, v1 (baseline) | 67/102 (65.7%) | 12/20 | 26/62 (41.9%) | 7/13 | 6/20 | 2.9% / 19.4%¹ | 2.0 / 2.6 s | 1.08 GB |
+| Qwen3.5-2B, v3 (final) | 64/102 (62.7%) | 8/20 | 36/62 (58.1%) | 7/13 | 10/20 | 5.9% / 4.8% | 2.4 / 3.4 s | 1.08 GB |
+| Qwen3-4B, v1 (baseline) | 83/102 (81.4%) | 17/20 | 41/62 (66.1%) | 5/13 | 11/20 | 2.0% / 1.6% | 3.4 / 4.2 s | 2.28 GB |
+| Qwen3-4B, v2 | 93/102 (91.2%) | 17/20 | 47/62 (75.8%) | 5/13 | 12/20 | 0% / 0% | 4.1 / 5.0 s | 2.28 GB |
+| **Qwen3-4B, v3 (final)** | **94/102 (92.2%)** | **17/20 (85.0%)** | **54/62 (87.1%)** | **9/13 (69.2%)** | **16/20** | **0% / 0%** | **4.3 / 5.3 s** | **2.28 GB** |
+
+¹ Inflated by a bug that v2 fixed: after a failed turn, the history held an empty assistant message, which WebLLM rejects, so the rest of the conversation failed.
+
+On the tuning part, Qwen3-4B v3 scores 77/82 (93.9%) single-turn and 45/49 (91.8%) per turn. Load from cache takes 8–9 s, including the warm-up. A cold load (download) was ~45 s on a fast connection.
+
+**Decision: Qwen3-4B stays the default (`ASK_MODEL_ID`), as in ADR 0012.** It is the only model that meets all three targets on the full set. Qwen3.5-2B, the smaller candidate, misses all three. Its invalid output comes from answers cut off in repetition loops. On held-out questions Qwen3-4B scores 85% single-turn, which is at the target. Per turn it scores 69% (9/13). That is below the full-set number, but the sample is small and cascades: one wrong first turn fails the rest of its conversation. Treat the per-turn number as 70–87%.
+
+What changed between prompts (all general rules, no eval paraphrases):
+
+- **v2, deterministic pre-matching** (`namedValues` in `intent/hints.ts`). Word n-grams of the question (longest first, with a plural `s` dropped) are matched against the dictionary names and aliases. The result goes to the model as `Named in the question (exact values to use): "ibd" -> health: Crohn's disease | ulcerative colitis | inflammatory bowel disease; …`. Because the model copies the values, this fixed most health-synonym errors ("IBD" → one label, "Diabetics" → obesity). "healthy" maps to healthy + control.
+- **v2, study names without the year.** "SynthStudy12" matches `SynthStudy12_2023` when only one study has that base. This is a vocabulary alias, so the validator accepts it too.
+- **v2, `maxItems` on every value list** (the number of dictionary values). Before, "COVID-19 samples" looped as `"inflammatory bowel disease", "inflammatory bowel disease", …` until `max_tokens`. That is the invalid output the spike also saw.
+- **v2, rules** for range directions ("under N" → max N), "including unknown", "with a known X", and age words without a health filter.
+- **v3, follow-up rules.** "and / also / plus X" → add; "X instead / make it X" → replace only that field; "only X" → set.
+
+Remaining errors in Qwen3-4B v3:
+
+- "C. diff infection": the alias is missing, so the model guesses.
+- "Preterm infants": the model sets a health label; the dataset uses age.
+- "Everyone except healthy people": excludes `healthy` but not `control`.
+- "BMI below 20": the model adds the data minimum.
+- Combined questions where one part is dropped ("Women over 50 with BMI above 30" loses the age).
+- Follow-ups after a wrong first turn.
+
+All are visible in the panel: the dashboard confirms what it applied, and Undo restores the filters.
+
+**KV reuse across turns.** The app sends the raw assistant output (with the empty think block stripped) as history. Follow-up latency still grows with the history, as in the spike, so the history stays capped at 6 turns (`ASK_HISTORY_TURNS`).
