@@ -23,9 +23,23 @@ The dashboard needs one metadata table with one row per sample, loaded once as a
 
 All metadata fields are incomplete for many samples. Every field therefore needs an explicit "unknown" value, and filters and plots must show it instead of silently dropping those samples.
 
+## Look & feel
+
+Added in v0.4.0 (Phase 9). Design decisions and the token table: ADR 0014.
+
+- **One look with the landing:** the dashboard is styled as a set of scientific figures on a calm ground. It uses the landing's graphite ground, single off-white ink, 1 px hairlines instead of cards and shadows, square corners, a serif for prose and captions, mono uppercase labels, and colour only for data. All colours, type sizes and spacing come from the shared tokens in `site/src/styles/tokens.css`; the landing's variables are aliases of them.
+- **Themes:** **Dark** (default, the same palette as the landing) and **Paper** (the same design as a printed figure: warm off-white, ink lines and text). A two-option switch in the header picks the theme; the browser remembers it. The OS colour-scheme setting does not change the theme. The landing is always dark.
+- **Header:** the gutMAP wordmark (as on the landing) with the label `DASHBOARD`; on the right a mono label with the data source and version, the theme switch, Docs and GitHub.
+- **Counters:** samples ("of N" when filtered), studies and countries as a row of hairline cells, with a mono label and a large light-weight number, as on the landing.
+- **Filter column:** no card; a hairline separates it from the results. Each filter has a mono uppercase label and a hairline above it; counts are mono and right-aligned; active filters are square chips.
+- **Figures:** every visual is numbered and captioned like a paper figure. Fig. 1 is the map, Fig. 2a–g the distribution plots, Fig. 3 metadata completeness, and Table 1 the sample table. Each caption has the figure label, the existing title (the heading text does not change), and one serif sentence saying what is shown. Charts have a hairline x axis with outward ticks, mono tick labels, axis names in mono capitals, no y axis line and no grid by default. Bars are flat. Legends sit under the plot, and footnotes are serif.
+- **Data colours:** single-series plots use one ink colour (`--chart-ink`). Categories use Okabe-Ito (at most 7, then "Other"), with health groups in the same colours as on the landing. **Unknown** is always shown: grey with a diagonal hatch, last, labelled, with its count, also when the count is 0. Counts use viridis (see World map).
+- **Motion:** none, apart from short hover/open transitions and the selection cue on the Download button (see Export). `prefers-reduced-motion` removes both.
+- **Fonts:** system fonts only (no font downloads), as on the landing.
+
 ## Layout, filters and map
 
-One page with summary counters across the top, a filter panel on the left, a large world map at the top right, the distribution plots and a sample table below the map, and an export bar at the bottom.
+One page with summary counters across the top, a filter panel on the left, a large world map at the top right, the distribution plots and a sample table below the map, and an export bar at the bottom with the Download button. The look is described in "Look & feel".
 
 The summary counters show, for the current selection, the number of samples, studies and countries.
 
@@ -48,11 +62,23 @@ Filters combine with AND across fields and OR within a field. Each option shows 
 
 ### World map
 
-- Choropleth of the current selection, coloured by sample count per country with a sequential colour scale and a colour bar legend. Offer a log / linear switch; log is the default because a few countries dominate.
-- Countries with no samples in the current selection are plain light grey and are not part of the colour scale.
-- The exact count is printed on each country that has samples.
-- Hover shows country, count and share of the selection. Click toggles that country as a filter. Zoom and pan are supported.
-- The map ignores the country filter itself, so users can still add countries while others are selected (selected countries get an outline).
+**Fig. 1, "Samples by country".** The figure style follows ADR 0014, section 4.
+
+- **Encoding:** a choropleth of the current selection, coloured by sample count per country with a continuous viridis scale. There is a log / linear switch; log is the default because a few countries dominate.
+- **Colour direction:** more samples always means more contrast with the ground.
+  - Dark: viridis from `#2c728e` (fewest) to `#fde725` (most).
+  - Paper: viridis from `#21918c` (fewest) to `#440154` (most).
+- **Zero and unknown:**
+  - Countries with no samples in the current selection are plain grey (`--chart-empty`) and are not part of the colour scale. The legend shows a "0 samples" swatch.
+  - Samples with unknown country cannot be drawn. The legend shows a hatched grey swatch "Unknown country: n" (also when n is 0), and the footnote repeats it.
+- **Chrome as on the landing:**
+  - Natural Earth I projection, latitudes −57° to 84°, with a 1 px frame around the plot and a 30° graticule.
+  - Lat/lon tick labels in mono outside the frame; thin borders between countries.
+  - Below the map on the left, a horizontal ramp legend (title `SAMPLES PER COUNTRY (LOG)`, mono ticks at 1, 10, 100, 1,000 …).
+  - Below the map on the right, square controls: Log / Linear, Reset view, and View as table.
+- **Labels:** the exact count is printed on each country that has samples, in mono, with a halo for legibility.
+- **Hover and click:** hover outlines the country and shows a tooltip with country, count and share of the selection. Click toggles that country as a filter. Zoom and pan are supported.
+- **Country filter:** the map ignores the country filter itself, so users can still add countries while others are selected. Selected countries get a 2 px accent outline, and the tooltip says "Selected".
 
 ## Plots and export
 
@@ -80,17 +106,60 @@ A small bar per metadata field shows how many selected samples have a known valu
 
 Below the plots, a table lists the selected samples with sorting, paging and a column picker. It previews exactly what the metadata export will contain. All possible columns should be available here.
 
-### Export bar
+### Export
 
-The bar stays visible at the bottom and shows the number of selected samples.
+Redesigned in v0.4.0 (Phase 9; ADR 0014, sections 5–7). Exporting is the main goal of the dashboard, so it has one prominent entry point.
 
-1. **Data types:** checkboxes for taxonomy profiles, gene abundance tables and MAGs etc, each with the number of selected samples that have it and the estimated download size.
-2. **Sample ID list:** download as TXT or CSV.
-3. **Metadata:** download the selection as CSV.
-4. **Download command:** generated for the chosen data types, with a copy button.
+**Export bar.** It stays visible at the bottom of the page (72 px tall, with a hairline on top).
+
+- **Left:** "**N** samples selected", then a mono line "S studies · C countries".
+- **Right:** one primary **Download** button carrying the count (e.g. `Download 5,000 →`).
+  - It is filled with the theme's primary colour (paper on dark, ink on paper), at least 48 px tall.
+  - Its accessible name is "Download selection (N samples)".
+  - It is disabled only while data load. With 0 samples it reads "Nothing to download" and is outlined.
+- No other export controls are in the bar. The page keeps bottom padding and `scroll-padding-bottom` equal to the bar's height, so the bar never hides a focused element.
+
+**Selection cue.** When the selection count changes after a filter change, the button tells the user calmly that the download has changed.
+
+- The count in the button updates to the new number, with no count-up animation.
+- The button shows **one** pulse: a ring in the cue colour grows a few pixels out and fades over 900 ms, once. It never loops and never flashes.
+- **When it fires:**
+  - on the same settled change that the selection announcer uses (after the user pauses, so dragging a slider gives one cue);
+  - not when the page loads;
+  - not when the count is unchanged;
+  - a new change during a pulse restarts it.
+- **Reduced motion:** no pulse, only the new count.
+- **Screen readers:** the existing polite announcer ("N of M samples selected") already covers it; no second announcement.
+- **Test hook:** while the pulse runs, the button has `data-cue="on"`.
+
+**Download modal.** The Download button opens a modal dialog titled "Download selection".
+
+- **Dialog behaviour:** native `<dialog>`; focus is trapped inside; Esc and Cancel close it; on close, focus returns to the Download button.
+- **Left column, what to download:**
+  1. **Content:** Sample IDs, Metadata table, or Data files (download command). Data files is disabled with "Available once S3 file locations are added (#35)"; it is the slot for the future download command, which will add the data-type checkboxes (taxonomy profiles, gene abundance tables, MAGs; each with the number of selected samples that have it and the estimated download size) and the command with a copy button.
+  2. **Format:**
+     - Sample IDs: TXT (one run accession per line) or CSV (`run_accession` column).
+     - Metadata: CSV (RFC 4180, UTF-8).
+  3. **Columns** (metadata only): presets "Table columns (n)" (the columns visible in the table), "All columns (n)", or "Custom…" (an inline, searchable checkbox list grouped like the column picker).
+     - Run accession, study (BioProject) and PMID are always included and shown locked, so the original studies are credited.
+     - The chosen columns are listed.
+- **Right column, a manifest of exactly what will be saved:**
+  - the number of samples (rows), studies and countries;
+  - the number of columns;
+  - the row order (the table's current sort, or run accession);
+  - the exact file name (`gutmap_{samples|metadata}_{N}_{YYYY-MM-DD}.{txt|csv}`);
+  - the estimated size (exact for TXT; for CSV estimated from mean column widths and shown with "≈");
+  - a three-line preview of the file;
+  - the credit note: "These samples come from S studies. Please cite the original studies (BioProject and PMID are included in the metadata)."
+- **Footer:** Cancel, and the primary button "Download ‹file name›".
+  - While the file is built, the button says "Preparing…" and is marked busy.
+  - Errors show in an alert line.
+  - The modal closes once the save starts.
+- **Remembered choice:** the modal keeps the last choice for the session, so a repeat download is Download → Enter.
+- **Built in the worker:** files are built in the worker (`exportSelection`), the same as before.
 
 ## Accessibility
-WCAG 2.2 AA: every control is reachable and operable with the keyboard; "Skip to results" link; the map has a "View as table" alternative and lists countries too small to draw; token contrast is checked by `theme.test.ts`.
+WCAG 2.2 AA: every control is reachable and operable with the keyboard; "Skip to results" link; the map has a "View as table" alternative and lists countries too small to draw; token contrast is checked by `theme.test.ts` in both themes (Dark and Paper; ratios listed in ADR 0014). The sticky export bar never covers the focused element; the download modal traps focus and returns it on close; targets are at least 24×24 px; motion (the selection cue) is removed under reduced motion.
 
 ## Landing page
 
