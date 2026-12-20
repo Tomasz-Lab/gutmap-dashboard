@@ -14,7 +14,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ✅ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
 | Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ✅ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
 | Phase 7 – Landing page | Animated landing page with an interactive "wow" map that leads into the dashboard. | v0.2.0 | ✅ | [#107](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/107) |
-| Phase 8 – Ask (in-browser LLM) | Ask the dashboard in plain English; an open-source LLM in the browser sets the filters and handles follow-ups. | v0.3.0 | 🟨 | [#120](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/120) |
+| Phase 8 – Ask (in-browser LLM) | Ask the dashboard in plain English; an open-source LLM in the browser sets the filters and handles follow-ups. | v0.3.0 | ✅ | [#120](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/120) |
 
 ## Phase 0 – Foundations & delivery pipeline
 
@@ -169,11 +169,12 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P8.2 | Spec and UX for Ask mode (owner approves) | [#112](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/112) | ✅ |
 | P8.3 | Evaluation set for questions → filters (owner sets target accuracy) | [#113](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/113) | ✅ |
 | P8.4 | Filter intent schema, validator and vocabulary hints | [#114](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/114) | ✅ |
-| P8.5 | LLM worker: load, cache, prompt, constrained generation | [#115](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/115) | ⬜ |
+| P8.5 | LLM worker: load, cache, prompt, constrained generation | [#115](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/115) | ✅ |
 | P8.6 | Ask panel UI | [#116](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/116) | ✅ |
-| P8.7 | Multi-turn conversation context | [#117](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/117) | 🟨 |
-| P8.8 | Capability detection and fallback | [#118](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/118) | ⬜ |
-| P8.9 | Ask quality gate, docs and release v0.3.0 | [#119](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/119) | ⬜ |
+| P8.7 | Multi-turn conversation context | [#117](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/117) | ✅ |
+| P8.8 | Capability detection and fallback | [#118](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/118) | ✅ |
+| P8.9 | Ask quality gate, docs and release v0.3.0 | [#119](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/119) | ✅ |
+| P8.10 | Follow-up: more blind multi-turn conversations in the eval set (held-out per turn 6/13) | [#150](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/150) | ⬜ |
 
 ## Backlog (v0.2+)
 
