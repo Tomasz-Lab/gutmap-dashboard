@@ -115,6 +115,7 @@ export function WorldMap({
       total,
       view,
       domainCounts: scaleCounts(countMap),
+      countryFilter: addableMap != null,
     })
   }, [ready, countMap, addableMap, selected, scale, view, colors, theme, nameOf, total])
 

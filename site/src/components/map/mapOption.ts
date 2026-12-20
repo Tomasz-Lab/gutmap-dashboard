@@ -97,6 +97,8 @@ export interface MapOptionInput {
   view: MapView
   /** Counts the colour scale spans (default: the coloured countries); see `scaleCounts`. */
   domainCounts?: number[]
+  /** A country filter is active: unselected countries offer to be added (see `tooltipHtml`). */
+  countryFilter?: boolean
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -108,19 +110,21 @@ interface MapParams {
 
 /**
  * Tooltip HTML for one region: country, count, share of the selection, and "Selected" when the
- * country is in the filter. A country outside an active country filter shows what clicking it
- * would add instead ("Click to add · N samples"). Numbers are set in the mono font.
+ * country is in the filter. A country outside an active country filter (`countryFilter`) shows
+ * what clicking it would add instead ("Click to add · N samples"), also when that is 0 under the
+ * other filters (it has no map datum then). Numbers are set in the mono font.
  */
 export function tooltipHtml(
   params: MapParams,
   nameOf: (iso3: string) => string,
   total: number,
   mono = 'monospace',
+  countryFilter = false,
 ) {
   const count = params.data?.count ?? 0
   const samples = count === 1 ? 'sample' : 'samples'
   const num = (text: string) => `<span style="font-family:${escapeHtml(mono)}">${text}</span>`
-  if (params.data?.addable) {
+  if (params.data?.addable || (countryFilter && !params.data?.selected)) {
     return (
       `<strong>${escapeHtml(nameOf(params.name))}</strong><br/>` +
       `Click to add · ${num(formatCount(count))} ${samples}`
@@ -170,6 +174,7 @@ export function buildMapOption({
   total,
   view,
   domainCounts,
+  countryFilter = false,
 }: MapOptionInput): EChartsOption {
   const [min, max] = scaleDomain(
     domainCounts ?? data.filter((d) => !d.addable).map((d) => d.count),
@@ -199,7 +204,8 @@ export function buildMapOption({
       padding: [6, 8],
       extraCssText: 'box-shadow:none;border-radius:0;',
       textStyle: { color: colors.text, fontFamily: theme.fontFamily, fontSize: 12 },
-      formatter: (p: unknown) => tooltipHtml(p as MapParams, nameOf, total, colors.fontMono),
+      formatter: (p: unknown) =>
+        tooltipHtml(p as MapParams, nameOf, total, colors.fontMono, countryFilter),
     },
     series: [
       {
