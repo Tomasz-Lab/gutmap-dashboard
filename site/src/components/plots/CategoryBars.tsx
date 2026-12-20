@@ -2,7 +2,12 @@ import { useMemo } from 'react'
 import { OTHER } from '../../engine'
 import { EChart, useChartTheme, type EChartEventHandlers } from '../charts'
 import type { CategoryItem } from './adapters'
-import { buildCategoryBarsOption, categoryBarsHeight, categoryColors } from './options'
+import {
+  buildCategoryBarsOption,
+  categoryBarsHeight,
+  categoryColors,
+  categoryRows,
+} from './options'
 import { PlotEmpty } from './PlotEmpty'
 import { categorySummary } from './summaries'
 import styles from './plots.module.css'
@@ -41,7 +46,14 @@ export function CategoryBars({
   const option = useMemo(() => {
     const names = new Map(groups?.map((g) => [g.id, g.label]))
     return buildCategoryBarsOption(
-      { items, colors, labelWidth, formatLabel, groupLabel: groups && ((g) => names.get(g) ?? g) },
+      {
+        items,
+        colors,
+        labelWidth,
+        formatLabel,
+        groupLabel: groups && ((g) => names.get(g) ?? g),
+        outlined: groups !== undefined,
+      },
       theme,
     )
   }, [items, colors, labelWidth, formatLabel, groups, theme])
@@ -49,7 +61,7 @@ export function CategoryBars({
     () =>
       onBarClick && {
         click: (p) => {
-          const item = items[(p as { dataIndex: number }).dataIndex]
+          const item = categoryRows(items)[(p as { dataIndex: number }).dataIndex]
           if (item && item.label !== OTHER) onBarClick(item.label)
         },
       },
@@ -63,7 +75,7 @@ export function CategoryBars({
       <EChart
         option={option}
         onEvents={onEvents}
-        height={categoryBarsHeight(items.length)}
+        height={categoryBarsHeight(categoryRows(items).length)}
         description={description}
         ariaLabel={`${label}: ${items.length} bars, ${total.toLocaleString('en-US')} samples`}
       />
@@ -71,7 +83,11 @@ export function CategoryBars({
         <ul className={styles.legend} aria-label={`${label} colours`}>
           {legend.map((g) => (
             <li key={g.group} className={styles.legendItem}>
-              <span className={styles.swatch} style={{ background: g.color }} aria-hidden="true" />
+              <span
+                className={g.unknown ? `${styles.swatch} ${styles.hatch}` : styles.swatch}
+                style={{ background: g.unknown ? undefined : g.color }}
+                aria-hidden="true"
+              />
               {g.label}
             </li>
           ))}

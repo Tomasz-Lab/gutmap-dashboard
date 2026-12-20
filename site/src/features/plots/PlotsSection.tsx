@@ -10,42 +10,75 @@ import styles from './PlotsSection.module.css'
 const plotChartModule = import('./PlotChart')
 const PlotChart = lazy(() => plotChartModule)
 
-/** Plot panels below the map, in display order. Test ids are stable (`panel-plot-<id>`). */
+/**
+ * Plot panels below the map, in display order, as numbered figures (ADR 0014 §3: Fig. 2a–g
+ * the distributions, Fig. 3 metadata completeness). Test ids are stable (`panel-plot-<id>`).
+ */
 const PLOTS: {
   id: string
+  figure: string
   title: string
+  /** Serif caption after the title. */
   subtitle: string
   height: string
   /** Span the whole grid (long or wide charts). */
   wide?: boolean
 }[] = [
-  { id: 'age', title: 'Age', subtitle: 'Histogram, 5-year bins', height: '240px' },
   {
-    id: 'bmi',
-    title: 'BMI',
-    subtitle: 'Histogram with 18.5 / 25 / 30 reference lines',
+    id: 'age',
+    figure: 'Fig. 2a',
+    title: 'Age',
+    subtitle: 'at sampling, 5-year bins; unknown shown separately.',
     height: '240px',
   },
-  { id: 'sex', title: 'Sex', subtitle: 'Female, male, unknown', height: '64px' },
-  { id: 'antibiotics', title: 'Antibiotics', subtitle: 'Yes, no, unknown', height: '64px' },
+  {
+    id: 'bmi',
+    figure: 'Fig. 2b',
+    title: 'BMI',
+    subtitle: 'with the 18.5, 25 and 30 cut-offs; unknown shown separately.',
+    height: '240px',
+  },
+  {
+    id: 'sex',
+    figure: 'Fig. 2c',
+    title: 'Sex',
+    subtitle: 'share of female, male and unknown.',
+    height: '64px',
+  },
+  {
+    id: 'antibiotics',
+    figure: 'Fig. 2d',
+    title: 'Antibiotics',
+    subtitle: 'recent antibiotic use: yes, no, unknown.',
+    height: '64px',
+  },
   {
     id: 'health',
+    figure: 'Fig. 2e',
     title: 'Health state',
-    subtitle: 'Top 15 plus other, coloured by group',
+    subtitle: 'top 15 plus other, coloured by group.',
     height: '24rem',
   },
-  { id: 'study', title: 'Samples per study', subtitle: 'Top 15 plus other', height: '24rem' },
+  {
+    id: 'study',
+    figure: 'Fig. 2f',
+    title: 'Samples per study',
+    subtitle: 'top 15 plus other.',
+    height: '24rem',
+  },
   {
     id: 'depth',
+    figure: 'Fig. 2g',
     title: 'Sequencing depth',
-    subtitle: 'Reads per sample, log scale',
+    subtitle: 'reads per sample, log scale.',
     height: '240px',
     wide: true,
   },
   {
     id: 'completeness',
+    figure: 'Fig. 3',
     title: 'Metadata completeness',
-    subtitle: 'Share of selected samples with a known value, per field',
+    subtitle: 'share of selected samples with a known value, per field.',
     height: '24rem',
     wide: true,
   },
@@ -64,6 +97,8 @@ export function PlotsSection() {
         return (
           <Panel
             key={plot.id}
+            variant="figure"
+            figureLabel={plot.figure}
             title={plot.title}
             subtitle={plot.subtitle}
             headingLevel={3}

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { ChartTheme } from '../charts'
+import { UNKNOWN_DECAL } from '../charts/theme'
 import { BMI_REFERENCE_LINES, type CategoryItem, type HistogramBin } from './adapters'
 import {
   binPosition,
@@ -10,6 +11,7 @@ import {
   buildStackedShareOption,
   categoryBarsHeight,
   categoryColors,
+  categoryRows,
   histogramTicks,
   niceMax,
   shareColors,
@@ -24,7 +26,17 @@ const theme: ChartTheme = {
   grid: 'grid',
   text: 'text',
   fontFamily: 'sans',
+  ink: 'ink',
+  fontMono: 'mono',
+  strong: 'strong',
+  raised: 'raised',
+  border: 'border',
+  outline: null,
 }
+const paper: ChartTheme = { ...theme, outline: 'strong' }
+
+/** Tooltip HTML without tags (numbers are wrapped in a mono span). */
+const text = (html: string) => html.replace(/<[^>]+>/g, '')
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any
@@ -98,13 +110,30 @@ describe('buildHistogramOption', () => {
     theme,
   ) as Any
 
-  it('adds a gap and a grey unknown bar after the bins', () => {
+  it('adds a gap and a hatched grey unknown bar with its count after the ink bins', () => {
     const data = option.series[0].data
     expect(option.xAxis[0].data).toHaveLength(bmiBins.length + 2)
     expect(option.xAxis[0].data.at(-1)).toBe('Unknown')
     expect(data.at(-2).value).toBeNull()
-    expect(data.at(-1)).toEqual({ value: 7, itemStyle: { color: 'grey' } })
-    expect(data[0].itemStyle.color).toBe('c1')
+    expect(data.at(-1).value).toBe(7)
+    expect(data.at(-1).itemStyle).toEqual({ color: 'grey', decal: UNKNOWN_DECAL })
+    expect(data.at(-1).label.formatter({ value: 1234 })).toBe('1,234')
+    expect(data[0].itemStyle.color).toBe('ink')
+  })
+
+  it('uses the figure chrome: mono ticks, x hairline, no y line, no grid by default', () => {
+    expect(option.textStyle.fontFamily).toBe('mono')
+    expect(option.xAxis[0].axisLine.show).toBe(true)
+    expect(option.xAxis[1].axisTick).toMatchObject({ show: true, length: 4, inside: false })
+    expect(option.xAxis[1].name).toBe('BMI')
+    expect(option.yAxis.axisLine.show).toBe(false)
+    expect(option.yAxis.splitLine.show).toBe(false)
+    const grid = buildHistogramOption(
+      { bins: bmiBins, unknownCount: 0, xLabel: 'Reads', valueGrid: true },
+      theme,
+    ) as Any
+    expect(grid.yAxis.splitLine).toEqual({ show: true, lineStyle: { color: 'grid', width: 1 } })
+    expect(grid.xAxis[1].name).toBe('READS')
   })
 
   it('keeps the unknown bar at 0', () => {
@@ -154,10 +183,10 @@ describe('buildHistogramOption', () => {
       theme,
     ) as Any
     expect(o.xAxis[0].data[0]).toBe('100K\u20131M')
-    expect(o.tooltip.formatter({ dataIndex: 0, value: 3 })).toBe(
+    expect(text(o.tooltip.formatter({ dataIndex: 0, value: 3 }))).toBe(
       '&lt;Reads&gt; 100K\u20131M: 3 (75%)',
     )
-    expect(o.tooltip.formatter({ dataIndex: 2, value: 1 })).toBe('Unknown: 1 (25%)')
+    expect(text(o.tooltip.formatter({ dataIndex: 2, value: 1 }))).toBe('Unknown: 1 (25%)')
   })
 })
 
@@ -174,28 +203,84 @@ describe('category bars', () => {
     { id: 'unknown', label: 'Unknown' },
   ]
 
-  it('uses one colour by default and neutral colours for other and unknown', () => {
-    expect(categoryColors(items, theme).colors).toEqual(['c1', 'c1', 'text', 'grey'])
+  it('uses one ink by default and neutral colours for other and unknown', () => {
+    expect(categoryColors(items, theme).colors).toEqual(['ink', 'ink', 'axis', 'grey'])
   })
 
-  it('colours by group in vocabulary order with a legend of present groups', () => {
+  it('colours by health group as on the landing, legend always ends with unknown', () => {
     const { colors, legend } = categoryColors(items, theme, groups)
-    expect(colors).toEqual(['c2', 'c1', 'text', 'grey'])
-    expect(legend.map((g) => g.group)).toEqual(['healthy', 'metabolic'])
+    // metabolic = reddish purple (cat-4), healthy = sky blue (cat-5).
+    expect(colors).toEqual(['c4', 'c5', 'axis', 'grey'])
+    expect(legend.map((g) => g.group)).toEqual(['healthy', 'metabolic', 'unknown'])
+    expect(legend.at(-1)).toMatchObject({ label: 'Unknown', unknown: true })
+    const none = categoryColors([{ label: 'healthy', count: 1, group: 'healthy' }], theme, groups)
+    expect(none.legend.map((g) => g.label)).toEqual(['Healthy', 'Unknown'])
   })
 
-  it('does not reuse palette colours past seven groups', () => {
-    const many = Array.from({ length: 9 }, (_, i) => ({ id: `g${i}`, label: `G${i}` }))
+  it('folds the groups the landing calls "Other" into one yellow legend entry', () => {
+    const vocab = [
+      { id: 'population', label: 'Population' },
+      { id: 'healthy', label: 'Healthy' },
+      { id: 'neurological', label: 'Neurological' },
+      { id: 'other_disease', label: 'Other disease' },
+    ]
+    const { colors, legend } = categoryColors(
+      [
+        { label: 'a', count: 2, group: 'population' },
+        { label: 'b', count: 1, group: 'other_disease' },
+        { label: 'c', count: 1, group: 'healthy' },
+      ],
+      theme,
+      vocab,
+    )
+    expect(colors).toEqual(['c7', 'c7', 'c5'])
+    expect(legend.map((g) => [g.label, g.color])).toEqual([
+      ['Healthy', 'c5'],
+      ['Other groups', 'c7'],
+      ['Unknown', 'grey'],
+    ])
+  })
+
+  it('uses a neutral colour for groups outside the vocabulary mapping', () => {
+    const many = [{ id: 'g8', label: 'G8' }]
     const { colors } = categoryColors([{ label: 'x', count: 1, group: 'g8' }], theme, many)
     expect(colors).toEqual(['axis'])
+  })
+
+  it('puts unknown last after an empty gap row', () => {
+    expect(categoryRows(items).map((d) => d?.label ?? null)).toEqual([
+      'obesity',
+      'healthy',
+      'other',
+      null,
+      'unknown',
+    ])
+    expect(categoryRows([items[3]!])).toHaveLength(1)
+  })
+
+  it('hatches unknown and outlines categorical bars on paper only', () => {
+    const colors = ['a', 'b', 'c', 'd']
+    const dark = buildCategoryBarsOption({ items, colors, outlined: true }, theme) as Any
+    expect(dark.series[0].data[4].itemStyle).toEqual({ color: 'grey', decal: UNKNOWN_DECAL })
+    expect(dark.series[0].data[0].itemStyle).toEqual({ color: 'a' })
+    const onPaper = buildCategoryBarsOption({ items, colors, outlined: true }, paper) as Any
+    expect(onPaper.series[0].data[0].itemStyle).toEqual({
+      color: 'a',
+      borderColor: 'strong',
+      borderWidth: 1,
+    })
+    const ink = buildCategoryBarsOption({ items, colors }, paper) as Any
+    expect(ink.series[0].data[0].itemStyle).toEqual({ color: 'a' })
   })
 
   it('builds inverse horizontal bars with count labels', () => {
     const o = buildCategoryBarsOption({ items, colors: ['a', 'b', 'c', 'd'] }, theme) as Any
     expect(o.yAxis.inverse).toBe(true)
-    expect(o.yAxis.data).toEqual(['Obesity', 'Healthy', 'Other', 'Unknown'])
+    expect(o.yAxis.data).toEqual(['Obesity', 'Healthy', 'Other', '', 'Unknown'])
     expect(o.series[0].label.formatter({ value: 1234 })).toBe('1,234')
-    expect(o.series[0].data.map((d: Any) => d.value)).toEqual([30, 20, 5, 3])
+    expect(o.series[0].data.map((d: Any) => d.value)).toEqual([30, 20, 5, null, 3])
+    expect(text(o.tooltip.formatter({ dataIndex: 4 }))).toBe('Unknown3 (5%)')
+    expect(o.tooltip.formatter({ dataIndex: 3 })).toBe('')
   })
 
   it('keeps custom labels verbatim (study names)', () => {
@@ -218,13 +303,36 @@ describe('stacked share', () => {
     { label: 'unknown', count: 10 },
   ]
 
-  it('stacks percentages to 100 with unknown grey', () => {
+  it('stacks percentages to 100 with unknown hatched grey', () => {
     const o = buildStackedShareOption(items, theme) as Any
     const total = o.series.reduce((a: number, s: Any) => a + s.data[0], 0)
     expect(total).toBeCloseTo(100)
     expect(o.series.every((s: Any) => s.stack === 'share')).toBe(true)
     expect(shareColors(items, theme)).toEqual(['c1', 'c2', 'grey'])
-    expect(o.legend.formatter('Female')).toBe('Female  60 (60%)')
+    expect(o.series[2].itemStyle).toEqual({ color: 'grey', decal: UNKNOWN_DECAL })
+    expect(o.legend.formatter('Female')).toBe('Female {n|60}')
+  })
+
+  it('keeps fixed colours per value whatever the order (ADR 0014 §4)', () => {
+    const swapped = [items[1]!, items[0]!, items[2]!]
+    expect(shareColors(swapped, theme)).toEqual(['c2', 'c1', 'grey'])
+    const abx = [
+      { label: 'no', count: 5 },
+      { label: 'yes', count: 3 },
+      { label: 'maybe', count: 1 },
+      { label: 'unknown', count: 0 },
+    ]
+    expect(shareColors(abx, theme)).toEqual(['c3', 'c6', 'c4', 'grey'])
+  })
+
+  it('lists unknown in the legend at 0 and outlines segments on paper', () => {
+    const o = buildStackedShareOption(
+      [...items.slice(0, 2), { label: 'unknown', count: 0 }],
+      paper,
+    ) as Any
+    expect(o.series.map((s: Any) => s.name)).toEqual(['Female', 'Male', 'Unknown'])
+    expect(o.legend.formatter('Unknown')).toBe('Unknown {n|0}')
+    expect(o.series[0].itemStyle).toMatchObject({ borderColor: 'strong', borderWidth: 1 })
   })
 
   it('does not divide by zero', () => {

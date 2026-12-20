@@ -7,6 +7,8 @@ export interface VirtualColumn {
   /** CSS grid track, e.g. `9rem` or `minmax(12rem, 1fr)`. */
   width: string
   align?: 'start' | 'end'
+  /** Mono, tabular cells (identifiers and numbers). */
+  mono?: boolean
   /** Full header text for the tooltip (e.g. with the unit). */
   title?: string
 }
@@ -113,7 +115,7 @@ export function VirtualTable<Row>({
         key={index}
         role="row"
         aria-rowindex={index + 2}
-        className={index % 2 ? `${styles.row} ${styles.alt}` : styles.row}
+        className={styles.row}
         style={{ transform: `translateY(${index * rowHeight}px)`, height: rowHeight }}
         data-testid="table-row"
       >
@@ -121,7 +123,9 @@ export function VirtualTable<Row>({
           <div
             key={c.key}
             role="cell"
-            className={c.align === 'end' ? `${styles.cell} ${styles.end}` : styles.cell}
+            className={[styles.cell, c.align === 'end' && styles.end, c.mono && styles.mono]
+              .filter(Boolean)
+              .join(' ')}
           >
             {row === undefined ? (
               <span className={styles.skeleton} aria-label="Loading" />
