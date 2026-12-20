@@ -78,7 +78,12 @@ Filters combine with AND across fields and OR within a field. Each option shows 
   - Below the map on the right, square controls: Log / Linear, Reset view, and View as table.
 - **Labels:** the exact count is printed on each country that has samples, in mono, with a halo for legibility.
 - **Hover and click:** hover outlines the country and shows a tooltip with country, count and share of the selection. Click toggles that country as a filter. Zoom and pan are supported.
-- **Country filter:** the map ignores the country filter itself, so users can still add countries while others are selected. Selected countries get a 2 px accent outline, and the tooltip says "Selected".
+- **Country filter** (owner feedback, #159):
+  - Without a country filter, every country is coloured by its count under the other filters.
+  - With one, only the selected countries are coloured and labelled. Their counts are under all filters, so they match the counters, and the legend ramp spans only them. They get a 2 px accent outline, and the tooltip shows count and share of the selection plus "Selected".
+  - Every other country is drawn as plain "no samples" land without a label, but stays hoverable and clickable. Its tooltip says what it would add under the other filters: "Click to add · N samples".
+  - The footnote starts with "Showing the selected countries; click another country to add it." The unknown-country swatch counts the selection (0 unless the data say otherwise), and the "not drawn at this map scale" note lists only selected countries.
+  - **View as table** follows the same rule: the selected countries first, with count and share, then a "Not selected · samples each would add" group with each other country's count and no share (those samples are not in the selection).
 
 ## Plots and export
 

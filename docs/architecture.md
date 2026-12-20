@@ -84,7 +84,7 @@ type FilterState = Record<string, FieldFilter> // AND across fields
 | `histograms[col]` | numeric: histogram of the selection (`edges`, `counts`, `unknown`) |
 | `rangeFacets[col]` | numeric: histogram under every filter except the column's own (range sliders) |
 | `completeness[col]` | every column: known / unknown in the selection |
-| `map` | rows per `country_iso3` code under every filter except `country`, `country_iso3`, `continent` (spec: the map ignores the country filter) |
+| `map` | rows per `country_iso3` code under every filter except `country`, `country_iso3`, `continent` (what clicking each unselected country would add; see the map rule below) |
 | `studyCount`, `countryCount` | distinct known `study_accession` / `country_iso3` in the selection |
 | `elapsedMs` | time spent in `evaluate` |
 
@@ -156,7 +156,7 @@ const {
 
 Provider props: `source` (default `resolveDataSource()`), `createClient` (tests pass an in-process fake, see `site/src/test/dashboardClient.ts`), `evaluateOptions` (histogram bins etc.; pass a memoised object) and `initialFilters` (default: the filters in the page URL; pass `{}` to ignore the URL). When the data are loaded, filters that do not fit them are dropped (`sanitizeFilters`: set values missing from the column's dictionary, unknown columns, wrong kinds), so a stale or hand-edited URL cannot select nothing by accident. Widgets read `results.facets[col]` / `rangeFacets[col]` with `columns[col].values`, plots read `counts` / `histograms`, the map reads `results.map` with `columns.country_iso3.values` and `lookups.countries`.
 
-`main.tsx` passes `{ histograms: PLOT_HISTOGRAMS }` as `evaluateOptions`. The map's country clicks and the sidebar's continent → country widget share one `country_iso3` set filter (ticking a continent ticks all its countries; the UI never sets `continent`), and the map ignores that field so it keeps showing every country. ECharts is code-split: the `WorldMap` / `PlotChart` chunks and the country geometry start downloading at page load, in parallel with the data.
+`main.tsx` passes `{ histograms: PLOT_HISTOGRAMS }` as `evaluateOptions`. The map's country clicks and the sidebar's continent → country widget share one `country_iso3` set filter (ticking a continent ticks all its countries; the UI never sets `continent`), and the map reads two arrays for that field: without a country filter it colours `results.map`; with one, `mapDisplay` (`features/map/countries.ts`) colours only the selected countries from `results.counts.country_iso3` (counts under all filters, so they match the counters) and passes the other countries' `results.map` counts as `addable` (plain land, "Click to add · N samples" in the tooltip). Map, legend domain and table all read `mapDisplay`. No extra worker work is needed. ECharts is code-split: the `WorldMap` / `PlotChart` chunks and the country geometry start downloading at page load, in parallel with the data.
 
 `EChart` owns the accessible name (`ariaLabel`) and an optional visually hidden `description` (`aria-describedby`) with a text version of the data; ECharts' own aria component is not registered. Charts skip animations under `prefers-reduced-motion`. Charts outside the viewport (plus 200 px) do not redraw on filter changes: they keep the newest option and draw it when scrolled into view. A single `SelectionAnnouncer` (polite, debounced 600 ms) announces the selection size when it changes; it stays silent at load and when the count is unchanged. Other counters are not live regions.
 
@@ -176,7 +176,7 @@ The dashboard lives at `?view=explore`; the site root is the landing page (ADR 0
 - Range filters: `min-max`, an open side left empty (`20-`, `-60`); the suffix `~u` keeps rows with an unknown value. `age=-` means "known age only"; a range with no bounds and `~u` is no filter and is not written.
 - Reading is forgiving: unknown keys, malformed ranges and undecodable values are skipped, the first of a repeated key wins, reversed bounds are swapped, and values that are not in the data are dropped once the data are loaded. Parameters that are not ours are kept when the URL is rewritten.
 
-The country filter is one `country_iso3` set: ticking a continent in the sidebar ticks all its countries (there is no separate `continent` filter in the UI), and the map toggles the same field. The map ignores it (`mapIgnores`), so all countries stay visible.
+The country filter is one `country_iso3` set: ticking a continent in the sidebar ticks all its countries (there is no separate `continent` filter in the UI), and the map toggles the same field. The worker's map counts ignore it (`mapIgnores`), so every country's "would add" count stays available; with a country filter the map colours only the selected countries (see above, #159).
 
 
 ## Landing preload
