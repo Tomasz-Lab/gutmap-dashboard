@@ -132,7 +132,7 @@ describe('Export bar', () => {
     renderBar(ready)
     await screen.findByRole('button', { name: /^Download \d/ })
     expect(downloadButton()).toHaveAccessibleName('Download 4 samples')
-    expect(downloadButton()).toHaveTextContent('Download4')
+    expect(downloadButton()).toHaveTextContent('Download 4')
     expect(screen.getByTestId('export-count')).toHaveTextContent('4 samples selected')
     expect(screen.getByText(/2 studies · \d+ countr/)).toBeInTheDocument()
   })

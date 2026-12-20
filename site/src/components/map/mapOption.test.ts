@@ -88,6 +88,36 @@ describe('buildMapOption', () => {
     expect(html).not.toContain('of selection')
   })
 
+  it('offers to add an unselected country that would add 0 samples under a country filter', () => {
+    // No datum: the country has no samples under the other filters (not in `addable`).
+    expect(plain(tooltipHtml({ name: 'CIV', data: null }, nameOf, 10, 'Menlo', true))).toBe(
+      'Côte d&#39;Ivoire &#60;b&#62;\nClick to add · 0 samples',
+    )
+    // A selected country keeps its count and share, even at 0.
+    const selected = tooltipHtml(
+      { name: 'USA', data: { count: 0, selected: true } as never },
+      nameOf,
+      10,
+      'Menlo',
+      true,
+    )
+    expect(plain(selected)).toBe('United States\n0 samples · 0% of selection\nSelected')
+    // Without a country filter: the usual count and share.
+    expect(plain(tooltipHtml({ name: 'CIV', data: null }, nameOf, 10))).toContain(
+      '0 samples · 0% of selection',
+    )
+  })
+
+  it('passes the country filter to the tooltip', () => {
+    const base = { data: [], scale: 'log', theme, colors, nameOf, total: 10, view: { zoom: 1 } }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tip = (o: any) => plain(o.tooltip.formatter({ name: 'CIV', data: null }) as string)
+    expect(tip(buildMapOption({ ...base, scale: 'log', countryFilter: true }))).toContain(
+      'Click to add · 0 samples',
+    )
+    expect(tip(buildMapOption({ ...base, scale: 'log' }))).toContain('0% of selection')
+  })
+
   it('builds a roamable ISO3-keyed map series with the empty colour for 0-sample countries', () => {
     const series = option('log').series[0]
     expect(series).toMatchObject({

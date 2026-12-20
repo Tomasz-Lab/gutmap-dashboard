@@ -35,6 +35,38 @@ test('the skip link is the first stop and moves focus to the results', async ({ 
   await expect(page.locator('main#main :focus')).toHaveCount(1)
 })
 
+test('controls under the loading status cannot be reached with Tab until the data are in', async ({
+  page,
+}) => {
+  // Hold the sample data so the loading status stays up.
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.context().route(/\/samples\.parquet(\?|$)/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('./?view=explore')
+  await expect(page.getByTestId('data-loading')).toBeVisible()
+  const linear = page.getByRole('button', { name: 'Linear' })
+  await expect(linear).toBeAttached()
+  const results = page.getByTestId('results')
+
+  // The map's scale toggle sits under the status: no Tab stop, and it cannot take focus.
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press('Tab')
+    expect(await results.evaluate((el) => el.contains(el.ownerDocument.activeElement))).toBe(false)
+  }
+  await linear.focus()
+  await expect(linear).not.toBeFocused()
+
+  release()
+  await expect(page.getByTestId('data-loading')).toHaveCount(0)
+  await expect(counter(page)).toHaveText(TOTAL)
+  await page.locator('body').focus()
+  await tabTo(page, linear, 120)
+  await expect(linear).toBeFocused()
+})
+
 test('filters work with the keyboard alone and the selection is announced', async ({ page }) => {
   await loaded(page)
   await expect(announcer(page)).toHaveText('')

@@ -93,7 +93,8 @@ export function ExportBarContainer() {
               'Nothing to download'
             ) : (
               <>
-                <span>Download</span>
+                {/* The space keeps the visible text ("Download 5,000") inside the name. */}
+                <span>Download</span>{' '}
                 <span className={styles.dlCount}>
                   {ready ? formatCount(count) : formatCount(null)}
                 </span>

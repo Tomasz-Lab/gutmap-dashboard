@@ -1,0 +1,5 @@
+/* Wraps the figures only to make them inert while loading; adds no box, so the main column's
+   flex gap still applies between them. */
+.results {
+  display: contents;
+}

@@ -106,6 +106,8 @@ test('the file matches a filtered, sorted selection', async ({ page }) => {
     .getByRole('group', { name: 'Sex' })
     .getByRole('checkbox', { name: /^Female/ })
     .check()
+  // Wait for the new results before reading the count (it shows 5,000 until they arrive).
+  await expect(page.getByTestId('export-count').locator('strong')).not.toHaveText('5,000')
   const count = (await page.getByTestId('export-count').locator('strong').textContent())!
   const n = Number(count.replace(/,/g, ''))
   expect(n).toBeGreaterThan(0)
@@ -246,6 +248,7 @@ test.describe('selection cue', () => {
         .getByRole('group', { name: 'Sex' })
         .getByRole('checkbox', { name: /^Male/ })
         .check()
+      await expect(page.getByTestId('export-count').locator('strong')).not.toHaveText('5,000')
       const count = (await page.getByTestId('export-count').locator('strong').textContent())!
       // The settled change has happened once the announcer has read it out.
       await expect(page.getByTestId('selection-announcer')).toHaveText(

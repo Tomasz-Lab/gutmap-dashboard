@@ -82,6 +82,7 @@ Defaults: bucket `$GUTMAP_BUCKET`, prefix `dashboard/`, version from `manifest.j
 | Publish data | `uv run python -m pipeline publish --data-dir site/public/data [--bucket B] [--prefix dashboard/] [--data-version V] [--overwrite]` |
 | Dev server | `pnpm -C site dev` |
 | Frontend checks | `pnpm -C site lint` · `format:check` · `typecheck` · `test` · `e2e` · `build` |
+| Accessibility check | `e2e/axe.spec.ts` runs axe-core (`@axe-core/playwright`, WCAG 2.2 A/AA) on the landing, both dashboard themes, the Download modal and the Ask panel as part of `pnpm -C site e2e`; exclude a rule only for one element, with the reason in a comment |
 | Ask without a real model | open `?view=explore&askModel=fake` (also `fake-unsupported`, `fake-error`); rule-based fake in `site/src/features/ask/fakeModel.ts`, used by `e2e/ask.spec.ts` |
 | Real-model Ask eval (local, WebGPU) | `node site/src/features/ask/eval/real/run.mjs [modelId] [--only=<regex>] [--headed]`; serves on `127.0.0.1:4995`, Chrome profile in `$ASK_EVAL_OUT` (outside the repo; downloads 1–2.3 GB once; delete the profile afterwards). Reports full, tuning and held-out scores. Never runs in CI. |
 | E2E against local S3 | `pnpm -C site exec playwright test -c playwright.s3.config.ts` |

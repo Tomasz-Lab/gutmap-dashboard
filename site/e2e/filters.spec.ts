@@ -5,10 +5,15 @@ test.use({ viewport: { width: 1440, height: 1000 } })
 
 const TOTAL = '5,000'
 
-/** The live counter's selected number, once the data are loaded. */
+/**
+ * The live counter's selected number, once the first results are in. The total ("of 5,000")
+ * arrives with the dataset, before the results, so wait for the selected number itself: reading
+ * it earlier gives the "–" placeholder.
+ */
 async function selectedCount(page: Page): Promise<string> {
   const counter = page.getByTestId('filter-live-count')
   await expect(counter).toContainText(`of ${TOTAL} samples`)
+  await expect(counter.locator('strong')).toHaveText(/^\d[\d,]*$/)
   return (await counter.locator('strong').textContent()) ?? ''
 }
 
@@ -38,10 +43,14 @@ test('moving a range adds a chip; the URL restores the selection; Reset all clea
 
   const chips = page.getByTestId('active-filters')
   await expect(chips.getByText(/^Age: ≥ \d+/)).toBeVisible()
+  const live = page.getByTestId('filter-live-count').locator('strong')
+  await expect(live).not.toHaveText(TOTAL)
+  const ageOnly = await selectedCount(page)
   await page.getByRole('group', { name: 'Sex' }).getByRole('checkbox', { name: /^Male/ }).check()
   await expect(page).toHaveURL(/[?&]age=\d+-~u/)
   await expect(page).toHaveURL(/[?&]sex=male/)
-  await expect(page.getByTestId('filter-live-count').locator('strong')).not.toHaveText(TOTAL)
+  // Read the count only once the results for both filters are in, not the age-only one.
+  await expect(live).not.toHaveText(ageOnly)
   const filtered = await selectedCount(page)
   const chipTexts = await chips.getByRole('listitem').allTextContents()
 
