@@ -112,9 +112,9 @@ describe('createEngineClient', () => {
     expect(progress).toEqual([10])
     expect(info.rowCount).toBe(3)
     expect(info.columns).toEqual([
-      { name: 'run_accession', kind: 'id' },
-      { name: 'sex', kind: 'cat', values: ['unknown', 'female', 'male'] },
-      { name: 'age_years', kind: 'num', extent: { min: 30, max: 50 } },
+      { name: 'run_accession', kind: 'id', meanBytes: 2 },
+      { name: 'sex', kind: 'cat', values: ['unknown', 'female', 'male'], meanBytes: 17 / 3 },
+      { name: 'age_years', kind: 'num', extent: { min: 30, max: 50 }, meanBytes: 4 / 3 },
     ])
     expect(info.loadMs).toBeGreaterThanOrEqual(0)
   })

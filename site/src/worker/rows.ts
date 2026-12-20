@@ -206,3 +206,48 @@ export function exportText(
   }
   return lines.join('\r\n') + '\r\n'
 }
+
+/** UTF-8 byte length of `s` without encoding it (surrogate pairs count 4). */
+export function utf8Length(s: string): number {
+  let bytes = 0
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    if (c < 0x80) bytes += 1
+    else if (c < 0x800) bytes += 2
+    else if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+      bytes += 4
+      i++
+    } else bytes += 3
+  }
+  return bytes
+}
+
+/** Rows measured per numeric / text column; categorical columns are always exact. */
+export const MEAN_BYTES_SAMPLE = 8192
+
+/**
+ * Mean UTF-8 width of one field of `col` as `exportText` writes it to CSV (unknown as written,
+ * RFC 4180 quoting included, no separator), over the whole dataset. Categorical columns weigh
+ * each dictionary entry by its row count; numeric and text columns read at most
+ * `MEAN_BYTES_SAMPLE` evenly spaced rows. Used for the export size estimate (ADR 0014).
+ */
+export function meanFieldBytes(col: Column, rowCount: number): number {
+  if (rowCount === 0) return 0
+  if (col.kind === 'cat') {
+    const counts = new Float64Array(col.values.length)
+    for (let i = 0; i < rowCount; i++) counts[col.codes[i]!]!++
+    let total = 0
+    col.values.forEach((v, code) => {
+      if (counts[code]) total += counts[code]! * utf8Length(csvField(v))
+    })
+    return total / rowCount
+  }
+  const step = Math.max(1, rowCount / MEAN_BYTES_SAMPLE)
+  let total = 0
+  let n = 0
+  for (let r = 0; r < rowCount; r += step) {
+    total += utf8Length(csvField(exportValue(col, Math.floor(r))))
+    n++
+  }
+  return total / n
+}

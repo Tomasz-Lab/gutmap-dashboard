@@ -1,7 +1,7 @@
 // Worker-side message handling, independent of the Worker global so it can be unit-tested.
 import { createFilterEngine, knownExtent, transferables, type FilterEngine } from '../engine'
 import type { DataLoader } from './loader'
-import { createRowSource, type RowSource } from './rows'
+import { createRowSource, meanFieldBytes, type RowSource } from './rows'
 import { buildStudyLookup } from './studies'
 import type { ColumnInfo, DatasetInfo, WorkerRequest, WorkerResponse } from './protocol'
 
@@ -33,13 +33,15 @@ export function createWorkerHandler(
         engine = createFilterEngine(data.dataset)
         rowSource = createRowSource(data.dataset)
         selection = null
+        const { rowCount } = data.dataset
         const columns: ColumnInfo[] = data.dataset.columns.map((c) => {
-          if (c.kind === 'cat') return { name: c.name, kind: c.kind, values: c.values }
+          const meanBytes = meanFieldBytes(c, rowCount)
+          if (c.kind === 'cat') return { name: c.name, kind: c.kind, values: c.values, meanBytes }
           if (c.kind === 'num') {
             const { min, max } = knownExtent(c.values)
-            return { name: c.name, kind: c.kind, extent: { min, max } }
+            return { name: c.name, kind: c.kind, extent: { min, max }, meanBytes }
           }
-          return { name: c.name, kind: c.kind }
+          return { name: c.name, kind: c.kind, meanBytes }
         })
         const info: DatasetInfo = {
           manifest: data.manifest,

@@ -14,6 +14,11 @@ export interface ColumnInfo {
   values?: string[]
   /** Numeric columns: min/max of the known values over the whole dataset (NaN if none). */
   extent?: { min: number; max: number }
+  /**
+   * Mean UTF-8 bytes of one exported CSV field of this column over the whole dataset (quoting
+   * and unknowns as written, no separator); computed once at load for the export size estimate.
+   */
+  meanBytes?: number
 }
 
 export interface DatasetInfo {

@@ -1,7 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { categoricalColumn, createDataset, numericColumn, textColumn } from '../engine'
-import { createRowSource, csvField, exportText, type RowsSort } from './rows'
+import {
+  createRowSource,
+  csvField,
+  exportText,
+  MEAN_BYTES_SAMPLE,
+  meanFieldBytes,
+  utf8Length,
+  type RowsSort,
+} from './rows'
 
 const dataset = createDataset([
   textColumn('run_accession', ['R1', 'R2', 'R3', 'R4', 'R5'], 'id'),
@@ -107,5 +115,40 @@ describe('export', () => {
     const source = createRowSource(dataset)
     const header = source.export(all, 'metadata-csv').split('\r\n')[0]
     expect(header).toBe('run_accession,sex,age_years,read_count,paper_pmid,note')
+  })
+})
+
+describe('meanFieldBytes', () => {
+  const mean = (name: string) => meanFieldBytes(dataset.byName[name]!, dataset.rowCount)
+
+  it('counts UTF-8 bytes, not UTF-16 units', () => {
+    expect(utf8Length('abc')).toBe(3)
+    expect(utf8Length('é')).toBe(2)
+    expect(utf8Length('€')).toBe(3)
+    expect(utf8Length('😀')).toBe(4)
+  })
+
+  it('is the mean width of each field exactly as the export writes it', () => {
+    expect(mean('run_accession')).toBe(2)
+    // male, unknown, female, male, female
+    expect(mean('sex')).toBeCloseTo((4 + 7 + 6 + 4 + 6) / 5)
+    // 31.2, (empty), 2, 31.2, 70: float32 printed short
+    expect(mean('age_years')).toBeCloseTo((4 + 0 + 1 + 4 + 2) / 5)
+    // Quoted fields count their quotes: 5, 12, 12, 0, 5 bytes.
+    expect(mean('note')).toBeCloseTo((5 + 12 + 12 + 0 + 5) / 5)
+    // Sum of means = the real file size, less separators and line ends.
+    const names = ['run_accession', 'sex', 'age_years', 'read_count', 'paper_pmid', 'note']
+    const text = exportText(dataset, all, 'metadata-csv', names)
+    const header = names.join(',').length + 2
+    const perRow = names.reduce((s, n) => s + mean(n), 0) + names.length - 1 + 2
+    expect(utf8Length(text)).toBe(Math.round(header + all.length * perRow))
+  })
+
+  it('samples evenly spaced rows of large text columns', () => {
+    const n = MEAN_BYTES_SAMPLE * 3
+    const values = Array.from({ length: n }, (_, i) => (i % 2 ? 'abcd' : 'ab'))
+    const big = createDataset([textColumn('t', values)])
+    expect(meanFieldBytes(big.byName.t!, n)).toBeCloseTo(3, 1)
+    expect(meanFieldBytes(big.byName.t!, 0)).toBe(0)
   })
 })
