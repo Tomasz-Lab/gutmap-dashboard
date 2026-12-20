@@ -88,3 +88,6 @@ The bar stays visible at the bottom and shows the number of selected samples.
 2. **Sample ID list:** download as TXT or CSV.
 3. **Metadata:** download the selection as CSV.
 4. **Download command:** generated for the chosen data types, with a copy button.
+
+## Accessibility
+WCAG 2.2 AA: every control is reachable and operable with the keyboard; "Skip to results" link; the map has a "View as table" alternative and lists countries too small to draw; token contrast is checked by `theme.test.ts`.

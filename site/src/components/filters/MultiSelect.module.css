@@ -180,7 +180,6 @@
 .zero .itemLabel,
 .zero .count {
   color: var(--color-text-subtle);
-  opacity: 0.6;
 }
 
 .link {
