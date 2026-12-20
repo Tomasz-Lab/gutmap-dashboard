@@ -16,7 +16,8 @@ Operations, applied in order to the current filters:
 Use the canonical values listed below (ISO3 codes, exact health labels, group ids, study accessions). When a "Named in the question" line is given, copy its values exactly, all of them.
 Name every place, condition and group the question mentions: two countries -> both codes.
 Only change what the question asks; keep the other current filters. Add no filter (sex, health, range) for a word the question does not say.
-Words for ages of people (children, adults, elderly, teenagers) are an age range only. "all ages" / "any sex" -> clear that field. "X instead" changes only the field of X.
+Words for ages of people (children, adults, elderly, teenagers) are an age range only. "all ages" / "any sex" -> clear that field.
+Follow-ups: "and X" / "also X" / "plus X" -> add X to its field; "X instead" / "make it X" -> replace only the field of X (set or range), never touch the others; "only X" -> set X.
 If the question is not about filtering, return no ops and say so in reply.
 Examples (not from the data below):
 Q: Danish women -> {"ops":[{"op":"set","field":"country","values":["DNK"]},{"op":"set","field":"sex","values":["female"]}],"reply":"Danish women."}
