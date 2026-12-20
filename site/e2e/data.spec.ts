@@ -73,9 +73,20 @@ test.describe('data loading', () => {
 // (issue #12). CI builds them before e2e (#14); locally run the build first or the test skips.
 const bundled = existsSync(new URL('../public/data/manifest.json', import.meta.url))
 
-test('bundled synthetic data: counters show 5,000 samples', async ({ page }) => {
-  test.skip(!bundled, 'site/public/data not built: run `uv run python -m pipeline build` first')
+// In CI a missing build is a failure, not a skip: this test guards that the app loads the data.
+test('bundled synthetic data: counters show 5,000 samples, 40 studies, 26 countries', async ({
+  page,
+}) => {
+  test.skip(
+    !bundled && !process.env.CI,
+    'site/public/data not built: run `uv run python -m pipeline build` first',
+  )
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('./')
   await expect(page.getByTestId('counter-samples')).toContainText('5,000', { timeout: 15_000 })
+  await expect(page.getByTestId('counter-studies')).toContainText('40')
+  await expect(page.getByTestId('counter-countries')).toContainText('26')
   await expect(page.getByTestId('filter-live-count')).toHaveText('5,000 of 5,000 samples')
+  await expect(page.getByTestId('data-loading')).toBeHidden()
+  await expect(page.getByRole('alert')).toBeHidden()
 })
