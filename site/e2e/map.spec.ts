@@ -31,7 +31,7 @@ test.describe('world map', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('renders the choropleth with a colour bar and a scale switch', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('./?view=explore')
     const panel = page.getByTestId('panel-map')
     const chart = panel.getByTestId('world-map-chart')
     await expect(chart.locator('canvas')).toBeVisible()
@@ -45,7 +45,7 @@ test.describe('world map', () => {
   })
 
   test('clicking a country filters by it and clicking again clears it', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('./?view=explore')
     const chart = page.getByTestId('world-map-chart')
     await expect(chart.locator('canvas')).toBeVisible()
     const samples = page.getByTestId('counter-samples')

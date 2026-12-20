@@ -1,0 +1,86 @@
+/* Plain landing skeleton (ADR 0010); visual design comes with #100–#104. */
+.landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 100vh;
+  padding: var(--space-12) var(--space-8);
+  text-align: center;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+}
+
+.wordmarkAccent {
+  color: var(--color-accent);
+}
+
+.tagline,
+.note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.note {
+  font-size: var(--font-size-sm);
+}
+
+.numbers {
+  display: flex;
+  gap: var(--space-10);
+  margin: 0;
+}
+
+.number {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.numberValue {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.numberLabel {
+  color: var(--color-text-muted);
+}
+
+.map {
+  min-height: 12rem;
+}
+
+.countryList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.countryButton {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.countryButton:hover {
+  border-color: var(--color-accent);
+}
+
+.countryCount {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

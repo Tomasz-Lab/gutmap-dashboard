@@ -21,7 +21,7 @@ async function download(page: Page, button: string) {
 }
 
 test('exports exactly the selected samples', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   const bar = page.getByRole('region', { name: 'Export' })
   await expect(bar.getByTestId('export-count')).toHaveText('5,000 samples selected')
   await expect(bar.getByRole('button', { name: 'Sample IDs (TXT)' })).toBeEnabled()
@@ -43,7 +43,7 @@ test('exports exactly the selected samples', async ({ page }) => {
 })
 
 test('the download command stays disabled with an explanation', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   const command = page.getByRole('button', { name: 'Download command' })
   await expect(command).toBeDisabled()
   await expect(command).toHaveAccessibleDescription(/available once S3 file locations are added/i)

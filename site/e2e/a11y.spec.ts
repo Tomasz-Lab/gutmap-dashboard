@@ -6,7 +6,7 @@ test.use({ viewport: { width: 1440, height: 1000 } })
 const TOTAL = '5,000'
 
 async function loaded(page: Page) {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   await expect(page.getByTestId('filter-live-count')).toContainText(`${TOTAL} of ${TOTAL} samples`)
 }
 

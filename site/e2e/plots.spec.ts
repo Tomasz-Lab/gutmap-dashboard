@@ -8,7 +8,7 @@ test.describe('distribution plots', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('every panel shows a chart, not a placeholder', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('./?view=explore')
     const plots = page.getByTestId('plots')
     await expect(plots.getByTestId('plot-completeness')).toBeVisible()
     for (const id of CHARTS) {
@@ -21,7 +21,7 @@ test.describe('distribution plots', () => {
   })
 
   test('health and study charts keep unknown and the vocabulary labels', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('./?view=explore')
     const health = page.getByTestId('plot-health')
     await expect(health.getByRole('img', { name: /^Health state: \d+ bars/ })).toBeVisible()
     await expect(health.getByRole('list', { name: 'Health state colours' })).toContainText(
@@ -34,7 +34,7 @@ test.describe('distribution plots', () => {
   })
 
   test('completeness lists fields by their column labels', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('./?view=explore')
     const list = page.getByTestId('plot-completeness')
     await expect(list.getByRole('listitem', { name: /^Age: \d+% known/ })).toBeVisible()
     await expect(list.getByRole('listitem', { name: /^Run accession/ })).toHaveCount(0)

@@ -48,7 +48,7 @@ test.describe('data loading', () => {
 
   test('counters show the loaded selection', async ({ page }) => {
     await serveData(page)
-    await page.goto('./')
+    await page.goto('./?view=explore')
     await expect(page.getByTestId('counter-samples')).toContainText('4')
     await expect(page.getByTestId('counter-studies')).toContainText('3')
     await expect(page.getByTestId('counter-countries')).toContainText('2')
@@ -59,7 +59,7 @@ test.describe('data loading', () => {
 
   test('a network error shows an alert and Retry recovers', async ({ page }) => {
     await serveData(page, { failFirst: true })
-    await page.goto('./')
+    await page.goto('./?view=explore')
     const alert = page.getByRole('alert')
     await expect(alert).toContainText('The data could not be loaded')
     await expect(alert).toContainText('CORS')
@@ -82,7 +82,7 @@ test('bundled synthetic data: counters show 5,000 samples, 40 studies, 26 countr
     'site/public/data not built: run `uv run python -m pipeline build` first',
   )
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('./')
+  await page.goto('./?view=explore')
   await expect(page.getByTestId('counter-samples')).toContainText('5,000', { timeout: 15_000 })
   await expect(page.getByTestId('counter-studies')).toContainText('40')
   await expect(page.getByTestId('counter-countries')).toContainText('26')

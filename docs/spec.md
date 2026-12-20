@@ -91,3 +91,18 @@ The bar stays visible at the bottom and shows the number of selected samples.
 
 ## Accessibility
 WCAG 2.2 AA: every control is reachable and operable with the keyboard; "Skip to results" link; the map has a "View as table" alternative and lists countries too small to draw; token contrast is checked by `theme.test.ts`.
+
+## Landing page
+
+Added in v0.2.0 (Phase 7). Routing: ADR 0010.
+
+- **Where:** the site root (`/gutmap-dashboard/`). The dashboard is at `?view=explore`. Shared filter links (`?v=1&…`) skip the landing and open the dashboard directly; browser back from the dashboard returns to the landing; a reload keeps the current view. No "skip intro" setting: bookmark the dashboard URL instead.
+- **Content:**
+  - Animated gutMAP wordmark.
+  - Headline numbers from the data, never hard-coded: samples, studies and countries from `summary.json` (`docs/data/output-schema.md`), e.g. 5,000 / 40 / 26 on the synthetic data. If `summary.json` is missing (older data) the numbers are hidden, the rest of the page still works. Synthetic data are labelled as such.
+  - An interactive hero map that mixes the world, the gut and the microbiome (not a plain globe), coloured from `summary.json` → `per_country`. Hovering a country shows its samples and studies; clicking it opens the dashboard filtered to that country (`?view=explore&v=1&country=ISO3`).
+  - A **Start exploring** button that opens the unfiltered dashboard.
+- **Desktop only:** designed for desktop widths; no dedicated mobile layout (owner decision), but it must not break on narrow screens.
+- **Reduced motion:** with `prefers-reduced-motion: reduce` every animation (wordmark, counters, map, transition) is replaced by its final state; nothing auto-plays.
+- **Performance:** the landing reads only `summary.json` (a few kB), never `samples.parquet`, for its own content. The dashboard data start loading in the background while the landing is shown, so the dashboard is ready (or nearly) after Start exploring.
+- **Accessibility:** the numbers are real text, the map has a keyboard- and screen-reader-usable alternative (a list of countries as buttons), the CTA is a real button, and the page passes the same axe checks as the dashboard.
