@@ -52,6 +52,45 @@ function ask(input: HTMLElement, question: string) {
 }
 
 describe('AskPanelBody', () => {
+  it('removes the downloaded model and returns to the consent screen', async () => {
+    const base = fake()
+    let removed = false
+    const model: AskModel = {
+      ...base,
+      status: () =>
+        removed
+          ? { state: 'idle', sizeBytes: 2.3e9, cached: false }
+          : { ...base.status(), sizeBytes: 2.3e9 },
+      remove: async () => {
+        removed = true
+      },
+    }
+    await ready(model)
+    fireEvent.click(screen.getByRole('button', { name: 'Remove downloaded model (2.3 GB)' }))
+    await waitFor(() => expect(screen.getByTestId('ask-consent')).toBeInTheDocument())
+    expect(live()).toHaveTextContent('Downloaded model removed.')
+  })
+
+  it('offers Try again and the filters when loading fails', async () => {
+    render(<Harness model={fake({ failLoad: true })} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Download model' }))
+    const error = await screen.findByTestId('ask-error')
+    expect(within(error).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    expect(
+      within(error).getByRole('button', { name: 'Use the filters instead' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows download progress in bytes', async () => {
+    render(<Harness model={fake({ loadMs: 2000 })} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Download model' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('ask-progress-text')).toHaveTextContent(
+        /\d+ MB of 1\.1 GB \(\d+%\)/,
+      ),
+    )
+  })
+
   it('explains an unsupported browser and names browsers that work', () => {
     render(<Harness model={fake({ unsupported: true })} />)
     const notice = screen.getByTestId('ask-unsupported')
