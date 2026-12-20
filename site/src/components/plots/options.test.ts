@@ -220,6 +220,7 @@ describe('category bars', () => {
   it('folds the groups the landing calls "Other" into one yellow legend entry', () => {
     const vocab = [
       { id: 'population', label: 'Population' },
+      { id: 'healthy', label: 'Healthy' },
       { id: 'neurological', label: 'Neurological' },
       { id: 'other_disease', label: 'Other disease' },
     ]
@@ -227,12 +228,14 @@ describe('category bars', () => {
       [
         { label: 'a', count: 2, group: 'population' },
         { label: 'b', count: 1, group: 'other_disease' },
+        { label: 'c', count: 1, group: 'healthy' },
       ],
       theme,
       vocab,
     )
-    expect(colors).toEqual(['c7', 'c7'])
+    expect(colors).toEqual(['c7', 'c7', 'c5'])
     expect(legend.map((g) => [g.label, g.color])).toEqual([
+      ['Healthy', 'c5'],
       ['Other groups', 'c7'],
       ['Unknown', 'grey'],
     ])

@@ -306,16 +306,19 @@ export function categoryColors(
   })
   if (!groups) return { colors, legend: [] }
   const present = new Set(items.map((d) => d.group).filter((g) => g && g !== UNKNOWN))
+  // Groups with a colour of their own in vocabulary order, then the shared "Other groups"
+  // entry (as on the landing), then Unknown.
   const legend: CategoryColors['legend'] = []
+  const folded: CategoryColors['legend'] = []
   for (const g of groups) {
     if (g.id === UNKNOWN || !present.has(g.id)) continue
     const color = groupColor(g.id)
     const shared = groups.filter((o) => o.id !== UNKNOWN && groupColor(o.id) === color)
-    if (shared.length > 1) {
-      if (!legend.some((e) => e.color === color))
-        legend.push({ group: shared.map((o) => o.id).join(' '), label: OTHER_GROUPS_LABEL, color })
-    } else legend.push({ group: g.id, label: g.label, color })
+    if (shared.length === 1) legend.push({ group: g.id, label: g.label, color })
+    else if (!folded.some((e) => e.color === color))
+      folded.push({ group: shared.map((o) => o.id).join(' '), label: OTHER_GROUPS_LABEL, color })
   }
+  legend.push(...folded)
   const unknownLabel = groups.find((g) => g.id === UNKNOWN)?.label ?? 'Unknown'
   legend.push({ group: UNKNOWN, label: unknownLabel, color: theme.unknown, unknown: true })
   return { colors, legend }
