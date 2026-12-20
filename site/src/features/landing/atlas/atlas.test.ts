@@ -3,7 +3,7 @@ import worldJson from '../../../../public/geo/countries-110m.json?raw'
 import { GEO, LANDING, SUMMARY } from '../testData'
 import { buildAtlasModel, type CountryGeometry } from './model'
 import { categoryOfGroup, HEALTH_CATEGORIES, UNKNOWN_CATEGORY } from './palette'
-import { latitudeOf, project } from './projection'
+import { latitudeOf, project } from '../../../lib/geo/projection'
 import { buildScene, countryAt, introTotals, INTRO, isCountryAt, plotRect, rng } from './scene'
 
 describe('projection', () => {
