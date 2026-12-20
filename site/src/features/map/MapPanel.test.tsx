@@ -51,20 +51,22 @@ describe('MapPanel', () => {
     expect(mapProps!.total).toBe(3)
     expect(mapProps!.selected).toEqual([])
     expect(mapProps!.countryNames).toEqual({ SWE: 'Sweden', USA: 'United States' })
-    expect(mapProps!.showScaleToggle).toBe(false)
     expect(screen.getByTestId('map-unknown-note')).toHaveTextContent(
-      '1 sample with unknown country is not shown on the map.',
+      '1 sample with unknown country is counted but not mapped.',
     )
+    expect(screen.getByTestId('map-legend')).toHaveTextContent('Unknown country: 1')
   })
 
   it('offers the counts as a table for screen reader and keyboard users', async () => {
     renderPanel()
     await screen.findByTestId('world-map-stub')
     const details = screen.getByTestId('map-table')
+    const toggle = screen.getByRole('button', { name: 'View as table' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveAttribute('aria-controls', details.id)
     expect(within(details).queryByRole('table')).toBeNull()
-    act(() => {
-      details.querySelector('summary')!.click()
-    })
+    act(() => toggle.click())
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const table = await within(details).findByRole('table', { name: 'Samples by country' })
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows.map((r) => r.textContent)).toEqual([
@@ -101,7 +103,28 @@ describe('MapPanel', () => {
     expect(dash().filters).toEqual({})
   })
 
-  it('switches between log and linear in the panel header', async () => {
+  it('is Fig. 1, with the heading named by its title only', async () => {
+    renderPanel()
+    await screen.findByTestId('world-map-stub')
+    expect(screen.getByText('Fig. 1')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAccessibleName('Samples by country')
+    expect(screen.getByRole('region')).toHaveAccessibleName('Samples by country')
+  })
+
+  it('resets the zoomed view from the figure controls', async () => {
+    renderPanel()
+    await screen.findByTestId('world-map-stub')
+    const reset = screen.getByRole('button', { name: 'Reset view' })
+    expect(reset).toBeDisabled()
+    act(() => mapProps!.onViewChange({ zoom: 3, center: [1, 2] }))
+    expect(mapProps!.view).toEqual({ zoom: 3, center: [1, 2] })
+    expect(reset).toBeEnabled()
+    act(() => reset.click())
+    expect(mapProps!.view).toEqual({ zoom: 1 })
+    expect(reset).toBeDisabled()
+  })
+
+  it('switches between log and linear under the map', async () => {
     renderPanel()
     await screen.findByTestId('world-map-stub')
     expect(mapProps!.scale).toBe('log')

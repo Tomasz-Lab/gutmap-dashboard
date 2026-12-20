@@ -99,8 +99,8 @@ test('table, map and column controls are operable with the keyboard', async ({ p
   await expect(linear).toHaveAttribute('aria-pressed', 'true')
 
   // Map as a table.
-  const summary = page.getByTestId('map-table').locator('summary')
-  await summary.focus()
+  const mapTable = page.getByRole('button', { name: 'View as table' })
+  await mapTable.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('table', { name: 'Samples by country' })).toBeVisible()
 

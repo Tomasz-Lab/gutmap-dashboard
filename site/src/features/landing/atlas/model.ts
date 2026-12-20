@@ -2,7 +2,7 @@
 // no DOM; the scene (scene.ts) lays it out for a canvas size.
 import type { LandingData, StudyRecord, Summary } from '../summary'
 import { categoryOfGroup, HEALTH_CATEGORIES, N_LEVELS } from './palette'
-import { project } from './projection'
+import { project } from '../../../lib/geo/projection'
 
 interface CountryFeature {
   properties: { iso3: string; name: string; cp?: [number, number] }

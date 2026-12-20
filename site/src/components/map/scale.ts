@@ -23,11 +23,56 @@ export function scaleDomain(counts: Iterable<number>, scale: MapScale): [number,
   return [min, Math.max(top, min + 1)]
 }
 
+const integer = new Intl.NumberFormat('en-US')
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 
-/** Readable legend label for a point on the colour scale, e.g. `1`, `32`, `1.2K`. */
-export function formatScaleLabel(value: number, scale: MapScale): string {
-  const n = fromScaleValue(value, scale)
-  if (n < 1000) return String(n < 10 ? Math.round(n * 10) / 10 : Math.round(n))
-  return compact.format(n)
+/** Legend label for a count: `1`, `250`, `1,000`, `25,000`, then compact (`150K`, `1.5M`). */
+export function formatTickLabel(count: number): string {
+  return count < 100_000 ? integer.format(count) : compact.format(count)
+}
+
+export interface ScaleTick {
+  /** Sample count at the tick. */
+  count: number
+  label: string
+  /** Position along the ramp, 0–100. */
+  at: number
+}
+
+/** At most this many ticks under the ramp. */
+const MAX_TICKS = 5
+
+/** 1, 2, 2.5 or 5 × 10^n, the smallest such step ≥ `raw`. */
+function niceStep(raw: number): number {
+  const power = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].find((m) => m * power >= raw - 1e-9) ?? 10
+  return step * power
+}
+
+/**
+ * Ticks for the ramp legend at "nice" counts. Log: powers of ten from 1 (every second one when
+ * there would be more than five). Linear: 1, then multiples of a 1/2/2.5/5 step.
+ */
+export function scaleTicks([min, max]: [number, number], scale: MapScale): ScaleTick[] {
+  const span = max - min
+  const tick = (count: number): ScaleTick => ({
+    count,
+    label: formatTickLabel(count),
+    at: ((toScaleValue(count, scale) - min) / span) * 100,
+  })
+  if (scale === 'log') {
+    const top = Math.floor(max + 1e-9)
+    const every = Math.ceil((top + 1) / MAX_TICKS)
+    const ticks: ScaleTick[] = []
+    for (let k = 0; k <= top; k += every) ticks.push(tick(10 ** k))
+    return ticks
+  }
+  // Counts are whole numbers, so the step is at least 1.
+  const step = niceStep(Math.max(1, span / (MAX_TICKS - 1)))
+  const ticks = [tick(min)]
+  // Skip a first multiple that would sit on top of the `1` label.
+  for (let v = step; v <= max + 1e-9; v += step) {
+    if (v - min >= step * 0.5) ticks.push(tick(v))
+  }
+  return ticks.slice(0, MAX_TICKS)
 }

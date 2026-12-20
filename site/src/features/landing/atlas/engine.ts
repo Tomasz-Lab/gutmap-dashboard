@@ -12,7 +12,7 @@ import {
   formatLon,
   latitudeOf,
   project,
-} from './projection'
+} from '../../../lib/geo/projection'
 import {
   INTRO,
   SP,

@@ -1,17 +1,5 @@
 .root {
-  position: relative;
   min-width: 0;
-}
-
-/* Overlaid bottom-right, over the South Pacific, so the map keeps its full height. */
-.toolbar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .state {
@@ -20,14 +8,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  background: var(--color-surface-sunken);
-  border-radius: var(--radius-md);
+  height: 100%;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
 .note {
   margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+  font: var(--font-size-xs) / 1.5 var(--font-serif);
 }

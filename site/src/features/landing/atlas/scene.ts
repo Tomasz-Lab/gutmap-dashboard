@@ -5,7 +5,7 @@
 // World coordinates = canvas CSS pixels of the map at the default view (zoom 1).
 import type { AtlasModel } from './model'
 import { C_HEALTH, C_LAND, C_VIRIDIS, N_LEVELS } from './palette'
-import { LAT_MAX, LAT_MIN, project } from './projection'
+import { LAT_MAX, LAT_MIN, project } from '../../../lib/geo/projection'
 import { CELL_WEIGHTS, COCCUS } from './sprites'
 
 export interface Rect {

@@ -1,30 +1,42 @@
 import { useEffect, useState } from 'react'
+import { project, unproject } from '../../lib/geo/projection'
 import { subscribeTheme } from '../../styles/theme'
 import type { ChartTheme, EChartsOption } from '../charts'
+import { labelColorOn, LABEL_LIGHT } from '../charts/theme'
 import { formatCount } from '../layout/format'
+import type { MapView } from './frame'
+import { GRATICULE_NAME, OUTLINE_NAME } from './frameGeo'
 import { WORLD_MAP_NAME } from './geometry'
 import { formatShare, type MapDatum } from './mapData'
-import { formatScaleLabel, scaleDomain, type MapScale } from './scale'
+import { readMapRamp } from './ramp'
+import { scaleDomain, type MapScale } from './scale'
 
-/** Colours the map needs beyond the chart theme (outline, labels, borders). */
+/** Colours and fonts the map needs beyond the chart theme (ADR 0014 section 4, map chrome). */
 export interface MapColors {
   accent: string
   text: string
-  surface: string
+  bg: string
   raised: string
   border: string
+  borderSoft: string
+  fontMono: string
+  /** Colour ramp for counts, low → high (`--chart-map-low` … `--chart-map-high`). */
+  ramp: string[]
 }
 
-/** Reads the map's extra colours from the design tokens (light or dark). */
+/** Reads the map's extra colours from the design tokens (dark or paper). */
 export function readMapColors(root: Element = document.documentElement): MapColors {
   const style = getComputedStyle(root)
   const get = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback
   return {
-    accent: get('--color-accent', '#3451d1'),
-    text: get('--color-text', '#1a1d21'),
-    surface: get('--color-surface', '#ffffff'),
-    raised: get('--color-surface-raised', '#ffffff'),
-    border: get('--color-border', '#e3e6ea'),
+    accent: get('--color-accent', '#8ea2ff'),
+    text: get('--color-text', '#eceae4'),
+    bg: get('--color-bg', '#101114'),
+    raised: get('--color-surface-raised', '#1d1f23'),
+    border: get('--color-border', '#2e3136'),
+    borderSoft: get('--color-border-soft', '#1f2226'),
+    fontMono: get('--font-mono', 'ui-monospace, monospace'),
+    ramp: readMapRamp(root),
   }
 }
 
@@ -37,29 +49,40 @@ export function useMapColors(): MapColors {
   return colors
 }
 
-/** Relative luminance (0–1) of a `#rrggbb` colour; 0.5 when it cannot be parsed. */
-export function luminance(hex: string): number {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!m) return 0.5
-  const n = parseInt(m[1]!, 16)
-  const lin = (c: number) => {
-    const s = c / 255
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+const rgb = (hex: string): [number, number, number] => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  const n = m ? parseInt(m[1]!, 16) : 0x808080
+  return [n >> 16, (n >> 8) & 255, n & 255]
+}
+
+/** Colour at `t` (0–1, clamped) along the ramp, linear in sRGB between stops, as `#rrggbb`. */
+export function rampColor(stops: readonly string[], t: number): string {
+  if (stops.length === 0) return '#808080'
+  if (stops.length === 1) return stops[0]!
+  const x = Math.min(1, Math.max(0, Number.isFinite(t) ? t : 0)) * (stops.length - 1)
+  const i = Math.min(stops.length - 2, Math.floor(x))
+  const f = x - i
+  const a = rgb(stops[i]!)
+  const b = rgb(stops[i + 1]!)
+  return `#${a
+    .map((v, k) =>
+      Math.round(v + (b[k]! - v) * f)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`
 }
 
 /**
- * Sequential palette ordered low → high so that high counts contrast most with the background:
- * on a light theme viridis runs yellow → purple, on a dark theme purple → yellow.
+ * Natural Earth I for ECharts (`series.projection`). ECharts expects screen coordinates
+ * (y down); `project` is y up.
  */
-export function mapPalette(theme: ChartTheme): string[] {
-  return luminance(theme.empty) > 0.4 ? [...theme.sequential].reverse() : theme.sequential
-}
-
-export interface MapView {
-  zoom: number
-  center?: number[]
+export const MAP_PROJECTION = {
+  project: ([lon, lat]: number[]) => {
+    const [x, y] = project(lon!, lat!)
+    return [x, -y]
+  },
+  unproject: ([x, y]: number[]) => unproject(x!, -y!),
 }
 
 export interface MapOptionInput {
@@ -72,6 +95,8 @@ export interface MapOptionInput {
   /** Selection size the tooltip share is relative to. */
   total: number
   view: MapView
+  /** Counts the colour scale spans (default: the drawn countries); see `scaleCounts`. */
+  domainCounts?: number[]
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -81,14 +106,51 @@ interface MapParams {
   data?: MapDatum | null
 }
 
-/** Tooltip HTML for one region: country, count, share of the selection. */
-export function tooltipHtml(params: MapParams, nameOf: (iso3: string) => string, total: number) {
+/**
+ * Tooltip HTML for one region: country, count, share of the selection, and "Selected" when the
+ * country is in the filter. Numbers are set in the mono font.
+ */
+export function tooltipHtml(
+  params: MapParams,
+  nameOf: (iso3: string) => string,
+  total: number,
+  mono = 'monospace',
+) {
   const count = params.data?.count ?? 0
   const samples = count === 1 ? 'sample' : 'samples'
+  const num = (text: string) => `<span style="font-family:${escapeHtml(mono)}">${text}</span>`
   return (
     `<strong>${escapeHtml(nameOf(params.name))}</strong><br/>` +
-    `${formatCount(count)} ${samples} · ${formatShare(count, total)} of selection`
+    `${num(formatCount(count))} ${samples} · ${num(formatShare(count, total))} of selection` +
+    (params.data?.selected ? '<br/>Selected' : '')
   )
+}
+
+/** Count labels: ink that reads on the fill, with a 2 px halo in the opposite tone. */
+function labelStyle(fill: string) {
+  const light = labelColorOn(fill) === LABEL_LIGHT
+  return {
+    color: light ? '#ffffff' : '#111111',
+    textBorderColor: light ? 'rgb(0 0 0 / 0.55)' : 'rgb(255 255 255 / 0.6)',
+  }
+}
+
+/** The outline of the globe and the graticule: drawn, but inert (no hover, tooltip, click). */
+function frameItems(colors: MapColors) {
+  const inert = {
+    silent: true,
+    label: { show: false },
+    emphasis: { disabled: true },
+    tooltip: { show: false },
+  }
+  return [
+    { name: OUTLINE_NAME, ...inert, itemStyle: { borderColor: colors.border, borderWidth: 1 } },
+    {
+      name: GRATICULE_NAME,
+      ...inert,
+      itemStyle: { borderColor: colors.borderSoft, borderWidth: 1 },
+    },
+  ]
 }
 
 /** Full ECharts option for the world map. */
@@ -100,14 +162,20 @@ export function buildMapOption({
   nameOf,
   total,
   view,
+  domainCounts,
 }: MapOptionInput): EChartsOption {
-  const [min, max] = scaleDomain(
-    data.map((d) => d.count),
-    scale,
-  )
+  const [min, max] = scaleDomain(domainCounts ?? data.map((d) => d.count), scale)
   const textStyle = { color: theme.text, fontFamily: theme.fontFamily }
-  // Dark-on-light (or light-on-dark) text with a halo stays readable on every fill.
-  const labelText = { color: colors.text, textBorderColor: colors.surface, textBorderWidth: 2 }
+  // Each country's fill is computed here (no visualMap), so its label can pick a readable ink.
+  const items = data.map((d) => {
+    if (d.count <= 0) return d
+    const fill = rampColor(colors.ramp, (d.value - min) / (max - min))
+    return {
+      ...d,
+      itemStyle: { ...d.itemStyle, areaColor: fill },
+      label: { ...d.label, ...labelStyle(fill) },
+    }
+  })
   return {
     textStyle,
     tooltip: {
@@ -115,61 +183,46 @@ export function buildMapOption({
       confine: true,
       backgroundColor: colors.raised,
       borderColor: colors.border,
-      textStyle: { color: colors.text, fontFamily: theme.fontFamily, fontSize: 13 },
-      formatter: (p: unknown) => tooltipHtml(p as MapParams, nameOf, total),
-    },
-    visualMap: {
-      type: 'continuous',
-      seriesIndex: 0,
-      min,
-      max,
-      calculable: false,
-      orient: 'vertical',
-      left: 0,
-      bottom: 0,
-      itemWidth: 12,
-      itemHeight: 120,
-      text: [formatScaleLabel(max, scale), formatScaleLabel(min, scale)],
-      textGap: 6,
-      textStyle,
-      // The hover indicator marks the country's level on the bar without a text label: next
-      // to the end labels it would print the max (or min) a second time, and the tooltip
-      // already shows the exact count.
-      formatter: () => '',
-      inRange: { color: mapPalette(theme) },
+      borderWidth: 1,
+      padding: [6, 8],
+      extraCssText: 'box-shadow:none;border-radius:0;',
+      textStyle: { color: colors.text, fontFamily: theme.fontFamily, fontSize: 12 },
+      formatter: (p: unknown) => tooltipHtml(p as MapParams, nameOf, total, colors.fontMono),
     },
     series: [
       {
         type: 'map',
         map: WORLD_MAP_NAME,
         nameProperty: 'iso3',
+        projection: MAP_PROJECTION,
         roam: true,
         scaleLimit: { min: 1, max: 20 },
         zoom: view.zoom,
         ...(view.center && { center: view.center }),
-        top: 8,
-        bottom: 8,
-        left: 8,
-        right: 8,
+        // The frame (a CSS hairline) has the map's aspect ratio, so the map fills it exactly.
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
         selectedMode: false,
-        itemStyle: { areaColor: theme.empty, borderColor: colors.surface, borderWidth: 0.6 },
+        itemStyle: { areaColor: theme.empty, borderColor: colors.bg, borderWidth: 0.5 },
         label: {
           show: false,
-          ...labelText,
-          fontSize: 11,
-          fontWeight: 600,
+          fontFamily: colors.fontMono,
+          fontSize: 10,
+          textBorderWidth: 2,
           formatter: (p: unknown) => {
             const count = (p as MapParams).data?.count ?? 0
             return count > 0 ? formatCount(count) : ''
           },
         },
         labelLayout: { hideOverlap: true },
-        // Hover keeps the fill (ECharts: areaColor and color null) and darkens the border.
+        // Hover keeps the fill (ECharts: areaColor and color null) and draws a 1 px ink outline.
         emphasis: {
-          label: { show: true, ...labelText },
+          label: { show: true },
           itemStyle: { areaColor: null, color: null, borderColor: colors.text, borderWidth: 1 },
         },
-        data,
+        data: [...frameItems(colors), ...items],
       },
     ],
   }

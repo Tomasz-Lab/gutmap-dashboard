@@ -12,9 +12,17 @@ export interface PanelProps {
   /** Heading level for the title; use 3 for panels inside a section that has its own h2. */
   headingLevel?: 2 | 3
   className?: string
+  /**
+   * `card` (default): a bordered surface. `figure`: no card, the panel reads as a numbered
+   * figure on the page ground with an inline caption (ADR 0014 §3).
+   */
+  variant?: 'card' | 'figure'
+  /** Figure number shown before the title, e.g. "Fig. 2a"; `aria-hidden`, so the heading's
+   * accessible name stays the title. */
+  figureLabel?: string
 }
 
-/** Card with a titled header; the basic building block for map, plots and table. */
+/** Card (or figure) with a titled header; the basic building block for map, plots and table. */
 export function Panel({
   title,
   subtitle,
@@ -23,17 +31,26 @@ export function Panel({
   testId,
   headingLevel = 2,
   className,
+  variant = 'card',
+  figureLabel,
 }: PanelProps) {
   const titleId = useId()
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   return (
     <section
-      className={[styles.panel, className].filter(Boolean).join(' ')}
+      className={[styles.panel, variant === 'figure' && styles.figure, className]
+        .filter(Boolean)
+        .join(' ')}
       aria-labelledby={titleId}
       data-testid={testId}
     >
       <div className={styles.head}>
         <div className={styles.titles}>
+          {figureLabel != null && (
+            <span className={styles.figureLabel} aria-hidden="true">
+              {figureLabel}
+            </span>
+          )}
           <Heading id={titleId} className={styles.title}>
             {title}
           </Heading>

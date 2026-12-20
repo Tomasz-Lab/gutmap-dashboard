@@ -48,3 +48,44 @@
   min-width: 0;
   padding: var(--space-4) var(--space-5) var(--space-5);
 }
+
+/* Figure: no card. Caption inline as on the landing: "Fig. 2a" (sans 650 ink), the title, then
+   a serif sentence in muted text. */
+.figure {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.figure .head {
+  align-items: baseline;
+  padding: 0 0 var(--space-3);
+}
+
+.figure .titles {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.figureLabel {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.figure .title {
+  font-weight: var(--font-weight-medium);
+}
+
+.figure .subtitle {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-tight);
+}
+
+.figure .body {
+  padding: 0;
+}

@@ -91,3 +91,13 @@ export function unmappedCounts(
   }
   return out.sort((a, b) => b.count - a.count || a.iso3.localeCompare(b.iso3))
 }
+
+/**
+ * Counts the colour scale spans: every country with a known code, drawn or not, so the map and
+ * its legend (which cannot see the shapes) agree on the domain.
+ */
+export function scaleCounts(counts: Map<string, number>): number[] {
+  const out: number[] = []
+  for (const [iso3, count] of counts) if (iso3 !== 'unknown') out.push(count)
+  return out
+}
