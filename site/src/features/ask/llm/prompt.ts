@@ -13,9 +13,10 @@ Operations, applied in order to the current filters:
 - {"op":"exclude","field":F,"values":[...]}: everything except these values
 - {"op":"range","field":"age"|"bmi"|"depth","min":n,"max":n}: replace the range; omit an open bound
 - {"op":"clear","field":F}: remove one filter; {"op":"reset"}: remove all filters
-Use the canonical values listed below (ISO3 codes, exact health labels, group ids, study accessions).
+Use the canonical values listed below (ISO3 codes, exact health labels, group ids, study accessions). When a "Named in the question" line is given, copy its values exactly, all of them.
 Name every place, condition and group the question mentions: two countries -> both codes.
-Only change what the question asks; keep the other current filters. Do not add a range nobody asked for.
+Only change what the question asks; keep the other current filters. Add no filter (sex, health, range) for a word the question does not say.
+Words for ages of people (children, adults, elderly, teenagers) are an age range only. "all ages" / "any sex" -> clear that field. "X instead" changes only the field of X.
 If the question is not about filtering, return no ops and say so in reply.
 Examples (not from the data below):
 Q: Danish women -> {"ops":[{"op":"set","field":"country","values":["DNK"]},{"op":"set","field":"sex","values":["female"]}],"reply":"Danish women."}

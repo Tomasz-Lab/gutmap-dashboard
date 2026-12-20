@@ -35,6 +35,8 @@ function setBranch(vocab: Vocabulary, field: SetField, compact: boolean): JsonSc
       values: {
         type: 'array',
         minItems: 1,
+        // Stops a repetition loop ("x", "x", "x", …) before it runs out of tokens.
+        ...(values.length > 0 ? { maxItems: values.length } : {}),
         items: compact || values.length === 0 ? { type: 'string' } : { enum: values },
       },
     },
