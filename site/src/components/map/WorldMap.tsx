@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EChart, useChartTheme, type ECharts, type EChartEventHandlers } from '../charts'
 import { Button } from '../layout/Button'
 import { formatCount } from '../layout/format'
-import { loadWorldGeometry, useWorldGeometry } from './geometry'
+import { useWorldGeometry } from './geometry'
 import { buildMapData, toCountMap, unmappedCounts, type CountryCounts } from './mapData'
 import { buildMapOption, useMapColors, type MapView } from './mapOption'
 import { MapScaleToggle } from './MapScaleToggle'
@@ -30,14 +30,6 @@ export interface WorldMapProps {
   showScaleToggle?: boolean
   /** Map height as a CSS length or pixels. */
   height?: number | string
-}
-
-/**
- * Start downloading the country shapes before the map first renders (e.g. while the sample data
- * are still loading). Errors are left to `useWorldGeometry`, which shows them with a retry.
- */
-export function prefetchWorldGeometry(): void {
-  loadWorldGeometry().catch(() => undefined)
 }
 
 const OUTLINE_WIDTH = 2.5

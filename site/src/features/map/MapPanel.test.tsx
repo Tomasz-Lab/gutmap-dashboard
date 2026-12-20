@@ -7,7 +7,6 @@ import { inProcessClient, pendingClient } from '../../test/dashboardClient'
 // The real map needs canvas and geometry; a stub shows the props it gets.
 let mapProps: WorldMapProps | null = null
 vi.mock('../../components/map/WorldMap', () => ({
-  prefetchWorldGeometry: () => undefined,
   WorldMap: (props: WorldMapProps) => {
     mapProps = props
     return <div data-testid="world-map-stub" />

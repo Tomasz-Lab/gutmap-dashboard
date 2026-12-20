@@ -11,10 +11,10 @@ import styles from './MapPanel.module.css'
 // ECharts is loaded in its own chunk (keeps the main bundle small). The import starts when this
 // module is evaluated, so the chunk and the country shapes download in parallel with the data,
 // not after it.
-const worldMapModule = import('../../components/map/WorldMap').then((m) => {
-  m.prefetchWorldGeometry()
-  return { default: m.WorldMap }
-})
+const worldMapModule = import('../../components/map/WorldMap').then((m) => ({
+  default: m.WorldMap,
+}))
+void import('../../components/map/geometry').then((m) => m.prefetchWorldGeometry())
 const WorldMap = lazy(() => worldMapModule)
 
 const MAP_HEIGHT = 420
