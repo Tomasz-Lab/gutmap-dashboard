@@ -46,9 +46,9 @@ Instead of ticking filters you can type a question, e.g. _"healthy women from Ge
 ## World map
 
 - Colour shows the number of samples per country (darker blue = few, yellow = many in the dark theme); switch between **Log** (default) and **Linear** scale. Dark grey land means no samples; the hatched swatch counts samples with unknown country.
-- **Click a country** to add it to (or remove it from) the country filter. The map itself always shows all countries, so you can keep adding them.
+- **Click a country** to add it to (or remove it from) the country filter. With a country filter, only the selected countries are coloured, with the same counts as the counters; the other countries turn grey but stay clickable, and hovering one shows how many samples it would add ("Click to add · N samples").
 - Hover for the count and share; scroll or pinch to zoom, drag to pan, **Reset view** to go back.
-- **View as table** lists every country with its count. Samples with unknown country, and countries too small to draw, are listed under the map.
+- **View as table** lists every country with its count. With a country filter, the selected countries come first, followed by the others with the samples each would add. Samples with unknown country, and countries too small to draw, are listed under the map.
 
 ## Plots
 

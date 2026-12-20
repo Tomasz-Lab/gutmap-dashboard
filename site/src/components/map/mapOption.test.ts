@@ -33,6 +33,61 @@ function option(scale: 'log' | 'linear') {
 }
 
 describe('buildMapOption', () => {
+  it('draws addable countries as empty land without a label, and keeps them off the domain', () => {
+    const data = buildMapData({
+      counts: toCountMap({ CIV: 10 }),
+      selected: ['CIV'],
+      scale: 'linear',
+      areas: new Map([
+        ['USA', 1000],
+        ['CIV', 30],
+      ]),
+      outline: { color: colors.accent, width: 2 },
+      addable: toCountMap({ USA: 1000 }),
+    })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const series = (
+      buildMapOption({
+        data,
+        scale: 'linear',
+        theme,
+        colors,
+        nameOf,
+        total: 10,
+        view: { zoom: 1 },
+      }) as any
+    ).series[0]
+    const usa = series.data.find((d: { name: string }) => d.name === 'USA')
+    const civ = series.data.find((d: { name: string }) => d.name === 'CIV')
+    expect(usa.itemStyle.areaColor).toBe(theme.empty)
+    expect(series.label.formatter({ data: usa })).toBe('')
+    expect(series.label.formatter({ data: civ })).toBe('10')
+    // The only coloured country spans the whole ramp alone: its fill is a ramp colour.
+    expect(civ.itemStyle.areaColor).not.toBe(theme.empty)
+  })
+
+  it('tells what an addable country would add in the tooltip', () => {
+    const html = tooltipHtml(
+      {
+        name: 'USA',
+        data: {
+          name: 'USA',
+          value: NaN,
+          count: 12,
+          selected: false,
+          addable: true,
+          label: { show: false },
+        },
+      },
+      nameOf,
+      10,
+    )
+    expect(html).toMatch(/^<strong>United States<\/strong>/)
+    expect(html).toContain('Click to add · ')
+    expect(html).toContain('12</span> samples')
+    expect(html).not.toContain('of selection')
+  })
+
   it('builds a roamable ISO3-keyed map series with the empty colour for 0-sample countries', () => {
     const series = option('log').series[0]
     expect(series).toMatchObject({

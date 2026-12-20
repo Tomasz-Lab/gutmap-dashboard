@@ -95,7 +95,7 @@ export interface MapOptionInput {
   /** Selection size the tooltip share is relative to. */
   total: number
   view: MapView
-  /** Counts the colour scale spans (default: the drawn countries); see `scaleCounts`. */
+  /** Counts the colour scale spans (default: the coloured countries); see `scaleCounts`. */
   domainCounts?: number[]
 }
 
@@ -108,7 +108,8 @@ interface MapParams {
 
 /**
  * Tooltip HTML for one region: country, count, share of the selection, and "Selected" when the
- * country is in the filter. Numbers are set in the mono font.
+ * country is in the filter. A country outside an active country filter shows what clicking it
+ * would add instead ("Click to add · N samples"). Numbers are set in the mono font.
  */
 export function tooltipHtml(
   params: MapParams,
@@ -119,6 +120,12 @@ export function tooltipHtml(
   const count = params.data?.count ?? 0
   const samples = count === 1 ? 'sample' : 'samples'
   const num = (text: string) => `<span style="font-family:${escapeHtml(mono)}">${text}</span>`
+  if (params.data?.addable) {
+    return (
+      `<strong>${escapeHtml(nameOf(params.name))}</strong><br/>` +
+      `Click to add · ${num(formatCount(count))} ${samples}`
+    )
+  }
   return (
     `<strong>${escapeHtml(nameOf(params.name))}</strong><br/>` +
     `${num(formatCount(count))} ${samples} · ${num(formatShare(count, total))} of selection` +
@@ -164,10 +171,15 @@ export function buildMapOption({
   view,
   domainCounts,
 }: MapOptionInput): EChartsOption {
-  const [min, max] = scaleDomain(domainCounts ?? data.map((d) => d.count), scale)
+  const [min, max] = scaleDomain(
+    domainCounts ?? data.filter((d) => !d.addable).map((d) => d.count),
+    scale,
+  )
   const textStyle = { color: theme.text, fontFamily: theme.fontFamily }
   // Each country's fill is computed here (no visualMap), so its label can pick a readable ink.
   const items = data.map((d) => {
+    // Outside an active country filter: plain "no samples" land, whatever it would add.
+    if (d.addable) return { ...d, itemStyle: { ...d.itemStyle, areaColor: theme.empty } }
     if (d.count <= 0) return d
     const fill = rampColor(colors.ramp, (d.value - min) / (max - min))
     return {
@@ -212,8 +224,8 @@ export function buildMapOption({
           fontSize: 10,
           textBorderWidth: 2,
           formatter: (p: unknown) => {
-            const count = (p as MapParams).data?.count ?? 0
-            return count > 0 ? formatCount(count) : ''
+            const d = (p as MapParams).data
+            return d && d.count > 0 && !d.addable ? formatCount(d.count) : ''
           },
         },
         labelLayout: { hideOverlap: true },

@@ -11,6 +11,11 @@ export interface MapDatum {
   value: number
   count: number
   selected: boolean
+  /**
+   * Not in an active country filter: drawn as plain "no samples" land, not labelled; `count` is
+   * what adding the country would give (tooltip only).
+   */
+  addable?: boolean
   label: { show: boolean }
   itemStyle?: { borderColor: string; borderWidth: number }
 }
@@ -27,12 +32,18 @@ export interface MapDataInput {
   areas: ReadonlyMap<string, number>
   zoom?: number
   outline: { color: string; width: number }
+  /**
+   * With a country filter: the other countries' counts under the other filters (`mapDisplay`).
+   * They get a datum so they stay hoverable, but no colour and no label.
+   */
+  addable?: ReadonlyMap<string, number> | null
 }
 
 /**
  * Data items for the map series. Only codes with a shape are included (others, e.g. `unknown`
  * or tiny countries missing from 110m, cannot be drawn). Countries with 0 samples are left out
  * so they keep the plain "empty" colour, unless they are selected and need an outline.
+ * `addable` countries are added after them, also on the "empty" colour, for the tooltip.
  */
 export function buildMapData({
   counts,
@@ -41,6 +52,7 @@ export function buildMapData({
   areas,
   zoom = 1,
   outline,
+  addable,
 }: MapDataInput): MapDatum[] {
   const selectedSet = new Set(selected)
   let mapTotal = 0
@@ -62,6 +74,17 @@ export function buildMapData({
       selected: isSelected,
       label: { show: shouldLabel(count, area, mapTotal, zoom) },
       ...(isSelected && { itemStyle: { borderColor: outline.color, borderWidth: outline.width } }),
+    })
+  }
+  for (const [iso3, count] of addable ?? []) {
+    if (codes.has(iso3) || count <= 0 || !areas.has(iso3)) continue
+    data.push({
+      name: iso3,
+      value: NaN,
+      count,
+      selected: false,
+      addable: true,
+      label: { show: false },
     })
   }
   // Largest counts first, so overlap hiding keeps the most important labels.

@@ -26,6 +26,30 @@ describe('buildMapData', () => {
     expect(data[0]!.itemStyle).toBeUndefined()
   })
 
+  it('adds unselected countries as addable: off the scale, unlabelled, after the selection', () => {
+    const data = buildMapData({
+      counts: toCountMap({ NLD: 10 }),
+      selected: ['NLD', 'FJI'],
+      scale: 'log',
+      areas,
+      outline,
+      addable: toCountMap({ USA: 1000, SGP: 50, NLD: 3, EGY: 0 }),
+    })
+    expect(data.map((d) => d.name)).toEqual(['USA', 'NLD', 'FJI'])
+    const usa = data[0]!
+    expect(usa).toMatchObject({
+      count: 1000,
+      selected: false,
+      addable: true,
+      label: { show: false },
+    })
+    expect(usa.value).toBeNaN()
+    expect(usa.itemStyle).toBeUndefined()
+    // Labels are sized against the selection only: NLD holds all of it.
+    expect(data[1]).toMatchObject({ name: 'NLD', selected: true, label: { show: true } })
+    expect(data[1]!.addable).toBeUndefined()
+  })
+
   it('uses raw counts on the linear scale', () => {
     const data = buildMapData({
       counts: new Map([['BRA', 7]]),

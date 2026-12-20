@@ -92,3 +92,15 @@
 .tag {
   color: var(--color-text-muted);
 }
+
+.table .group {
+  padding-top: var(--space-2);
+  color: var(--color-text-subtle);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1.6 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.table .addable {
+  color: var(--color-text-muted);
+}
