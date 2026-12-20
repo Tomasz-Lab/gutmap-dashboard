@@ -57,7 +57,10 @@ export async function run(options: RealEvalOptions) {
   const only = options.only ? new RegExp(options.only) : null
   const report = await runEval(timed, questions as unknown as EvalSet, vocab, {
     ...(only ? { include: (id: string) => only.test(id) } : {}),
-    onCase: (c) => console.log(`${c.exact ? 'ok  ' : 'FAIL'} ${c.id} ${c.q}`),
+    onCase: (c) =>
+      console.log(
+        `${c.exact ? 'ok  ' : 'FAIL'} ${c.id} ${c.q}${c.exact ? '' : ` -> ${typeof c.output === 'string' ? c.output : JSON.stringify(c.output)}${c.errors.length ? ` [${c.errors.join('; ')}]` : ''}`}`,
+      ),
   })
   const singles = report.cases.filter((c) => c.id.startsWith('s'))
   const turns = report.cases.filter((c) => c.id.startsWith('m'))

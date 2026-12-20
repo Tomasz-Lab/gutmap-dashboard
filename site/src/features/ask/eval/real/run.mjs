@@ -27,7 +27,8 @@ mkdirSync(out, { recursive: true })
 const server = await createServer({
   root,
   configFile: join(root, 'vite.config.ts'),
-  server: { port, strictPort: true, host: '127.0.0.1' },
+  // No HMR and no file watching: an edit in src/ must not reload the page mid-run.
+  server: { port, strictPort: true, host: '127.0.0.1', hmr: false, watch: null },
   logLevel: 'warn',
 })
 await server.listen()

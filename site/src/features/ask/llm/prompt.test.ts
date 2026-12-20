@@ -23,6 +23,12 @@ describe('buildMessages', () => {
     )
   })
 
+  it('leaves out earlier turns without an answer', () => {
+    const turns = [{ question: 'x', output: '', confirmation: '' }]
+    const messages = buildMessages(buildRequest('y', turns, {}, vocab, schema))
+    expect(messages.map((m) => m.role)).toEqual(['system', 'user'])
+  })
+
   it('says "none" without filters', () => {
     const messages = buildMessages(buildRequest('hi', [], {}, vocab, schema))
     expect(messages.at(-1)!.content).toBe('Current filters: none\nQuestion: hi')
