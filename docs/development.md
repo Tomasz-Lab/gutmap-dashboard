@@ -99,6 +99,8 @@ Hooks: large-file and merge-conflict checks, YAML/JSON checks, end-of-file and w
 
 Both jobs are required checks on `main`. `pr-title.yml` checks that PR titles follow Conventional Commits (the squash commit uses the PR title, and release-please reads it). Run the same commands locally before pushing.
 
+**Release PR checks.** The release workflow dispatches CI on the release-please branch. If GitHub marks the release PR's own `pull_request` runs as *action required* and the merge stays blocked, approve the latest run (`gh api -X POST repos/Tomasz-Lab/gutmap-dashboard/actions/runs/<id>/approve`) or re-run the dispatched CI, then merge.
+
 ## Workflow (ADR 0006)
 1. Take an issue from the current phase milestone and assign yourself.
 2. `git switch main && git pull && git switch -c feat/<issue>-<short-name>`
