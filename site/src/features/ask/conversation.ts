@@ -108,7 +108,7 @@ export function conversationReducer(
 /** The request for `question`, with the last turns and the filters as they are now. */
 export function buildRequest(
   question: string,
-  turns: readonly Turn[],
+  turns: readonly Pick<Turn, 'question' | 'output' | 'confirmation'>[],
   filters: FilterState,
   vocab: Vocabulary,
   schema: JsonSchema,
