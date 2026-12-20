@@ -10,5 +10,5 @@ export {
 export { buildIntentSchema, type JsonSchema, type SchemaOptions } from './schema'
 export { MAX_OPS, MAX_REPLY, parseNumber, validateIntent, type ValidationResult } from './validate'
 export { applyOps, expandValues, stateToOps } from './apply'
-export { namedValues, vocabularyHints, type HintOptions, type NamedValue } from './hints'
+export { namedLine, namedValues, vocabularyHints, type HintOptions, type NamedValue } from './hints'
 export { describeOps } from './describe'

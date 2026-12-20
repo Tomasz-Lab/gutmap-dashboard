@@ -13,7 +13,7 @@ Operations, applied in order to the current filters:
 - {"op":"exclude","field":F,"values":[...]}: everything except these values
 - {"op":"range","field":"age"|"bmi"|"depth","min":n,"max":n}: replace the range; omit an open bound
 - {"op":"clear","field":F}: remove one filter; {"op":"reset"}: remove all filters
-Use the canonical values listed below (ISO3 codes, exact health labels, group ids, study accessions). When a "Named in the question" line is given, copy its values exactly, all of them.
+Use the canonical values listed below (ISO3 codes, exact health labels, group ids, study accessions). When the message has a "Named in the question" line, use all of its values exactly as written.
 Name every place, condition and group the question mentions: two countries -> both codes.
 Only change what the question asks; keep the other current filters. Add no filter (sex, health, range) for a word the question does not say.
 Words for ages of people (children, adults, elderly, teenagers) are an age range only. "all ages" / "any sex" -> clear that field.
@@ -46,7 +46,7 @@ export function buildMessages(request: AskRequest): ChatMessage[] {
   }
   messages.push({
     role: 'user',
-    content: `Current filters: ${currentFilters(request.currentOps)}\nQuestion: ${request.question}`,
+    content: `Current filters: ${currentFilters(request.currentOps)}\n${request.named ? `${request.named}\n` : ''}Question: ${request.question}`,
   })
   return messages
 }

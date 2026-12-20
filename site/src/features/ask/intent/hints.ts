@@ -43,6 +43,18 @@ function rangeLine(vocab: Vocabulary, field: 'age' | 'bmi' | 'depth'): string {
 export interface HintOptions {
   /** Keep every entry even when a question is given (default false). */
   full?: boolean
+  /** Add the "Named in the question" line (default true; the Ask worker sends it separately). */
+  named?: boolean
+}
+
+/** One line naming the exact values `text` mentions (`namedValues`), or '' when none. */
+export function namedLine(vocab: Vocabulary, text: string): string {
+  const named = namedValues(vocab, text)
+  return named.length
+    ? `Named in the question (exact values to use): ${named
+        .map((m) => `"${m.phrase}" -> ${m.field}: ${m.values.join(' | ')}`)
+        .join('; ')}`
+    : ''
 }
 
 /**
@@ -146,14 +158,9 @@ export function vocabularyHints(
     })
   if (studies.length) lines.push(`Studies: ${studies.join('; ')}`)
 
-  if (!all) {
-    const named = namedValues(vocab, question ?? '')
-    if (named.length)
-      lines.push(
-        `Named in the question (exact values to use): ${named
-          .map((m) => `"${m.phrase}" -> ${m.field}: ${m.values.join(' | ')}`)
-          .join('; ')}`,
-      )
+  if (!all && options.named !== false) {
+    const line = namedLine(vocab, question ?? '')
+    if (line) lines.push(line)
   }
 
   lines.push('Rules:')

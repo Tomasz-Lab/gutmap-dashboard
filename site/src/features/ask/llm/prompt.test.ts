@@ -18,9 +18,11 @@ describe('buildMessages', () => {
     expect(messages[0]!.content).toContain('Answer with JSON only')
     expect(messages[0]!.content).toContain('DEU Germany')
     expect(messages[2]!.content).toBe('{"ops":[]}')
+    // Named values come from this question only, next to it ("women" is not repeated).
     expect(messages[3]!.content).toBe(
-      'Current filters: [{"op":"set","field":"sex","values":["female"]}]\nQuestion: now only men',
+      'Current filters: [{"op":"set","field":"sex","values":["female"]}]\nNamed in the question (exact values to use): "men" -> sex: male\nQuestion: now only men',
     )
+    expect(messages[0]!.content).not.toContain('Named in the question (exact')
   })
 
   it('leaves out earlier turns without an answer', () => {
