@@ -1,19 +1,15 @@
-/*
- * Export bar and Download button (ADR 0014, sections 5–6). Tokens marked new in ADR 0014 have a
- * fallback until P9.2 (#138) adds them to tokens.css: the primary button falls back to the ink /
- * surface pair, which is the ADR's dark value on the dark theme.
- */
+/* Export bar and Download button (ADR 0014, sections 5–6). */
 
 /* Keep focused controls clear of the sticky bar (WCAG 2.4.11). */
 :global(html) {
-  scroll-padding-bottom: var(--layout-exportbar-height, 4.5rem);
+  scroll-padding-bottom: var(--layout-exportbar-height);
 }
 
 .bar {
   position: sticky;
   bottom: 0;
   z-index: var(--z-sticky);
-  height: var(--layout-exportbar-height, 4.5rem); /* hairline included */
+  height: var(--layout-exportbar-height); /* hairline included */
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
 }
@@ -62,17 +58,17 @@
   min-width: 200px;
   height: 48px;
   padding: 0 var(--space-5) 0 var(--space-6);
-  border: 1px solid var(--color-primary, var(--color-text));
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
-  background: var(--color-primary, var(--color-text));
-  color: var(--color-primary-contrast, var(--color-surface));
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
   font: var(--font-weight-semibold) var(--font-size-lg) / 1 var(--font-sans);
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--easing-standard);
 }
 
 .download:not(:disabled):hover {
-  background: var(--color-primary-hover, var(--color-primary, var(--color-text)));
+  background: var(--color-primary-hover);
 }
 
 .download:focus-visible {
@@ -97,8 +93,7 @@
 .dlCount {
   margin-left: auto;
   padding-left: var(--space-3);
-  border-left: 1px solid
-    color-mix(in srgb, var(--color-primary-contrast, var(--color-surface)) 30%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--color-primary-contrast) 30%, transparent);
   font-family: var(--font-mono);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
@@ -119,14 +114,14 @@
   content: '';
   position: absolute;
   inset: -1px;
-  border: 2px solid var(--color-cue, #fde725);
+  border: 2px solid var(--color-cue);
   border-radius: inherit;
   opacity: 0;
   pointer-events: none;
 }
 
 .download[data-cue='on']::after {
-  animation: cue var(--duration-cue, 900ms) var(--easing-standard) 1;
+  animation: cue var(--duration-cue) var(--easing-standard) 1;
 }
 
 @keyframes cue {
