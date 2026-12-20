@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.2](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.1...v0.4.2) (2026-12-20)
+
+
+### Features
+
+* **site:** clearer Ask download warning on the consent screen ([#158](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/158)) ([fa41749](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/fa41749c2d57c2cf3f1bf6e5d08df0a93dc47791)), refs [#157](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/157)
+* **site:** map colours only the selected countries when a country filter is active ([#163](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/163)) ([6f5916d](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/6f5916d84aed7d670c8f93bd3ca69f031f6d8fbc))
+
+
+### Bug fixes
+
+* **site:** keep the g descender inside the landing wordmark clip ([#162](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/162)) ([1fa73a1](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/1fa73a122a3ec4a57b67e4fcbe15d6380b23323b)), refs [#161](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/161)
+
+
+### Documentation
+
+* **roadmap:** map colours only the selected countries ([#159](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/159)) ([#164](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/164)) ([215a149](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/215a149d9e42a5ac544313e82f7cb40faa15af83))
+
 ## [0.4.1](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.0...v0.4.1) (2026-12-20)
 
 
