@@ -172,6 +172,25 @@ describe('Selection cue', () => {
     })
   })
 
+  it('restarts the pulse on a new change during one', async () => {
+    mockReducedMotion(false)
+    renderBar(ready)
+    const button = await screen.findByRole('button', { name: /^Download \d/ })
+    act(() => grab.setFilter('sex', { kind: 'set', values: ['female'] }))
+    await waitFor(() => expect(button).toHaveAttribute('data-cue', 'on'))
+    // The value before each write: on → removed, removed → on (restart), on → removed (end).
+    const before: (string | null)[] = []
+    new MutationObserver((records) => records.forEach((r) => before.push(r.oldValue))).observe(
+      button,
+      { attributeFilter: ['data-cue'], attributeOldValue: true },
+    )
+    act(() => grab.setFilter('sex', { kind: 'set', values: ['male'] }))
+    await waitFor(() => expect(before).toEqual(['on', null]))
+    expect(button).toHaveAttribute('data-cue', 'on')
+    await waitFor(() => expect(before).toEqual(['on', null, 'on']), { timeout: CUE_MS + 500 })
+    expect(button).not.toHaveAttribute('data-cue')
+  })
+
   it('never sets data-cue under reduced motion', async () => {
     mockReducedMotion(true)
     renderBar(ready)

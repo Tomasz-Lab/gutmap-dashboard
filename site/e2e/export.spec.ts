@@ -57,6 +57,13 @@ test('the bar has one Download button carrying the selection', async ({ page }) 
   await expect(bar.getByText(/^\d+ studies · \d+ countries$/)).toBeVisible()
   await expect(bar.getByRole('button')).toHaveCount(1)
   await expect(downloadButton(page)).toHaveAccessibleName('Download 5,000 samples')
+  // The page scrolls focused elements clear of the bar (WCAG 2.4.11): padding = bar height.
+  const bar72 = await bar.evaluate((el) => [
+    el.getBoundingClientRect().height,
+    el.ownerDocument.defaultView!.getComputedStyle(el.ownerDocument.documentElement)
+      .scrollPaddingBottom,
+  ])
+  expect(bar72).toEqual([72, '72px'])
 })
 
 test('exports exactly the selected samples through the modal', async ({ page }) => {
