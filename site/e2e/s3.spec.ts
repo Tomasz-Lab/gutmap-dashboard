@@ -8,7 +8,7 @@ test('loads the published synthetic data from the local S3 emulator', async ({ p
   // Data requests come from the Web Worker; context-level events include them.
   page.context().on('request', (req) => requested.push(req.url()))
 
-  await page.goto('./')
+  await page.goto('./?view=explore')
   await expect(page.getByTestId('counter-samples')).toContainText('5,000', { timeout: 30_000 })
   await expect(page.getByTestId('filter-live-count')).toHaveText('5,000 of 5,000 samples')
   await expect(page.getByRole('alert')).toBeHidden()

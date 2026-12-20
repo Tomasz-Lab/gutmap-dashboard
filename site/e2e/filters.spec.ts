@@ -13,7 +13,7 @@ async function selectedCount(page: Page): Promise<string> {
 }
 
 test('ticking a sex value narrows the counter and adds a chip', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   expect(await selectedCount(page)).toBe(TOTAL)
 
   const sex = page.getByRole('group', { name: 'Sex' })
@@ -28,7 +28,7 @@ test('ticking a sex value narrows the counter and adds a chip', async ({ page })
 test('moving a range adds a chip; the URL restores the selection; Reset all clears it', async ({
   page,
 }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   expect(await selectedCount(page)).toBe(TOTAL)
 
   const ageMin = page.getByRole('slider', { name: 'Age (years) minimum' })
@@ -71,11 +71,11 @@ test('a shared URL with unknown params and values is restored safely', async ({ 
   await expect(page.getByRole('button', { name: 'Remove filter Country: Germany' })).toBeVisible()
   await expect(page.getByTestId('active-filters').getByRole('listitem')).toHaveCount(2)
   // Invalid parts are dropped from the URL, foreign params are kept.
-  await expect(page).toHaveURL(/\?foo=bar&v=1&sex=female&country=DEU$/)
+  await expect(page).toHaveURL(/\?view=explore&foo=bar&v=1&sex=female&country=DEU$/)
 })
 
 test('study options link to their ENA record and PubMed page', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   expect(await selectedCount(page)).toBe(TOTAL)
 
   const study = page.getByRole('combobox', { name: 'Study (BioProject)' })

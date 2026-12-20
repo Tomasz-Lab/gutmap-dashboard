@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 test.use({ viewport: { width: 1440, height: 900 } })
 
 test('the sample table lists the selection and sorts by a column', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   const table = page.getByRole('table', { name: 'Selected samples' })
   await expect(table).toHaveAttribute('aria-rowcount', '5001')
   await expect(page.getByTestId('table-count')).toContainText('of 5,000 selected samples')
@@ -28,7 +28,7 @@ test('the sample table lists the selection and sorts by a column', async ({ page
 })
 
 test('study and publication cells link to ENA and PubMed', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   const row = page.getByTestId('table-row').first()
   await expect(row.getByRole('link').first()).toHaveAttribute(
     'href',
@@ -41,7 +41,7 @@ test('study and publication cells link to ENA and PubMed', async ({ page }) => {
 })
 
 test('the column picker adds a column and remembers it after reload', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   await page.getByRole('button', { name: /^Columns/ }).click()
   await page
     .getByRole('group', { name: 'Table columns' })

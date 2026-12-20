@@ -11,7 +11,14 @@ export interface Manifest {
   source: 'synthetic' | 'real'
   created_at: string
   row_count: number
-  files: { samples: string; countries?: string; health?: string; columns?: string }
+  files: {
+    samples: string
+    countries?: string
+    health?: string
+    columns?: string
+    /** `summary.json`, read by the landing page (not by the worker). */
+    summary?: string
+  }
 }
 
 export interface Country {

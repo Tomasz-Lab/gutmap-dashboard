@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('home page loads', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./?view=explore')
   await expect(page).toHaveTitle('gutMAP dashboard')
   await expect(page.getByRole('heading', { name: 'gutMAP dashboard' })).toBeVisible()
 })
@@ -10,7 +10,7 @@ test.describe('desktop layout', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('shows all main regions with the filter column always open', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('./?view=explore')
     await expect(page.getByRole('banner')).toBeVisible()
     await expect(page.getByRole('main')).toBeVisible()
     await expect(page.getByRole('region', { name: 'Summary' })).toBeVisible()
@@ -32,7 +32,7 @@ test.describe('tablet layout', () => {
   test.use({ viewport: { width: 800, height: 1000 } })
 
   test('filter panel is a drawer toggled by a button', async ({ page }) => {
-    await page.goto('./')
+    await page.goto('./?view=explore')
     const toggle = page.getByRole('button', { name: 'Filters', exact: true })
     const drawer = page.getByRole('complementary', { name: 'Filters' })
 
