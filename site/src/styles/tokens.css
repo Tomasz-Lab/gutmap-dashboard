@@ -69,10 +69,11 @@
   --color-surface-raised: #ffffff;
   --color-surface-sunken: #f1f3f5;
   --color-border: #e3e6ea;
-  --color-border-strong: #cdd2d8;
+  /* Edges of form controls: at least 3:1 against surfaces (WCAG 1.4.11). */
+  --color-border-strong: #868e98;
   --color-text: #1a1d21;
   --color-text-muted: #5b636d;
-  --color-text-subtle: #6b7280;
+  --color-text-subtle: #5f6670; /* >= 4.5:1 on every light surface */
   --color-accent: #3451d1;
   --color-accent-hover: #2a43b3;
   --color-accent-contrast: #ffffff;
@@ -96,7 +97,7 @@
   --chart-cat-5: #56b4e9; /* sky blue */
   --chart-cat-6: #d55e00; /* vermillion */
   --chart-cat-7: #f0e442; /* yellow (avoid for thin lines on light backgrounds) */
-  --chart-unknown: #a3a9b1; /* "unknown" / missing values */
+  --chart-unknown: #8c939b; /* "unknown" / missing values; 3:1 on the surface */
   --chart-empty: #e6e8eb; /* map: countries with no samples */
 
   /* Chart palette: sequential (viridis, low -> high) */
@@ -123,7 +124,7 @@
     --color-surface-raised: #1c2026;
     --color-surface-sunken: #121418;
     --color-border: #2a2f37;
-    --color-border-strong: #3a414b;
+    --color-border-strong: #69717c;
     --color-text: #e8eaed;
     --color-text-muted: #a2aab4;
     --color-text-subtle: #8d96a1;

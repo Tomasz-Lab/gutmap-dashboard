@@ -1,6 +1,7 @@
 // Pure ECharts option builders for the plot components (tested without a canvas).
 import { OTHER, UNKNOWN } from '../../engine'
 import type { ChartTheme, EChartsOption } from '../charts'
+import { labelColorOn } from '../charts/theme'
 import type { CategoryItem, HistogramBin, ReferenceLine } from './adapters'
 import {
   escapeHtml,
@@ -407,7 +408,7 @@ export function buildStackedShareOption(
       label: {
         show: pct(d.count) >= 12,
         position: 'inside',
-        color: '#fff',
+        color: labelColorOn(colors[i] ?? theme.unknown),
         fontSize: FONT_SIZE,
         fontWeight: 600,
         formatter: () => formatShare(d.count, total),
