@@ -10,7 +10,6 @@ import {
   MarkLineComponent,
   TitleComponent,
   TooltipComponent,
-  VisualMapComponent,
 } from 'echarts/components'
 import * as echarts from 'echarts/core'
 import { LabelLayout } from 'echarts/features'
@@ -25,7 +24,6 @@ echarts.use([
   MarkLineComponent,
   TitleComponent,
   TooltipComponent,
-  VisualMapComponent,
   LabelLayout,
   CanvasRenderer,
 ])

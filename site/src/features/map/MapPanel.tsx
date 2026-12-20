@@ -60,7 +60,7 @@ export function MapPanel() {
   return (
     <Panel
       variant="figure"
-      figLabel="Fig. 1"
+      figureLabel="Fig. 1"
       title="Samples by country"
       subtitle="in the current selection. Click a country to add it as a filter."
       testId="panel-map"

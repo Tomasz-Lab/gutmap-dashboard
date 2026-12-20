@@ -13,18 +13,16 @@ export interface PanelProps {
   headingLevel?: 2 | 3
   className?: string
   /**
-   * `card` (default) is a box with a fill and a border. `figure` is a numbered figure in the
-   * landing style (ADR 0014): no box, a caption line with the serif subtitle after the title.
+   * `card` (default): a bordered surface. `figure`: no card, the panel reads as a numbered
+   * figure on the page ground with an inline caption (ADR 0014 §3).
    */
   variant?: 'card' | 'figure'
-  /**
-   * Figure number shown before the title, e.g. `Fig. 1`. Hidden from assistive tech, so the
-   * heading's accessible name stays the title.
-   */
-  figLabel?: string
+  /** Figure number shown before the title, e.g. "Fig. 2a"; `aria-hidden`, so the heading's
+   * accessible name stays the title. */
+  figureLabel?: string
 }
 
-/** Card with a titled header; the basic building block for map, plots and table. */
+/** Card (or figure) with a titled header; the basic building block for map, plots and table. */
 export function Panel({
   title,
   subtitle,
@@ -34,7 +32,7 @@ export function Panel({
   headingLevel = 2,
   className,
   variant = 'card',
-  figLabel,
+  figureLabel,
 }: PanelProps) {
   const titleId = useId()
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
@@ -48,9 +46,9 @@ export function Panel({
     >
       <div className={styles.head}>
         <div className={styles.titles}>
-          {figLabel && (
-            <span className={styles.figLabel} aria-hidden="true">
-              {figLabel}
+          {figureLabel != null && (
+            <span className={styles.figureLabel} aria-hidden="true">
+              {figureLabel}
             </span>
           )}
           <Heading id={titleId} className={styles.title}>
