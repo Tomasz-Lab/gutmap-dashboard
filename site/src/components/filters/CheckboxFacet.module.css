@@ -85,10 +85,10 @@
   font-style: italic;
 }
 
+/* Options with no samples: dimmed by colour only, which keeps AA contrast (no opacity). */
 .empty .label,
 .empty .count {
   color: var(--color-text-subtle);
-  opacity: 0.6;
 }
 
 @media (hover: none) {

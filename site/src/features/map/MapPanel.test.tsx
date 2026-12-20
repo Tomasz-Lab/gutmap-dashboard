@@ -57,6 +57,23 @@ describe('MapPanel', () => {
     )
   })
 
+  it('offers the counts as a table for screen reader and keyboard users', async () => {
+    renderPanel()
+    await screen.findByTestId('world-map-stub')
+    const details = screen.getByTestId('map-table')
+    expect(within(details).queryByRole('table')).toBeNull()
+    act(() => {
+      details.querySelector('summary')!.click()
+    })
+    const table = await within(details).findByRole('table', { name: 'Samples by country' })
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'Sweden133%',
+      'United States133%',
+      'Unknown133%',
+    ])
+  })
+
   it('toggles the clicked country in the country_iso3 filter', async () => {
     const dash = renderPanel()
     await screen.findByTestId('world-map-stub')

@@ -103,7 +103,7 @@ describe('App', () => {
 
   it('shows a loading state while the data load', () => {
     render(<App />)
-    expect(screen.getByRole('status')).toHaveTextContent('Loading sample metadata')
+    expect(screen.getByTestId('data-loading')).toHaveTextContent('Loading sample metadata')
     expect(screen.getByRole('progressbar', { name: 'Data loading progress' })).toBeInTheDocument()
   })
 })
@@ -162,6 +162,7 @@ describe('App with data', () => {
     fail = false
     act(() => within(alert).getByRole('button', { name: 'Retry' }).click())
     await waitFor(() => expect(liveCount()).toHaveTextContent('3 of 3 samples'))
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    // The data alert specifically: jsdom cannot fetch the map shapes, so the map may show its own.
+    expect(screen.queryByTestId('data-error')).not.toBeInTheDocument()
   })
 })

@@ -166,9 +166,7 @@ export function RangeFilter({
         <span id={`${id}-label`} className={styles.title}>
           {label}
         </span>
-        <span className={styles.summary} aria-live="polite">
-          {summary}
-        </span>
+        <span className={styles.summary}>{summary}</span>
       </div>
 
       <div

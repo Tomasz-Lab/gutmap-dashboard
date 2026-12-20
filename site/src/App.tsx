@@ -1,4 +1,11 @@
-import { AppShell, DOCS_URL, Header, REPO_URL, SummaryCounters } from './components/layout'
+import {
+  AppShell,
+  DOCS_URL,
+  Header,
+  REPO_URL,
+  SelectionAnnouncer,
+  SummaryCounters,
+} from './components/layout'
 import { DataStatus } from './components/status'
 import { ExportBarContainer } from './features/export/ExportBarContainer'
 import { FilterSidebar } from './features/filters/FilterSidebar'
@@ -12,16 +19,22 @@ import { useDashboard } from './state'
  * Reads shared state from `useDashboard()` (wrap it in `<DashboardProvider>`).
  */
 export default function App() {
-  const { status, progress, error, results, retry } = useDashboard()
+  const { status, progress, error, results, retry, datasetInfo } = useDashboard()
   return (
     <AppShell
       header={<Header version={__APP_VERSION__} />}
       counters={
-        <SummaryCounters
-          samples={results?.selectedCount ?? null}
-          studies={results?.studyCount ?? null}
-          countries={results?.countryCount ?? null}
-        />
+        <>
+          <SelectionAnnouncer
+            selected={results?.selectedCount ?? null}
+            total={datasetInfo?.rowCount ?? null}
+          />
+          <SummaryCounters
+            samples={results?.selectedCount ?? null}
+            studies={results?.studyCount ?? null}
+            countries={results?.countryCount ?? null}
+          />
+        </>
       }
       filters={<FilterSidebar />}
       exportBar={<ExportBarContainer />}

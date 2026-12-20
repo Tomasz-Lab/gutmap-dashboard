@@ -4,13 +4,18 @@ import { formatCount, Panel } from '../../components/layout'
 import { MapScaleToggle } from '../../components/map/MapScaleToggle'
 import type { MapScale } from '../../components/map/scale'
 import { useDashboard } from '../../state'
+import { CountryTable } from './CountryTable'
 import { COUNTRY_FIELD, mapCounts, selectedCountries, toggleCountry } from './countries'
 import styles from './MapPanel.module.css'
 
-// ECharts is loaded in its own chunk, in parallel with the data (keeps the main bundle small).
-const WorldMap = lazy(() =>
-  import('../../components/map/WorldMap').then((m) => ({ default: m.WorldMap })),
-)
+// ECharts is loaded in its own chunk (keeps the main bundle small). The import starts when this
+// module is evaluated, so the chunk and the country shapes download in parallel with the data,
+// not after it.
+const worldMapModule = import('../../components/map/WorldMap').then((m) => ({
+  default: m.WorldMap,
+}))
+void import('../../components/map/geometry').then((m) => m.prefetchWorldGeometry())
+const WorldMap = lazy(() => worldMapModule)
 
 const MAP_HEIGHT = 420
 const NO_VALUES: readonly string[] = []
@@ -55,15 +60,19 @@ export function MapPanel() {
             showScaleToggle={false}
             height={MAP_HEIGHT}
           />
-          {data.unknown > 0 && (
-            <p className={styles.note} data-testid="map-unknown-note">
-              {formatCount(data.unknown)} {data.unknown === 1 ? 'sample' : 'samples'} with unknown
-              country {data.unknown === 1 ? 'is' : 'are'} not shown on the map.
-            </p>
-          )}
         </Suspense>
       ) : (
         <ChartSkeleton height={`${MAP_HEIGHT}px`} />
+      )}
+      {/* Outside Suspense: shown as soon as results arrive, without waiting for the map chunk. */}
+      {data && data.unknown > 0 && (
+        <p className={styles.note} data-testid="map-unknown-note">
+          {formatCount(data.unknown)} {data.unknown === 1 ? 'sample' : 'samples'} with unknown
+          country {data.unknown === 1 ? 'is' : 'are'} not shown on the map.
+        </p>
+      )}
+      {data && (
+        <CountryTable counts={data.counts} total={data.total} names={names} selected={selected} />
       )}
     </Panel>
   )

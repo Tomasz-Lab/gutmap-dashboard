@@ -99,6 +99,19 @@ describe('WorldMap', () => {
     expect(formatter({ name: 'USA' })).toContain('United States of America')
   })
 
+  it('lists countries with samples but no shape below the map', async () => {
+    renderMap({ counts: { USA: 900, SGP: 12, MLT: 3 }, countryNames: { SGP: 'Singapore' } })
+    expect(await screen.findByTestId('map-unmapped-note')).toHaveTextContent(
+      'Too small to draw at this map scale: Singapore (12), MLT (3).',
+    )
+  })
+
+  it('has no such note when every country has a shape', async () => {
+    renderMap()
+    await screen.findByTestId('world-map-chart')
+    expect(screen.queryByTestId('map-unmapped-note')).toBeNull()
+  })
+
   it('toggles a country on click', async () => {
     const { props } = renderMap()
     await screen.findByTestId('world-map-chart')

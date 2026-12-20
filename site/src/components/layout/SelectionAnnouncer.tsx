@@ -1,0 +1,47 @@
+import { useEffect, useRef, useState } from 'react'
+import { ANNOUNCE_DELAY_MS, selectionMessage } from './format'
+
+export interface SelectionAnnouncerProps {
+  /** Samples in the current selection; `null` while data are not loaded. */
+  selected: number | null
+  /** Samples in the whole dataset, for "… of N". */
+  total: number | null
+  delayMs?: number
+}
+
+/**
+ * Visually hidden live region that tells screen reader users how many samples are selected after
+ * the filters change. Polite and debounced, so dragging a slider or typing in a search box gives
+ * one announcement when the user pauses, not one per step. The region is always mounted (and
+ * starts empty) so assistive tech picks up its first change; the count at load is not announced.
+ */
+export function SelectionAnnouncer({
+  selected,
+  total,
+  delayMs = ANNOUNCE_DELAY_MS,
+}: SelectionAnnouncerProps) {
+  const [message, setMessage] = useState('')
+  const first = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (selected == null) return
+    if (first.current === null) {
+      first.current = selected
+      return
+    }
+    const timer = setTimeout(() => setMessage(selectionMessage(selected, total)), delayMs)
+    return () => clearTimeout(timer)
+  }, [selected, total, delayMs])
+
+  return (
+    <div
+      className="visually-hidden"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-testid="selection-announcer"
+    >
+      {message}
+    </div>
+  )
+}

@@ -11,6 +11,19 @@
   box-shadow: var(--shadow-sm);
 }
 
+/*
+ * Laid over the top of the main column instead of pushing it down, so the map and plots do not
+ * jump up when loading ends (layout shift).
+ */
+.loading {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  box-shadow: var(--shadow-md);
+}
+
 .error {
   background: var(--color-danger-soft);
   border-color: var(--color-danger-border);

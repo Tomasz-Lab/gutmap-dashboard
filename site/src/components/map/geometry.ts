@@ -63,6 +63,14 @@ export function loadWorldGeometry(fetchImpl: typeof fetch = fetch): Promise<Worl
   return pending
 }
 
+/**
+ * Start downloading the country shapes before the map first renders (e.g. while the sample data
+ * are still loading). Errors are left to `useWorldGeometry`, which shows them with a retry.
+ */
+export function prefetchWorldGeometry(): void {
+  loadWorldGeometry().catch(() => undefined)
+}
+
 /** Test hook: forget the cached geometry. */
 export function resetWorldGeometryCache() {
   pending = null

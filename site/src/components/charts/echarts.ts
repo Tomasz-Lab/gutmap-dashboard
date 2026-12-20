@@ -4,8 +4,6 @@
  */
 import { BarChart, MapChart } from 'echarts/charts'
 import {
-  BrushComponent,
-  DataZoomComponent,
   GeoComponent,
   GridComponent,
   LegendComponent,
@@ -21,8 +19,6 @@ import { CanvasRenderer } from 'echarts/renderers'
 echarts.use([
   BarChart,
   MapChart,
-  BrushComponent,
-  DataZoomComponent,
   GeoComponent,
   GridComponent,
   LegendComponent,

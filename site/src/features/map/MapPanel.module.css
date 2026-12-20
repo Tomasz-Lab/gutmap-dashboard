@@ -3,3 +3,50 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
+
+.details {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.summary {
+  width: fit-content;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.tableWrap {
+  max-height: 20rem;
+  margin-top: var(--space-2);
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  font-weight: var(--font-weight-regular);
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  color: var(--color-text-muted);
+}

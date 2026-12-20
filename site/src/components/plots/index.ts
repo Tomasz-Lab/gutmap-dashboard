@@ -1,6 +1,7 @@
 export * from './adapters'
 export * from './format'
 export * from './options'
+export * from './summaries'
 export { CategoryBars, type CategoryBarsProps } from './CategoryBars'
 export { CompletenessBars, type CompletenessBarsProps } from './CompletenessBars'
 export { Histogram, type HistogramProps } from './Histogram'

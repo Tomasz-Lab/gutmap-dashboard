@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import { EChart, useChartTheme, type EChartEventHandlers } from '../charts'
 import type { HistogramBin, ReferenceLine } from './adapters'
+import { formatCompact, formatNumber } from './format'
 import { buildHistogramOption } from './options'
 import { PlotEmpty } from './PlotEmpty'
+import { histogramSummary } from './summaries'
 
 export interface HistogramProps {
   bins: readonly HistogramBin[]
@@ -52,6 +54,15 @@ export function Histogram({
       },
     [onBinClick, bins],
   )
+  const description = useMemo(
+    () =>
+      histogramSummary(
+        bins,
+        unknownCount,
+        formatX ?? (scale === 'log' ? formatCompact : formatNumber),
+      ),
+    [bins, unknownCount, formatX, scale],
+  )
   const known = bins.reduce((a, b) => a + b.count, 0)
   if (known + unknownCount === 0) return <PlotEmpty minHeight={`${height}px`} />
   return (
@@ -60,6 +71,7 @@ export function Histogram({
       onEvents={onEvents}
       height={height}
       testId={testId}
+      description={description}
       ariaLabel={`${xLabel} histogram: ${known.toLocaleString('en-US')} samples with a value, ${unknownCount.toLocaleString('en-US')} unknown`}
     />
   )

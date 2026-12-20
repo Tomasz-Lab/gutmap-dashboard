@@ -116,8 +116,17 @@ describe('buildHistogramOption', () => {
     const lines = option.series[1].markLine.data
     expect(option.series[1].xAxisIndex).toBe(1)
     expect(option.xAxis[1].max).toBe(bmiBins.length + 2)
-    expect(lines.map((l: Any) => l.name)).toEqual(['18.5 normal', '25 overweight', '30 obese'])
+    expect(lines.map((l: Any) => l.name)).toEqual(['18.5\nnormal', '25\noverweight', '30\nobese'])
     expect(lines[0].xAxis).toBeCloseTo(4.25)
+  })
+
+  it('draws reference-line labels above the plot and leaves room for them', () => {
+    expect(option.series[1].markLine.label.position).toBe('end')
+    const plain = buildHistogramOption(
+      { bins: bmiBins, unknownCount: 0, xLabel: 'x' },
+      theme,
+    ) as Any
+    expect(option.grid.top).toBeGreaterThan(plain.grid.top + 20)
   })
 
   it('scales the y axis to the largest bar including unknown', () => {

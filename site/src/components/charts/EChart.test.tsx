@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -23,10 +23,58 @@ describe('EChart', () => {
   it('renders an accessible container and applies the option', () => {
     render(<EChart option={{ series: [] }} ariaLabel="Age histogram" testId="chart" />)
     expect(screen.getByRole('img', { name: 'Age histogram' })).toBeInTheDocument()
-    expect(instance.setOption).toHaveBeenCalledWith(
-      { aria: { enabled: true }, series: [] },
-      { notMerge: true },
+    expect(instance.setOption).toHaveBeenCalledWith({ series: [] }, { notMerge: true })
+  })
+
+  it('links a visually hidden text version of the data', () => {
+    render(<EChart option={{}} ariaLabel="Health state" description="healthy 2,989." />)
+    const chart = screen.getByRole('img', { name: 'Health state' })
+    expect(chart).toHaveAccessibleDescription('healthy 2,989.')
+  })
+
+  it('holds back updates while off screen and draws the newest one when visible', () => {
+    let notify: (entries: { isIntersecting: boolean }[]) => void = () => undefined
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: typeof notify) {
+          notify = cb
+        }
+        observe() {}
+        disconnect() {}
+      },
     )
+    try {
+      const { rerender } = render(<EChart option={{ series: [1] }} ariaLabel="x" />)
+      expect(instance.setOption).toHaveBeenLastCalledWith({ series: [1] }, { notMerge: true })
+      act(() => notify([{ isIntersecting: false }]))
+      rerender(<EChart option={{ series: [2] }} ariaLabel="x" />)
+      rerender(<EChart option={{ series: [3] }} ariaLabel="x" />)
+      expect(instance.setOption).toHaveBeenCalledTimes(1)
+      act(() => notify([{ isIntersecting: true }]))
+      expect(instance.setOption).toHaveBeenCalledTimes(2)
+      expect(instance.setOption).toHaveBeenLastCalledWith({ series: [3] }, { notMerge: true })
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('turns animations off when the user prefers reduced motion', () => {
+    const original = window.matchMedia
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia
+    try {
+      render(<EChart option={{ series: [] }} ariaLabel="x" />)
+      expect(instance.setOption).toHaveBeenLastCalledWith(
+        { series: [], animation: false },
+        { notMerge: true },
+      )
+    } finally {
+      window.matchMedia = original
+    }
   })
 
   it('binds events and disposes on unmount', () => {

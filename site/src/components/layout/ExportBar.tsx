@@ -19,7 +19,7 @@ export function ExportBar({ selected, children }: ExportBarProps) {
   return (
     <section className={styles.bar} aria-label="Export" data-testid="export-bar">
       <div className={styles.inner}>
-        <p className={styles.count} aria-live="polite" data-testid="export-count">
+        <p className={styles.count} data-testid="export-count">
           <strong>{formatCount(count)}</strong> {count === 1 ? 'sample' : 'samples'} selected
         </p>
         <div className={styles.actions}>
