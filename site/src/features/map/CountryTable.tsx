@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { formatCount } from '../../components/layout'
 import { formatShare } from '../../components/map/mapData'
 import { UNKNOWN } from '../../engine'
 import styles from './MapPanel.module.css'
 
 export interface CountryTableProps {
+  /** Id for the "View as table" button's `aria-controls`. */
+  id: string
+  /** Whether the table is shown (the button in the figure's controls toggles it). */
+  open: boolean
   /** Samples per ISO3 code (as given to the map, `unknown` included). */
   counts: Readonly<Record<string, number>>
   total: number
@@ -13,11 +17,10 @@ export interface CountryTableProps {
 }
 
 /**
- * The map's data as a table, behind a disclosure: a text alternative to the canvas for screen
- * reader and keyboard users. Rows are only rendered while it is open.
+ * The map's data as a table, behind the "View as table" disclosure button: a text alternative
+ * to the canvas for screen reader and keyboard users. Rows are only rendered while it is open.
  */
-export function CountryTable({ counts, total, names, selected }: CountryTableProps) {
-  const [open, setOpen] = useState(false)
+export function CountryTable({ id, open, counts, total, names, selected }: CountryTableProps) {
   const rows = useMemo(
     () =>
       Object.entries(counts)
@@ -37,12 +40,7 @@ export function CountryTable({ counts, total, names, selected }: CountryTablePro
   )
   const selectedSet = new Set(selected)
   return (
-    <details
-      className={styles.details}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-      data-testid="map-table"
-    >
-      <summary className={styles.summary}>View as table ({rows.length} countries)</summary>
+    <div id={id} className={styles.details} hidden={!open} data-testid="map-table">
       {open && (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -73,6 +71,6 @@ export function CountryTable({ counts, total, names, selected }: CountryTablePro
           </table>
         </div>
       )}
-    </details>
+    </div>
   )
 }

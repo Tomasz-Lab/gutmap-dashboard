@@ -1,6 +1,10 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useId, useMemo, useState } from 'react'
 import { ChartSkeleton } from '../../components/charts/ChartSkeleton'
 import { formatCount, Panel } from '../../components/layout'
+import { DEFAULT_MAP_VIEW, isMoved, type MapView } from '../../components/map/frame'
+import { MapFrame } from '../../components/map/MapFrame'
+import { MapLegend } from '../../components/map/MapLegend'
+import { scaleCounts, toCountMap } from '../../components/map/mapData'
 import { MapScaleToggle } from '../../components/map/MapScaleToggle'
 import type { MapScale } from '../../components/map/scale'
 import { useDashboard } from '../../state'
@@ -17,16 +21,29 @@ const worldMapModule = import('../../components/map/WorldMap').then((m) => ({
 void import('../../components/map/geometry').then((m) => m.prefetchWorldGeometry())
 const WorldMap = lazy(() => worldMapModule)
 
-const MAP_HEIGHT = 420
 const NO_VALUES: readonly string[] = []
 
-/** World map panel: sample counts by country; clicking a country toggles the country filter. */
+const skeleton = (
+  <MapFrame>
+    <ChartSkeleton height="100%" />
+  </MapFrame>
+)
+
+/**
+ * Fig. 1, the world map (ADR 0014): sample counts by country; clicking a country toggles the
+ * country filter. The legend, the controls, the table and the footnote live here, outside the
+ * lazy map chunk, so they work while the map loads or when it fails.
+ */
 export function MapPanel() {
   const { results, columns, lookups, filters, setFieldFilter } = useDashboard()
   const [scale, setScale] = useState<MapScale>('log')
+  const [view, setView] = useState<MapView>(DEFAULT_MAP_VIEW)
+  const [tableOpen, setTableOpen] = useState(false)
+  const tableId = useId()
 
   const values = columns[COUNTRY_FIELD]?.values ?? NO_VALUES
   const data = useMemo(() => (results ? mapCounts(results.map, values) : null), [results, values])
+  const domain = useMemo(() => (data ? scaleCounts(toCountMap(data.counts)) : []), [data])
   const selected = useMemo(() => selectedCountries(filters), [filters])
   const names = useMemo(
     () => Object.fromEntries((lookups?.countries ?? []).map((c) => [c.iso3, c.name])),
@@ -42,38 +59,73 @@ export function MapPanel() {
 
   return (
     <Panel
+      variant="figure"
+      figLabel="Fig. 1"
       title="Samples by country"
-      subtitle="Sample count per country; click a country to filter by it"
-      actions={<MapScaleToggle scale={scale} onScaleChange={setScale} />}
+      subtitle="in the current selection. Click a country to add it as a filter."
       testId="panel-map"
     >
       {data ? (
-        <Suspense fallback={<ChartSkeleton height={`${MAP_HEIGHT}px`} />}>
+        <Suspense fallback={skeleton}>
           <WorldMap
             counts={data.counts}
             total={data.total}
             selected={selected}
             scale={scale}
-            onScaleChange={setScale}
             onToggleCountry={onToggleCountry}
             countryNames={names}
-            showScaleToggle={false}
-            height={MAP_HEIGHT}
+            view={view}
+            onViewChange={setView}
           />
         </Suspense>
       ) : (
-        <ChartSkeleton height={`${MAP_HEIGHT}px`} />
+        skeleton
       )}
       {/* Outside Suspense: shown as soon as results arrive, without waiting for the map chunk. */}
-      {data && data.unknown > 0 && (
-        <p className={styles.note} data-testid="map-unknown-note">
-          {formatCount(data.unknown)} {data.unknown === 1 ? 'sample' : 'samples'} with unknown
-          country {data.unknown === 1 ? 'is' : 'are'} not shown on the map.
-        </p>
-      )}
+      <div className={styles.figFoot}>
+        {data ? <MapLegend counts={domain} scale={scale} unknown={data.unknown} /> : <div />}
+        <div className={styles.controls}>
+          <MapScaleToggle scale={scale} onScaleChange={setScale} />
+          <button
+            type="button"
+            className={styles.control}
+            onClick={() => setView({ ...DEFAULT_MAP_VIEW })}
+            disabled={!isMoved(view)}
+          >
+            Reset view
+          </button>
+          <button
+            type="button"
+            className={styles.control}
+            aria-expanded={tableOpen}
+            aria-controls={tableId}
+            onClick={() => setTableOpen((open) => !open)}
+            disabled={!data}
+          >
+            View as table
+          </button>
+        </div>
+      </div>
       {data && (
-        <CountryTable counts={data.counts} total={data.total} names={names} selected={selected} />
+        <CountryTable
+          id={tableId}
+          open={tableOpen}
+          counts={data.counts}
+          total={data.total}
+          names={names}
+          selected={selected}
+        />
       )}
+      <p className={styles.foot}>
+        Natural Earth I projection; Antarctica is not drawn.{' '}
+        {data && data.unknown > 0 && (
+          <span data-testid="map-unknown-note">
+            {formatCount(data.unknown)} {data.unknown === 1 ? 'sample' : 'samples'} with unknown
+            country {data.unknown === 1 ? 'is' : 'are'} counted but not mapped.{' '}
+          </span>
+        )}
+        Original studies are credited by BioProject and PMID.
+      </p>
     </Panel>
   )
 }

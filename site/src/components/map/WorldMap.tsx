@@ -1,11 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { EChart, useChartTheme, type ECharts, type EChartEventHandlers } from '../charts'
 import { Button } from '../layout/Button'
 import { formatCount } from '../layout/format'
+import { isFrameRegion, isMoved, type MapView } from './frame'
 import { useWorldGeometry } from './geometry'
-import { buildMapData, toCountMap, unmappedCounts, type CountryCounts } from './mapData'
-import { buildMapOption, useMapColors, type MapView } from './mapOption'
-import { MapScaleToggle } from './MapScaleToggle'
+import { MapFrame } from './MapFrame'
+import {
+  buildMapData,
+  scaleCounts,
+  toCountMap,
+  unmappedCounts,
+  type CountryCounts,
+} from './mapData'
+import { buildMapOption, useMapColors } from './mapOption'
 import type { MapScale } from './scale'
 import styles from './WorldMap.module.css'
 
@@ -21,19 +28,20 @@ export interface WorldMapProps {
   /** Selected countries (ISO3); drawn with an accent outline. */
   selected: readonly string[]
   scale: MapScale
-  onScaleChange: (scale: MapScale) => void
   /** Called with the ISO3 code of a clicked country. */
   onToggleCountry: (iso3: string) => void
   /** ISO3 → display name (e.g. from `countries.json`); falls back to Natural Earth names. */
   countryNames?: Readonly<Record<string, string>>
-  /** Render the log/linear switch inside the map; set false when it sits in the panel header. */
-  showScaleToggle?: boolean
-  /** Map height as a CSS length or pixels. */
-  height?: number | string
+  /**
+   * Zoom and centre. Controlled, so the figure's "Reset view" button (outside the lazy map
+   * chunk) can reset it; data updates keep it.
+   */
+  view: MapView
+  /** Called once the user's zoom or pan settles. */
+  onViewChange: (view: MapView) => void
 }
 
-const OUTLINE_WIDTH = 2.5
-const DEFAULT_VIEW: MapView = { zoom: 1 }
+const OUTLINE_WIDTH = 2
 
 interface RoamState {
   zoom?: number
@@ -41,30 +49,32 @@ interface RoamState {
 }
 
 /**
- * World choropleth of sample counts by country (ECharts map on Natural Earth 110m shapes).
- * Props-driven: it does not read or change filter state itself.
+ * World choropleth of sample counts by country (ECharts map on Natural Earth 110m shapes, in
+ * the Natural Earth I projection, framed like a figure). Props-driven: it does not read or
+ * change filter state itself.
  */
 export function WorldMap({
   counts,
   total,
   selected,
   scale,
-  onScaleChange,
   onToggleCountry,
   countryNames,
-  showScaleToggle = true,
-  height = 420,
+  view,
+  onViewChange,
 }: WorldMapProps) {
   const theme = useChartTheme()
   const geometry = useWorldGeometry()
   const colors = useMapColors()
 
-  // The view (zoom/centre) is fed back into the option so data updates keep the user's view.
-  // While the user drags or zooms, ECharts owns it; it is copied into state once roaming
-  // settles, which also lets the label rule use the zoom level.
-  const [view, setView] = useState<MapView>(DEFAULT_VIEW)
+  // While the user drags or zooms, ECharts owns the view; it is reported once roaming settles
+  // and fed back into the option, which also lets the label rule use the zoom level.
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => () => clearTimeout(settle.current), [])
+  // A reset from outside must not be overwritten by a roam that was still settling.
+  useEffect(() => {
+    if (!isMoved(view)) clearTimeout(settle.current)
+  }, [view])
 
   const countMap = useMemo(() => toCountMap(counts), [counts])
   const ready = geometry.status === 'ready' ? geometry.geometry : null
@@ -84,36 +94,39 @@ export function WorldMap({
       zoom: view.zoom,
       outline: { color: colors.accent, width: OUTLINE_WIDTH },
     })
-    return buildMapOption({ data, scale, theme, colors, nameOf, total, view })
+    return buildMapOption({
+      data,
+      scale,
+      theme,
+      colors,
+      nameOf,
+      total,
+      view,
+      domainCounts: scaleCounts(countMap),
+    })
   }, [ready, countMap, selected, scale, view, colors, theme, nameOf, total])
 
   const onEvents = useMemo<EChartEventHandlers>(
     () => ({
       click: (params) => {
         const name = (params as { name?: string }).name
-        if (name) onToggleCountry(name)
+        if (name && !isFrameRegion(name)) onToggleCountry(name)
       },
       georoam: (_params, chart: ECharts) => {
         clearTimeout(settle.current)
         settle.current = setTimeout(() => {
           const series = (chart.getOption() as { series?: RoamState[] }).series?.[0]
-          setView({ zoom: series?.zoom ?? 1, center: series?.center })
+          onViewChange({ zoom: series?.zoom ?? 1, center: series?.center })
         }, 200)
       },
     }),
-    [onToggleCountry],
+    [onToggleCountry, onViewChange],
   )
 
   const unmapped = useMemo(
     () => (ready ? unmappedCounts(countMap, ready.areas) : []),
     [ready, countMap],
   )
-
-  const moved = view.zoom !== 1 || view.center !== undefined
-  const resetView = () => {
-    clearTimeout(settle.current)
-    setView({ ...DEFAULT_VIEW }) // always a new object, so the option is rebuilt
-  }
 
   const withSamples = useMemo(() => {
     let n = 0
@@ -123,36 +136,32 @@ export function WorldMap({
 
   return (
     <div className={styles.root} data-testid="world-map">
-      {geometry.status === 'loading' && (
-        <div className={styles.state} style={{ height }} role="status">
-          Loading map…
-        </div>
-      )}
-      {geometry.status === 'error' && (
-        <div className={styles.state} style={{ height }} role="alert">
-          <span>The map could not be loaded.</span>
-          <Button size="sm" onClick={geometry.retry}>
-            Try again
-          </Button>
-        </div>
-      )}
-      {option && (
-        <EChart
-          option={option}
-          onEvents={onEvents}
-          height={height}
-          testId="world-map-chart"
-          ariaLabel={`World map of sample counts by country, ${scale} colour scale; ${withSamples} ${
-            withSamples === 1 ? 'country has' : 'countries have'
-          } samples. Click a country to filter by it.`}
-        />
-      )}
-      <div className={styles.toolbar}>
-        {showScaleToggle && <MapScaleToggle scale={scale} onScaleChange={onScaleChange} />}
-        <Button size="sm" variant="secondary" onClick={resetView} disabled={!moved}>
-          Reset view
-        </Button>
-      </div>
+      <MapFrame ticks={!isMoved(view)}>
+        {geometry.status === 'loading' && (
+          <div className={styles.state} role="status">
+            Loading map…
+          </div>
+        )}
+        {geometry.status === 'error' && (
+          <div className={styles.state} role="alert">
+            <span>The map could not be loaded.</span>
+            <Button size="sm" onClick={geometry.retry}>
+              Try again
+            </Button>
+          </div>
+        )}
+        {option && (
+          <EChart
+            option={option}
+            onEvents={onEvents}
+            height="100%"
+            testId="world-map-chart"
+            ariaLabel={`World map of sample counts by country, ${scale} colour scale; ${withSamples} ${
+              withSamples === 1 ? 'country has' : 'countries have'
+            } samples. Click a country to filter by it.`}
+          />
+        )}
+      </MapFrame>
       {unmapped.length > 0 && (
         <p className={styles.note} data-testid="map-unmapped-note">
           Too small to draw at this map scale:{' '}

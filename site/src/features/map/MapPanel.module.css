@@ -1,23 +1,62 @@
-.note {
-  margin: var(--space-2) 0 0;
+/* Under the map: the legend on the left, the controls on the right (ADR 0014). */
+.figFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Square mono control, the same look as the Log/Linear segments. */
+.control {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0;
+  background: none;
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+.control:hover:not(:disabled),
+.control[aria-expanded='true'] {
+  color: var(--color-text);
+}
+
+.control:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.foot {
+  margin: 14px 0 0;
+  color: var(--color-text-subtle);
+  font: var(--font-size-xs) / 1.5 var(--font-serif);
 }
 
 .details {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
   font-size: var(--font-size-sm);
-}
-
-.summary {
-  width: fit-content;
-  color: var(--color-accent);
-  cursor: pointer;
 }
 
 .tableWrap {
   max-height: 20rem;
-  margin-top: var(--space-2);
   overflow: auto;
 }
 
@@ -29,7 +68,7 @@
 .table th,
 .table td {
   padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--hairline);
   text-align: left;
   font-weight: var(--font-weight-regular);
 }
@@ -37,13 +76,16 @@
 .table thead th {
   position: sticky;
   top: 0;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-semibold);
+  background: var(--color-bg);
+  color: var(--color-text-subtle);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1.6 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .table .num {
   text-align: right;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

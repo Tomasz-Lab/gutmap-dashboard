@@ -1,0 +1,54 @@
+/* Room for the labels: longitudes above the frame, latitudes left of it. */
+.plot {
+  position: relative;
+  margin: 18px 0 0 40px;
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  border: var(--hairline);
+  background: var(--color-surface);
+}
+
+/* Positioned against .plot, whose box is the frame's (the margins are outside it). */
+.lon,
+.lat {
+  position: absolute;
+  color: var(--chart-text);
+  font: 10px/1 var(--font-mono);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.lon {
+  top: -15px;
+  transform: translateX(-50%);
+}
+
+.lat {
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+/* 4 px outward tick marks, as on the landing. */
+.lon::after,
+.lat::after {
+  content: '';
+  position: absolute;
+  background: var(--chart-axis);
+}
+
+.lon::after {
+  top: 11px;
+  left: 50%;
+  width: 1px;
+  height: 4px;
+}
+
+.lat::after {
+  top: 50%;
+  left: calc(100% + 4px);
+  width: 4px;
+  height: 1px;
+}

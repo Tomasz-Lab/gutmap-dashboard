@@ -18,7 +18,7 @@ vi.mock('../charts', async () => {
 })
 
 const { WorldMap } = await import('./WorldMap')
-const { resetWorldGeometryCache, WORLD_MAP_NAME } = await import('./geometry')
+const { mapGeometry, resetWorldGeometryCache, WORLD_MAP_NAME } = await import('./geometry')
 
 const square = (x: number, y: number, s: number) => [
   [
@@ -35,6 +35,7 @@ const GEO = {
     { iso3: 'BRA', name: 'Brazil', g: square(-60, -20, 20) },
     { iso3: 'USA', name: 'United States of America', g: square(-110, 30, 30) },
     { iso3: 'EGY', name: 'Egypt', g: square(25, 22, 10) },
+    { iso3: 'ATA', name: 'Antarctica', g: square(-180, -90, 30) },
   ].map((f) => ({
     type: 'Feature',
     properties: { iso3: f.iso3, name: f.name, cp: [0, 0] },
@@ -60,6 +61,13 @@ afterEach(() => {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const series = () => (chart.props!.option as any).series[0]
+/** Data items for countries (the frame lines come first and are named `_…`). */
+const countries = () =>
+  series().data.filter((d: { name: string }) => !d.name.startsWith('_')) as {
+    name: string
+    value: number
+    itemStyle?: { borderWidth: number }
+  }[]
 const fakeInstance = (option: unknown) => ({ getOption: () => option }) as never
 
 function renderMap(overrides: Partial<Parameters<typeof WorldMap>[0]> = {}) {
@@ -68,8 +76,9 @@ function renderMap(overrides: Partial<Parameters<typeof WorldMap>[0]> = {}) {
     total: 1000,
     selected: ['EGY'],
     scale: 'log' as const,
-    onScaleChange: vi.fn(),
     onToggleCountry: vi.fn(),
+    view: { zoom: 1 },
+    onViewChange: vi.fn(),
     ...overrides,
   }
   return { props, ...render(<WorldMap {...props} />) }
@@ -81,12 +90,14 @@ describe('WorldMap', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Loading map')
     expect(await screen.findByTestId('world-map-chart')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}geo/countries-110m.json`)
-    expect(chart.registerMap).toHaveBeenCalledWith(WORLD_MAP_NAME, GEO)
+    // Antarctica is dropped (the map is cropped at 57°S); the frame lines come first.
+    const registered = { ...GEO, features: GEO.features.filter((f) => f.properties.iso3 !== 'ATA') }
+    expect(chart.registerMap).toHaveBeenCalledWith(WORLD_MAP_NAME, mapGeometry(registered as never))
     expect(screen.getByRole('img')).toHaveAccessibleName(/2 countries have samples/)
 
-    const names = series().data.map((d: { name: string }) => d.name)
+    const names = countries().map((d) => d.name)
     expect(names).toEqual(['USA', 'BRA', 'EGY']) // `unknown` has no shape; EGY is selected
-    expect(series().data[2].itemStyle.borderWidth).toBeGreaterThan(1)
+    expect(countries()[2]!.itemStyle!.borderWidth).toBeGreaterThan(1)
   })
 
   it('accepts counts as a Map and uses caller-provided country names in the tooltip', async () => {
@@ -94,8 +105,9 @@ describe('WorldMap', () => {
     await screen.findByTestId('world-map-chart')
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const formatter = (chart.props!.option as any).tooltip.formatter
-    expect(formatter({ name: 'BRA', data: series().data[0] })).toContain('Brasil')
-    expect(formatter({ name: 'BRA', data: series().data[0] })).toContain('250 samples · 25%')
+    const html: string = formatter({ name: 'BRA', data: countries()[0] })
+    expect(html).toContain('Brasil')
+    expect(html.replace(/<[^>]+>/g, '')).toContain('250 samples · 25%')
     expect(formatter({ name: 'USA' })).toContain('United States of America')
   })
 
@@ -117,32 +129,38 @@ describe('WorldMap', () => {
     await screen.findByTestId('world-map-chart')
     act(() => chart.props!.onEvents!.click!({ name: 'BRA' }, fakeInstance({})))
     expect(props.onToggleCountry).toHaveBeenCalledWith('BRA')
+    act(() => chart.props!.onEvents!.click!({ name: '_graticule' }, fakeInstance({})))
+    expect(props.onToggleCountry).toHaveBeenCalledTimes(1)
   })
 
-  it('switches between log and linear', async () => {
+  it('lists Antarctica as not drawn instead of drawing it', async () => {
+    renderMap({ counts: { ATA: 4, USA: 1 }, selected: [], countryNames: { ATA: 'Antarctica' } })
+    expect(await screen.findByTestId('map-unmapped-note')).toHaveTextContent('Antarctica (4)')
+    expect(countries().map((d) => d.name)).toEqual(['USA'])
+  })
+
+  it('uses the count, not its log, on the linear scale', async () => {
     const { props, rerender } = renderMap()
     await screen.findByTestId('world-map-chart')
-    expect(screen.getByRole('button', { name: 'Log' })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(screen.getByRole('button', { name: 'Linear' }))
-    expect(props.onScaleChange).toHaveBeenCalledWith('linear')
-
     rerender(<WorldMap {...props} scale="linear" />)
-    expect(series().data[0].value).toBe(900)
+    expect(countries()[0]!.value).toBe(900)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    expect((chart.props!.option as any).visualMap.max).toBe(900)
+    expect((chart.props!.option as any).visualMap).toBeUndefined()
+    expect(screen.getByRole('img')).toHaveAccessibleName(/linear colour scale/)
   })
 
-  it('can leave the scale switch to the panel header', async () => {
-    renderMap({ showScaleToggle: false })
-    await screen.findByTestId('world-map-chart')
-    expect(screen.queryByRole('group', { name: 'Colour scale' })).not.toBeInTheDocument()
-  })
-
-  it('keeps the zoomed view across data updates and resets it on request', async () => {
+  it('frames the map with lat/lon labels, hidden once the view has moved', async () => {
     const { props, rerender } = renderMap()
     await screen.findByTestId('world-map-chart')
-    const reset = screen.getByRole('button', { name: 'Reset view' })
-    expect(reset).toBeDisabled()
+    expect(screen.getByText('30°N')).toBeInTheDocument()
+    expect(screen.getByText('150°W')).toBeInTheDocument()
+    rerender(<WorldMap {...props} view={{ zoom: 2 }} />)
+    expect(screen.queryByText('30°N')).toBeNull()
+  })
+
+  it('reports the settled view and draws the view it is given', async () => {
+    const { props, rerender } = renderMap()
+    await screen.findByTestId('world-map-chart')
 
     vi.useFakeTimers()
     const roamed = fakeInstance({ series: [{ zoom: 3, center: [10, 50] }] })
@@ -150,16 +168,24 @@ describe('WorldMap', () => {
       chart.props!.onEvents!.georoam!({}, roamed)
       vi.advanceTimersByTime(250)
     })
-    expect(series()).toMatchObject({ zoom: 3, center: [10, 50] })
-    expect(reset).toBeEnabled()
+    expect(props.onViewChange).toHaveBeenCalledWith({ zoom: 3, center: [10, 50] })
 
-    rerender(<WorldMap {...props} counts={{ USA: 1 }} />)
+    rerender(<WorldMap {...props} view={{ zoom: 3, center: [10, 50] }} counts={{ USA: 1 }} />)
     expect(series()).toMatchObject({ zoom: 3, center: [10, 50] })
 
-    fireEvent.click(reset)
+    rerender(<WorldMap {...props} view={{ zoom: 1 }} />)
     expect(series().zoom).toBe(1)
     expect(series().center).toBeUndefined()
-    expect(reset).toBeDisabled()
+  })
+
+  it('drops a roam that was still settling when the view is reset', async () => {
+    const { props, rerender } = renderMap({ view: { zoom: 2 } })
+    await screen.findByTestId('world-map-chart')
+    vi.useFakeTimers()
+    act(() => chart.props!.onEvents!.georoam!({}, fakeInstance({ series: [{ zoom: 4 }] })))
+    rerender(<WorldMap {...props} view={{ zoom: 1 }} />)
+    act(() => vi.advanceTimersByTime(250))
+    expect(props.onViewChange).not.toHaveBeenCalled()
   })
 
   it('shows an error with a retry when the geometry fails to load', async () => {

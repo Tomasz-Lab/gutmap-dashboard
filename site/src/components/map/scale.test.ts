@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatScaleLabel, fromScaleValue, scaleDomain, toScaleValue } from './scale'
+import { formatTickLabel, fromScaleValue, scaleDomain, scaleTicks, toScaleValue } from './scale'
 
 describe('map colour scale', () => {
   it('uses log10 of the count on the log scale and the count on the linear scale', () => {
@@ -23,10 +23,31 @@ describe('map colour scale', () => {
   })
 
   it('formats legend labels as readable counts, not log values', () => {
-    expect(formatScaleLabel(0, 'log')).toBe('1')
-    expect(formatScaleLabel(Math.log10(18_234), 'log')).toBe('18.2K')
-    expect(formatScaleLabel(Math.log10(250), 'log')).toBe('250')
-    expect(formatScaleLabel(2.5, 'linear')).toBe('2.5')
-    expect(formatScaleLabel(1_500_000, 'linear')).toBe('1.5M')
+    expect(formatTickLabel(1)).toBe('1')
+    expect(formatTickLabel(1000)).toBe('1,000')
+    expect(formatTickLabel(25_000)).toBe('25,000')
+    expect(formatTickLabel(150_000)).toBe('150K')
+    expect(formatTickLabel(1_500_000)).toBe('1.5M')
+  })
+
+  it('puts log ticks at powers of ten along the ramp', () => {
+    const ticks = scaleTicks(scaleDomain([1077, 3], 'log'), 'log')
+    expect(ticks.map((t) => t.label)).toEqual(['1', '10', '100', '1,000'])
+    expect(ticks[0]!.at).toBe(0)
+    expect(ticks[3]!.at).toBeCloseTo((3 / Math.log10(1077)) * 100)
+    // A tiny domain still has its ends.
+    expect(scaleTicks(scaleDomain([1], 'log'), 'log').map((t) => t.label)).toEqual(['1', '10'])
+  })
+
+  it('keeps at most five log ticks', () => {
+    const ticks = scaleTicks(scaleDomain([5_000_000], 'log'), 'log')
+    expect(ticks.map((t) => t.label)).toEqual(['1', '100', '10,000', '1M'])
+  })
+
+  it('puts linear ticks at 1 and nice multiples', () => {
+    const ticks = scaleTicks(scaleDomain([1077], 'linear'), 'linear')
+    expect(ticks.map((t) => t.label)).toEqual(['1', '500', '1,000'])
+    expect(ticks.every((t) => t.at >= 0 && t.at <= 100)).toBe(true)
+    expect(scaleTicks(scaleDomain([2], 'linear'), 'linear').map((t) => t.label)).toEqual(['1', '2'])
   })
 })

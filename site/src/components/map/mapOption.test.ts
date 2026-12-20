@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { readChartTheme } from '../charts/theme'
 import { buildMapData, toCountMap } from './mapData'
-import { buildMapOption, luminance, mapPalette, readMapColors, tooltipHtml } from './mapOption'
+import { GRATICULE_NAME, OUTLINE_NAME } from './frame'
+import { buildMapOption, MAP_PROJECTION, readMapColors, tooltipHtml } from './mapOption'
+import { rampColor } from './ramp'
 
 const theme = readChartTheme()
 const colors = readMapColors()
@@ -17,7 +19,7 @@ function option(scale: 'log' | 'linear') {
       ['USA', 1000],
       ['CIV', 30],
     ]),
-    outline: { color: colors.accent, width: 2.5 },
+    outline: { color: colors.accent, width: 2 },
   })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return buildMapOption({
@@ -49,13 +51,62 @@ describe('buildMapOption', () => {
     )
   })
 
-  it('shows a log colour bar with readable labels, or a linear one', () => {
-    const log = option('log').visualMap
-    expect(log).toMatchObject({ type: 'continuous', min: 0, max: 3, text: ['1K', '1'] })
-    // No hover-indicator label: it would duplicate the end labels (e.g. the max at the top).
-    expect(log.formatter(3)).toBe('')
-    const linear = option('linear').visualMap
-    expect(linear).toMatchObject({ min: 1, max: 1000, text: ['1K', '1'] })
+  it('draws in the Natural Earth I projection (y down for ECharts) and inverts it', () => {
+    const series = option('log').series[0]
+    expect(series.projection).toBe(MAP_PROJECTION)
+    const [x, y] = MAP_PROJECTION.project([30, 45])
+    expect(y).toBeLessThan(0) // north is up on screen
+    const [lon, lat] = MAP_PROJECTION.unproject([x!, y!])
+    expect(lon).toBeCloseTo(30, 5)
+    expect(lat).toBeCloseTo(45, 5)
+  })
+
+  it('draws the outline and the graticule first, inert', () => {
+    const [outline, graticule] = option('log').series[0].data
+    expect(outline).toMatchObject({ name: OUTLINE_NAME, silent: true, label: { show: false } })
+    expect(graticule).toMatchObject({
+      name: GRATICULE_NAME,
+      silent: true,
+      emphasis: { disabled: true },
+      tooltip: { show: false },
+      itemStyle: { borderColor: colors.borderSoft },
+    })
+  })
+
+  it('colours countries along the ramp, with no visualMap', () => {
+    const log = option('log')
+    expect(log.visualMap).toBeUndefined()
+    const byName = (o: typeof log, name: string) =>
+      o.series[0].data.find((d: { name: string }) => d.name === name)
+    // Log: 1,000 is the top of the domain [0, 3], 10 is a third of the way up.
+    expect(byName(log, 'USA').itemStyle.areaColor).toBe(rampColor(colors.ramp, 1))
+    expect(byName(log, 'CIV').itemStyle.areaColor).toBe(rampColor(colors.ramp, 1 / 3))
+    const linear = option('linear')
+    expect(byName(linear, 'CIV').itemStyle.areaColor).toBe(rampColor(colors.ramp, 9 / 999))
+    // Labels pick the ink that reads on the fill.
+    expect(['#ffffff', '#111111']).toContain(byName(log, 'USA').label.color)
+  })
+
+  it('uses the count domain it is given (shared with the legend)', () => {
+    const data = buildMapData({
+      counts: toCountMap({ CIV: 10 }),
+      selected: [],
+      scale: 'log',
+      areas: new Map([['CIV', 30]]),
+      outline: { color: colors.accent, width: 2 },
+    })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const o = buildMapOption({
+      data,
+      scale: 'log',
+      theme,
+      colors,
+      nameOf,
+      total: 110,
+      view: { zoom: 1 },
+      domainCounts: [10, 100],
+    }) as any
+    expect(o.series[0].data.at(-1).itemStyle.areaColor).toBe(rampColor(colors.ramp, 0.5))
   })
 
   it('prints counts only on countries with samples', () => {
@@ -65,24 +116,26 @@ describe('buildMapOption', () => {
   })
 })
 
+const plain = (html: string) => html.replace(/<br\/>/g, '\n').replace(/<[^>]+>/g, '')
+
 describe('tooltipHtml', () => {
   it('shows country, count and share of the selection, escaping names', () => {
-    expect(tooltipHtml({ name: 'CIV', data: null }, nameOf, 2000)).toBe(
-      '<strong>Côte d&#39;Ivoire &#60;b&#62;</strong><br/>0 samples · 0% of selection',
-    )
-    expect(tooltipHtml({ name: 'USA', data: { count: 1 } as never }, nameOf, 4)).toContain(
+    const html = tooltipHtml({ name: 'CIV', data: null }, nameOf, 2000)
+    expect(html).toContain('<strong>Côte d&#39;Ivoire &#60;b&#62;</strong>')
+    expect(plain(html)).toBe('Côte d&#39;Ivoire &#60;b&#62;\n0 samples · 0% of selection')
+    expect(plain(tooltipHtml({ name: 'USA', data: { count: 1 } as never }, nameOf, 4))).toContain(
       '1 sample · 25% of selection',
     )
   })
-})
 
-describe('mapPalette', () => {
-  it('puts the high end on the colour that contrasts most with the background', () => {
-    expect(luminance('#ffffff')).toBeCloseTo(1)
-    expect(luminance('#000000')).toBe(0)
-    const light = mapPalette({ ...theme, empty: '#e6e8eb' })
-    const dark = mapPalette({ ...theme, empty: '#2a2f37' })
-    expect(light.at(-1)).toBe(theme.sequential[0]) // dark purple = most samples on light
-    expect(dark.at(-1)).toBe(theme.sequential.at(-1)) // yellow = most samples on dark
+  it('sets the numbers in the mono font and marks selected countries', () => {
+    const html = tooltipHtml(
+      { name: 'USA', data: { count: 3, selected: true } as never },
+      nameOf,
+      4,
+      'Menlo',
+    )
+    expect(html).toContain('<span style="font-family:Menlo">3</span>')
+    expect(plain(html)).toBe('United States\n3 samples · 75% of selection\nSelected')
   })
 })

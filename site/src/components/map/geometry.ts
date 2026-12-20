@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { echarts } from '../charts'
+import { frameFeatures } from './frame'
 import { geometryArea } from './labels'
 
 /** Name the geometry is registered under with `echarts.registerMap`. */
@@ -39,6 +40,23 @@ export function summariseGeometry(geo: CountryGeometry): WorldGeometry {
   return { areas, names }
 }
 
+/** Not drawn: the map is cropped at LAT_MIN (−57°), as on the landing. */
+export const DROPPED_REGIONS: readonly string[] = ['ATA']
+
+/**
+ * The geometry as registered with ECharts: the frame lines (outline and graticule) first, so
+ * they lie under the countries, then every country except Antarctica.
+ */
+export function mapGeometry(countries: CountryGeometry) {
+  return { type: countries.type, features: [...frameFeatures(), ...countries.features] }
+}
+
+/** The countries the map draws (Antarctica dropped). */
+export function drawnCountries(geo: CountryGeometry): CountryGeometry {
+  const features = geo.features.filter((f) => !DROPPED_REGIONS.includes(f.properties.iso3))
+  return { ...geo, features }
+}
+
 let pending: Promise<WorldGeometry> | null = null
 
 /** Fetches the geometry once, registers it with ECharts and caches the result. */
@@ -48,13 +66,15 @@ export function loadWorldGeometry(fetchImpl: typeof fetch = fetch): Promise<Worl
       if (!res.ok) throw new Error(`Map geometry failed to load (HTTP ${res.status})`)
       return res.json() as Promise<CountryGeometry>
     })
-    .then((geo) => {
+    .then((raw) => {
+      const countries = drawnCountries(raw)
       // Our iso3 property becomes the region name via the series' `nameProperty`.
       echarts.registerMap(
         WORLD_MAP_NAME,
-        geo as unknown as Parameters<typeof echarts.registerMap>[1],
+        mapGeometry(countries) as unknown as Parameters<typeof echarts.registerMap>[1],
       )
-      return summariseGeometry(geo)
+      // Areas and names cover the countries only, not the frame lines.
+      return summariseGeometry(countries)
     })
     .catch((error: unknown) => {
       pending = null // allow a retry
