@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.2.0](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.1.0...v0.2.0) (2026-12-20)
+
+
+### Features
+
+* landing sample atlas (hero map, counters, CTA, wordmark) + landing.json ([#126](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/126)) ([342bbe0](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/342bbe0f36e16c23bc225076a7b9a8d1b944fa3c))
+* **pipeline:** write summary.json with headline stats for the landing page ([#109](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/109)) ([771439e](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/771439e0ba512bcb0f035e5e1a650852c6d23d2a))
+* **site:** landing route (ADR 0010), spec section and landing skeleton ([#110](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/110)) ([97c4676](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/97c467627993a9476aa335463b18a1038f1e7278))
+* **site:** preload dashboard data on the landing and animate the switch ([#123](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/123)) ([431075b](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/431075bcf89b47fedb9aa2d16ef7ed592dfe3aec))
+
+
+### Performance
+
+* **site:** lazy dashboard chunk, no Suspense throttle and a fast countryAt on the landing ([#128](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/128)) ([e857216](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/e8572169111456504d7cfda73201d62bb9dfd649))
+
+
+### Documentation
+
+* add phase 7 (landing page) to the roadmap ([#108](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/108)) ([8a4d0a6](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/8a4d0a6035ead7c7c26951ab2c23f2c283c280e8))
+* add phase 8 (Ask, in-browser LLM) to the roadmap ([#121](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/121)) ([4ee0435](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/4ee0435f4867bfdb2375e3076789db5f36e71927))
+* close Phase 7 and accept ADR 0013 for the v0.2.0 release ([#130](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/130)) ([3b63cb3](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/3b63cb3bd2cf8a806788ffa9f10daddd79e2579a))
+* landing preload and roadmap after [#105](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/105) ([#124](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/124)) ([0088476](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/0088476cab5048ab5987dfe21452e85361f9518a))
+* mark v0.1.0 released in the roadmap ([#96](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/96)) ([f6df34e](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/f6df34e0b25f2b3d62966512020f47b092f28e25))
+* sync after landing route and summary.json ([#122](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/122)) ([cc0a71d](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/cc0a71deea05ac97ff818e42d2686e03b24c67c5))
+* sync after the landing sample atlas ([#126](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/126)) ([#127](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/127)) ([cbc8b09](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/cbc8b09bdb934fa868dcfa8710e83f7e1eb06158))
+
 ## [0.1.0](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.0.1...v0.1.0) (2026-12-20)
 
 
