@@ -12,7 +12,8 @@ export default defineConfig({
   base: process.env.VITE_BASE ?? '/gutmap-dashboard/',
   plugins: [react()],
   define: {
-    __APP_VERSION__: JSON.stringify(process.env.APP_VERSION ?? pkg.version),
+    // The deploy passes the release tag (e.g. `v0.4.0`); the UI adds its own `v`.
+    __APP_VERSION__: JSON.stringify((process.env.APP_VERSION ?? pkg.version).replace(/^v/, '')),
   },
   test: {
     environment: 'jsdom',
