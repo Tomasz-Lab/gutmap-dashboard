@@ -1,0 +1,488 @@
+{
+  "_comment": "Dictionaries of the synthetic dataset (uv run python -m pipeline build), for the Ask tests and eval. Regenerate when data/synthetic changes.",
+  "columns": [
+    {
+      "name": "sex",
+      "kind": "cat",
+      "values": ["female", "male", "unknown"]
+    },
+    {
+      "name": "country_iso3",
+      "kind": "cat",
+      "values": [
+        "AUS",
+        "AUT",
+        "BRA",
+        "CAN",
+        "CHN",
+        "DEU",
+        "DNK",
+        "ESP",
+        "FIN",
+        "FJI",
+        "FRA",
+        "GBR",
+        "GHA",
+        "IND",
+        "ISR",
+        "ITA",
+        "JPN",
+        "KOR",
+        "MDG",
+        "MEX",
+        "MNG",
+        "NLD",
+        "PER",
+        "SWE",
+        "TZA",
+        "USA",
+        "unknown"
+      ]
+    },
+    {
+      "name": "continent",
+      "kind": "cat",
+      "values": ["Africa", "Asia", "Europe", "North America", "Oceania", "South America", "unknown"]
+    },
+    {
+      "name": "health_label",
+      "kind": "cat",
+      "values": [
+        "COVID-19",
+        "Clostridioides difficile infection",
+        "Crohn's disease",
+        "HIV infection",
+        "Parkinson's disease",
+        "anorexia nervosa",
+        "colorectal adenoma",
+        "colorectal cancer",
+        "control",
+        "cystic fibrosis",
+        "healthy",
+        "healthy preterm infant",
+        "hypertension",
+        "inflammatory bowel disease",
+        "liver cirrhosis",
+        "melanoma",
+        "metabolic syndrome",
+        "multiple sclerosis",
+        "obesity",
+        "overweight",
+        "population-based cohort",
+        "prediabetes",
+        "preterm infant",
+        "type 1 diabetes",
+        "type 2 diabetes",
+        "ulcerative colitis",
+        "unknown"
+      ]
+    },
+    {
+      "name": "antibiotics",
+      "kind": "cat",
+      "values": ["no", "unknown", "yes"]
+    },
+    {
+      "name": "study_accession",
+      "kind": "cat",
+      "values": [
+        "PRJSYN0001",
+        "PRJSYN0002",
+        "PRJSYN0003",
+        "PRJSYN0004",
+        "PRJSYN0005",
+        "PRJSYN0006",
+        "PRJSYN0007",
+        "PRJSYN0008",
+        "PRJSYN0009",
+        "PRJSYN0010",
+        "PRJSYN0011",
+        "PRJSYN0012",
+        "PRJSYN0013",
+        "PRJSYN0014",
+        "PRJSYN0015",
+        "PRJSYN0016",
+        "PRJSYN0017",
+        "PRJSYN0018",
+        "PRJSYN0019",
+        "PRJSYN0020",
+        "PRJSYN0021",
+        "PRJSYN0022",
+        "PRJSYN0023",
+        "PRJSYN0024",
+        "PRJSYN0025",
+        "PRJSYN0026",
+        "PRJSYN0027",
+        "PRJSYN0028",
+        "PRJSYN0029",
+        "PRJSYN0030",
+        "PRJSYN0031",
+        "PRJSYN0032",
+        "PRJSYN0033",
+        "PRJSYN0034",
+        "PRJSYN0035",
+        "PRJSYN0036",
+        "PRJSYN0037",
+        "PRJSYN0038",
+        "PRJSYN0039",
+        "PRJSYN0040"
+      ]
+    },
+    {
+      "name": "dataset",
+      "kind": "cat",
+      "values": [
+        "SynthStudy01_2023 (PRJSYN0001)",
+        "SynthStudy02_2023 (PRJSYN0002)",
+        "SynthStudy03_2013 (PRJSYN0003)",
+        "SynthStudy04_2015 (PRJSYN0004)",
+        "SynthStudy05_2022 (PRJSYN0005)",
+        "SynthStudy06_2015 (PRJSYN0006)",
+        "SynthStudy07_2016 (PRJSYN0007)",
+        "SynthStudy08_2014 (PRJSYN0008)",
+        "SynthStudy09_2022 (PRJSYN0009)",
+        "SynthStudy10_2015 (PRJSYN0010)",
+        "SynthStudy11_2019 (PRJSYN0011)",
+        "SynthStudy12_2023 (PRJSYN0012)",
+        "SynthStudy13_2015 (PRJSYN0013)",
+        "SynthStudy14_2013 (PRJSYN0014)",
+        "SynthStudy15_2015 (PRJSYN0015)",
+        "SynthStudy16_2013 (PRJSYN0016)",
+        "SynthStudy17_2023 (PRJSYN0017)",
+        "SynthStudy18_2020 (PRJSYN0018)",
+        "SynthStudy19_2018 (PRJSYN0019)",
+        "SynthStudy20_2012 (PRJSYN0020)",
+        "SynthStudy21_2021 (PRJSYN0021)",
+        "SynthStudy22_2016 (PRJSYN0022)",
+        "SynthStudy23_2012 (PRJSYN0023)",
+        "SynthStudy24_2018 (PRJSYN0024)",
+        "SynthStudy25_2023 (PRJSYN0025)",
+        "SynthStudy26_2016 (PRJSYN0026)",
+        "SynthStudy27_2013 (PRJSYN0027)",
+        "SynthStudy28_2013 (PRJSYN0028)",
+        "SynthStudy29_2023 (PRJSYN0029)",
+        "SynthStudy30_2014 (PRJSYN0030)",
+        "SynthStudy31_2019 (PRJSYN0031)",
+        "SynthStudy32_2022 (PRJSYN0032)",
+        "SynthStudy33_2014 (PRJSYN0033)",
+        "SynthStudy34_2019 (PRJSYN0034)",
+        "SynthStudy35_2023 (PRJSYN0035)",
+        "SynthStudy36_2020 (PRJSYN0036)",
+        "SynthStudy37_2024 (PRJSYN0037)",
+        "SynthStudy38_2018 (PRJSYN0038)",
+        "SynthStudy39_2012 (PRJSYN0039)",
+        "SynthStudy40_2022 (PRJSYN0040)"
+      ]
+    },
+    {
+      "name": "age_years",
+      "kind": "num",
+      "extent": {
+        "min": 0.0,
+        "max": 90.0
+      }
+    },
+    {
+      "name": "bmi",
+      "kind": "num",
+      "extent": {
+        "min": 15.0,
+        "max": 38.29999923706055
+      }
+    },
+    {
+      "name": "read_count",
+      "kind": "num",
+      "extent": {
+        "min": 327286.0,
+        "max": 870101277.0
+      }
+    }
+  ],
+  "countries": [
+    {
+      "iso3": "AUS",
+      "name": "Australia",
+      "continent": "Oceania"
+    },
+    {
+      "iso3": "AUT",
+      "name": "Austria",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "BRA",
+      "name": "Brazil",
+      "continent": "South America"
+    },
+    {
+      "iso3": "CAN",
+      "name": "Canada",
+      "continent": "North America"
+    },
+    {
+      "iso3": "CHN",
+      "name": "China",
+      "continent": "Asia"
+    },
+    {
+      "iso3": "DNK",
+      "name": "Denmark",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "FJI",
+      "name": "Fiji",
+      "continent": "Oceania"
+    },
+    {
+      "iso3": "FIN",
+      "name": "Finland",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "FRA",
+      "name": "France",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "DEU",
+      "name": "Germany",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "GHA",
+      "name": "Ghana",
+      "continent": "Africa"
+    },
+    {
+      "iso3": "IND",
+      "name": "India",
+      "continent": "Asia"
+    },
+    {
+      "iso3": "ISR",
+      "name": "Israel",
+      "continent": "Asia"
+    },
+    {
+      "iso3": "ITA",
+      "name": "Italy",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "JPN",
+      "name": "Japan",
+      "continent": "Asia"
+    },
+    {
+      "iso3": "MDG",
+      "name": "Madagascar",
+      "continent": "Africa"
+    },
+    {
+      "iso3": "MEX",
+      "name": "Mexico",
+      "continent": "North America"
+    },
+    {
+      "iso3": "MNG",
+      "name": "Mongolia",
+      "continent": "Asia"
+    },
+    {
+      "iso3": "NLD",
+      "name": "Netherlands",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "PER",
+      "name": "Peru",
+      "continent": "South America"
+    },
+    {
+      "iso3": "KOR",
+      "name": "South Korea",
+      "continent": "Asia"
+    },
+    {
+      "iso3": "ESP",
+      "name": "Spain",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "SWE",
+      "name": "Sweden",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "TZA",
+      "name": "Tanzania",
+      "continent": "Africa"
+    },
+    {
+      "iso3": "GBR",
+      "name": "United Kingdom",
+      "continent": "Europe"
+    },
+    {
+      "iso3": "USA",
+      "name": "United States of America",
+      "continent": "North America"
+    }
+  ],
+  "health": {
+    "groups": [
+      {
+        "id": "healthy",
+        "label": "Healthy / control"
+      },
+      {
+        "id": "population",
+        "label": "Population-based (not screened)"
+      },
+      {
+        "id": "metabolic",
+        "label": "Metabolic & cardiovascular"
+      },
+      {
+        "id": "gi_ibd",
+        "label": "IBD, gastrointestinal & liver"
+      },
+      {
+        "id": "infection",
+        "label": "Infection"
+      },
+      {
+        "id": "cancer",
+        "label": "Cancer & precancerous lesions"
+      },
+      {
+        "id": "neurological",
+        "label": "Neurological & psychiatric"
+      },
+      {
+        "id": "infant_preterm",
+        "label": "Infant / preterm"
+      },
+      {
+        "id": "other_disease",
+        "label": "Other disease"
+      },
+      {
+        "id": "unknown",
+        "label": "Unknown"
+      }
+    ],
+    "labels": [
+      {
+        "label": "control",
+        "group": "healthy"
+      },
+      {
+        "label": "healthy",
+        "group": "healthy"
+      },
+      {
+        "label": "population-based cohort",
+        "group": "population"
+      },
+      {
+        "label": "hypertension",
+        "group": "metabolic"
+      },
+      {
+        "label": "metabolic syndrome",
+        "group": "metabolic"
+      },
+      {
+        "label": "obesity",
+        "group": "metabolic"
+      },
+      {
+        "label": "overweight",
+        "group": "metabolic"
+      },
+      {
+        "label": "prediabetes",
+        "group": "metabolic"
+      },
+      {
+        "label": "type 1 diabetes",
+        "group": "metabolic"
+      },
+      {
+        "label": "type 2 diabetes",
+        "group": "metabolic"
+      },
+      {
+        "label": "Crohn's disease",
+        "group": "gi_ibd"
+      },
+      {
+        "label": "inflammatory bowel disease",
+        "group": "gi_ibd"
+      },
+      {
+        "label": "liver cirrhosis",
+        "group": "gi_ibd"
+      },
+      {
+        "label": "ulcerative colitis",
+        "group": "gi_ibd"
+      },
+      {
+        "label": "Clostridioides difficile infection",
+        "group": "infection"
+      },
+      {
+        "label": "COVID-19",
+        "group": "infection"
+      },
+      {
+        "label": "HIV infection",
+        "group": "infection"
+      },
+      {
+        "label": "colorectal adenoma",
+        "group": "cancer"
+      },
+      {
+        "label": "colorectal cancer",
+        "group": "cancer"
+      },
+      {
+        "label": "melanoma",
+        "group": "cancer"
+      },
+      {
+        "label": "anorexia nervosa",
+        "group": "neurological"
+      },
+      {
+        "label": "multiple sclerosis",
+        "group": "neurological"
+      },
+      {
+        "label": "Parkinson's disease",
+        "group": "neurological"
+      },
+      {
+        "label": "healthy preterm infant",
+        "group": "infant_preterm"
+      },
+      {
+        "label": "preterm infant",
+        "group": "infant_preterm"
+      },
+      {
+        "label": "cystic fibrosis",
+        "group": "other_disease"
+      },
+      {
+        "label": "unknown",
+        "group": "unknown"
+      }
+    ]
+  }
+}
