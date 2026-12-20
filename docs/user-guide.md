@@ -2,7 +2,11 @@
 
 The gutMAP dashboard lets you browse the metadata of uniformly processed human gut metagenomes, narrow them down to the samples you need, and export that selection.
 
-> **Data in this version:** v0.1.0 runs on **synthetic demo data** (5,000 fake samples with accessions `SRRSYN…` / `PRJSYN…`). The real gutMAP metadata will replace them in a later release; the dashboard works the same way.
+> **Data in this version:** the dashboard runs on **synthetic demo data** (5,000 fake samples with accessions `SRRSYN…` / `PRJSYN…`). The real gutMAP metadata will replace them in a later release; the dashboard works the same way.
+
+## Landing page
+
+The site opens on a landing page with headline numbers and an interactive sample atlas (zoom from countries to studies to single samples). Click a country or study twice, or press **Start exploring**, to open the dashboard; shared links with filters open the dashboard directly.
 
 ## Page layout
 
@@ -23,6 +27,18 @@ The gutMAP dashboard lets you browse the metadata of uniformly processed human g
 - **Study**: search by name or BioProject accession. Each study links to its ENA record and, when known, its PubMed publication.
 - **Chips** above the filters show every active filter; click × to remove one. **Reset all** clears everything.
 - **Sharing:** the page URL holds the current filters. Copy it to share or bookmark a selection.
+
+## Ask in plain English
+
+Instead of ticking filters you can type a question, e.g. _"healthy women from Germany aged 30 to 50"_, then refine it: _"now only men"_, _"remove Germany"_, _"start over"_.
+
+- Open **Ask in plain English** at the top of the filter column.
+- The first time, the dashboard asks before downloading the language model (Qwen3-4B, **about 2.3 GB, once**; the browser keeps it for next visits). **Remove downloaded model** frees the space.
+- **Your questions never leave your browser**: the model runs on your computer. Only the public model files are downloaded (from Hugging Face).
+- The model only **sets filters**. Each answer is confirmed in one sentence describing exactly what was applied, and the counts, map and plots always come from the dashboard itself. Words it could not match are listed as "Not understood".
+- **Undo** on any turn restores the filters from before it; **Start over** clears filters and conversation. The classic filters stay usable and in sync.
+- Needs a browser with **WebGPU** (with 16-bit float shaders): desktop Chrome or Edge, Safari 26+, Firefox on Windows or macOS. Elsewhere the Ask panel explains why it is unavailable; everything else works as usual.
+- Answers take a few seconds on a recent laptop. Follow-up questions are less reliable than single questions; check the chips.
 
 ## World map
 
