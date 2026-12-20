@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readChartTheme } from '../charts/theme'
 import { buildMapData, toCountMap } from './mapData'
-import { GRATICULE_NAME, OUTLINE_NAME } from './frame'
-import { buildMapOption, MAP_PROJECTION, readMapColors, tooltipHtml } from './mapOption'
-import { rampColor } from './ramp'
+import { GRATICULE_NAME, OUTLINE_NAME } from './frameGeo'
+import { buildMapOption, MAP_PROJECTION, rampColor, readMapColors, tooltipHtml } from './mapOption'
 
 const theme = readChartTheme()
 const colors = readMapColors()

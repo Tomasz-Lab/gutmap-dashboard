@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { echarts } from '../charts'
-import { frameFeatures } from './frame'
+import { frameFeatures } from './frameGeo'
 import { geometryArea } from './labels'
 
 /** Name the geometry is registered under with `echarts.registerMap`. */

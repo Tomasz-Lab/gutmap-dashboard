@@ -50,30 +50,6 @@ export function useMapRamp(): string[] {
   return ramp
 }
 
-const rgb = (hex: string): [number, number, number] => {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  const n = m ? parseInt(m[1]!, 16) : 0x808080
-  return [n >> 16, (n >> 8) & 255, n & 255]
-}
-
-/** Colour at `t` (0–1, clamped) along the ramp, linear in sRGB between stops, as `#rrggbb`. */
-export function rampColor(stops: readonly string[], t: number): string {
-  if (stops.length === 0) return '#808080'
-  if (stops.length === 1) return stops[0]!
-  const x = Math.min(1, Math.max(0, Number.isFinite(t) ? t : 0)) * (stops.length - 1)
-  const i = Math.min(stops.length - 2, Math.floor(x))
-  const f = x - i
-  const a = rgb(stops[i]!)
-  const b = rgb(stops[i + 1]!)
-  return `#${a
-    .map((v, k) =>
-      Math.round(v + (b[k]! - v) * f)
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`
-}
-
 /** CSS gradient of the ramp, left to right, for the legend. */
 export function rampGradient(stops: readonly string[]): string {
   return `linear-gradient(90deg, ${stops.join(', ')})`

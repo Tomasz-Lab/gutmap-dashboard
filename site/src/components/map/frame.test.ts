@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LAT_MAX, LAT_MIN } from '../../lib/geo/projection'
-import {
-  frameFeatures,
-  GRATICULE_NAME,
-  isFrameRegion,
-  isMoved,
-  LAT_TICKS,
-  LON_TICKS,
-  MAP_ASPECT,
-  OUTLINE_NAME,
-} from './frame'
+import { isMoved, LAT_TICKS, LON_TICKS, MAP_ASPECT } from './frame'
+import { frameFeatures, GRATICULE_NAME, isFrameRegion, OUTLINE_NAME } from './frameGeo'
 
 describe('map frame', () => {
   it('has the aspect ratio of the cropped Natural Earth I world', () => {

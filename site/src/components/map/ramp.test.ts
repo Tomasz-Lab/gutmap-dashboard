@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { rampColor, rampGradient, rampStops, readMapRamp } from './ramp'
+import { rampColor } from './mapOption'
+import { rampGradient, rampStops, readMapRamp } from './ramp'
 
 const VIRIDIS = [
   '#440154',
