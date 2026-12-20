@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.3](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.2...v0.4.3) (2026-12-20)
+
+
+### Bug fixes
+
+* **site:** accessibility and test follow-ups ([#95](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/95)) ([#165](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/165)) ([8dcb42a](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/8dcb42a3e9e965262d3e17db1cf7244c46e3d566))
+
+
+### Documentation
+
+* **adr:** note the [#95](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/95) announcer change in ADR 0014 ([#166](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/166)) ([77cc568](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/77cc56847406dfdfe6ab4ed896d568d750433351))
+
 ## [0.4.2](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.1...v0.4.2) (2026-12-20)
 
 
