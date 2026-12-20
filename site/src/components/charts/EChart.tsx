@@ -42,6 +42,10 @@ export function EChart({
   const chart = useRef<ECharts | null>(null)
   const descriptionId = useId()
   const reducedMotion = usePrefersReducedMotion()
+  // Off-screen charts keep their newest option here and draw it when they scroll into view, so
+  // a filter change only redraws what the user can see (ECharts is most of its main-thread cost).
+  const visible = useRef(true)
+  const pending = useRef<EChartsOption | null>(null)
 
   useEffect(() => {
     if (!el.current) return
@@ -51,8 +55,25 @@ export function EChart({
     const observer =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => instance.resize())
     observer?.observe(el.current)
+    const viewport =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              const entry = entries[entries.length - 1]
+              if (!entry) return
+              visible.current = entry.isIntersecting
+              if (entry.isIntersecting && pending.current) {
+                instance.setOption(pending.current, { notMerge: true })
+                pending.current = null
+              }
+            },
+            { rootMargin: '200px 0px' },
+          )
+    viewport?.observe(el.current)
     return () => {
       observer?.disconnect()
+      viewport?.disconnect()
       instance.dispose()
       chart.current = null
     }
@@ -63,9 +84,13 @@ export function EChart({
   useEffect(() => {
     // The accessible name and description live on the container (below); ECharts' own aria
     // component is not registered, so nothing overwrites them.
-    chart.current?.setOption(reducedMotion ? { ...option, animation: false } : option, {
-      notMerge: true,
-    })
+    const next = reducedMotion ? { ...option, animation: false } : option
+    if (visible.current) {
+      pending.current = null
+      chart.current?.setOption(next, { notMerge: true })
+    } else {
+      pending.current = next
+    }
   }, [option, reducedMotion])
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -30,6 +30,33 @@ describe('EChart', () => {
     render(<EChart option={{}} ariaLabel="Health state" description="healthy 2,989." />)
     const chart = screen.getByRole('img', { name: 'Health state' })
     expect(chart).toHaveAccessibleDescription('healthy 2,989.')
+  })
+
+  it('holds back updates while off screen and draws the newest one when visible', () => {
+    let notify: (entries: { isIntersecting: boolean }[]) => void = () => undefined
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: typeof notify) {
+          notify = cb
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    try {
+      const { rerender } = render(<EChart option={{ series: [1] }} ariaLabel="x" />)
+      expect(instance.setOption).toHaveBeenLastCalledWith({ series: [1] }, { notMerge: true })
+      act(() => notify([{ isIntersecting: false }]))
+      rerender(<EChart option={{ series: [2] }} ariaLabel="x" />)
+      rerender(<EChart option={{ series: [3] }} ariaLabel="x" />)
+      expect(instance.setOption).toHaveBeenCalledTimes(1)
+      act(() => notify([{ isIntersecting: true }]))
+      expect(instance.setOption).toHaveBeenCalledTimes(2)
+      expect(instance.setOption).toHaveBeenLastCalledWith({ series: [3] }, { notMerge: true })
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('turns animations off when the user prefers reduced motion', () => {
