@@ -165,7 +165,7 @@ export function WorldMap({
       </MapFrame>
       {unmapped.length > 0 && (
         <p className={styles.note} data-testid="map-unmapped-note">
-          Too small to draw at this map scale:{' '}
+          Not drawn at this map scale:{' '}
           {unmapped.map((c) => `${nameOf(c.iso3)} (${formatCount(c.count)})`).join(', ')}.
         </p>
       )}

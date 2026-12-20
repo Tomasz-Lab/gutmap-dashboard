@@ -114,7 +114,7 @@ describe('WorldMap', () => {
   it('lists countries with samples but no shape below the map', async () => {
     renderMap({ counts: { USA: 900, SGP: 12, MLT: 3 }, countryNames: { SGP: 'Singapore' } })
     expect(await screen.findByTestId('map-unmapped-note')).toHaveTextContent(
-      'Too small to draw at this map scale: Singapore (12), MLT (3).',
+      'Not drawn at this map scale: Singapore (12), MLT (3).',
     )
   })
 
