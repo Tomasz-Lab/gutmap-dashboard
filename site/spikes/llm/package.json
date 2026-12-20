@@ -1,0 +1,15 @@
+{
+  "name": "gutmap-llm-spike",
+  "private": true,
+  "description": "P8.1 spike (#111): in-browser LLM benchmarks. Not part of the site build.",
+  "type": "module",
+  "scripts": {
+    "bench": "node run.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@mlc-ai/web-llm": "0.2.89",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>gutMAP LLM spike</title>
+  </head>
+  <body>
+    <p>
+      Spike page. Open with <code>?runtime=webllm</code> or <code>?runtime=transformers</code>;
+      driven by <code>run.mjs</code>.
+    </p>
+    <script type="module">
+      const runtime = new URLSearchParams(location.search).get('runtime') ?? 'webllm'
+      import(`./dist/${runtime}-bench.js`)
+    </script>
+  </body>
+</html>
