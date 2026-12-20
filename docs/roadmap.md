@@ -13,7 +13,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | ✅ | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
 | Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ✅ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
 | Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ✅ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
-| Phase 7 – Landing page | Animated landing page with an interactive "wow" map that leads into the dashboard. | v0.2.0 | 🟨 | [#107](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/107) |
+| Phase 7 – Landing page | Animated landing page with an interactive "wow" map that leads into the dashboard. | v0.2.0 | ✅ | [#107](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/107) |
 | Phase 8 – Ask (in-browser LLM) | Ask the dashboard in plain English; an open-source LLM in the browser sets the filters and handles follow-ups. | v0.3.0 | ⬜ | [#120](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/120) |
 
 ## Phase 0 – Foundations & delivery pipeline
@@ -149,7 +149,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P7.6 | Animated headline counters | [#103](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/103) | ✅ |
 | P7.7 | Start exploring button with hover effect | [#104](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/104) | ✅ |
 | P7.8 | Transition from landing to dashboard (data preloaded) | [#105](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/105) | ✅ |
-| P7.9 | Landing accessibility, budgets, e2e and release v0.2.0 | [#106](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/106) | 🟨 |
+| P7.9 | Landing accessibility, budgets, e2e and release v0.2.0 | [#106](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/106) | ✅ |
 
 ## Phase 8 – Ask (in-browser LLM)
 

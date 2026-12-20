@@ -1,6 +1,6 @@
 # 0013. Load the dashboard as a lazy chunk
 
-- Status: proposed (supersedes the "Code loading" point of [0010](0010-landing-page-route-with-a-query-parameter.md))
+- Status: accepted (supersedes the "Code loading" point of [0010](0010-landing-page-route-with-a-query-parameter.md))
 - Date: 2026-12-20
 
 ## Context
