@@ -12,7 +12,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | Phase 3 – Filters | All v0.1 filters with live counts, chips, reset and shareable URLs. | v0.0.x | ✅ | [#43](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/43) |
 | Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | ✅ | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
 | Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ✅ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
-| Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | 🟨 | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
+| Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ✅ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
 
 ## Phase 0 – Foundations & delivery pipeline
 
@@ -127,7 +127,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P6.2 | Export bar: sample IDs and metadata | [#32](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/32) | ✅ |
 | P6.3 | Accessibility and performance pass | [#33](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/33) | ✅ |
 | P6.5 | Study filter: PubMed link per study | [#89](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/89) | ✅ |
-| P6.4 | User guide and release v0.1.0 | [#34](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/34) | ⬜ |
+| P6.4 | User guide and release v0.1.0 | [#34](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/34) | ✅ |
 
 ## Backlog (v0.2+)
 
