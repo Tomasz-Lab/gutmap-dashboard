@@ -5,6 +5,7 @@ export {
   type DashboardProviderProps,
 } from './DashboardProvider'
 export type { DashboardLookups, DashboardValue } from './context'
+export { createSharedClients, sharedClients, type SharedClients } from './sharedClient'
 export { resolveDataSource, type DataSource, type DataSourceEnv } from './dataSource'
 export { hasActiveFilters, type DashboardState, type LoadStatus } from './store'
 export { useDashboard } from './useDashboard'

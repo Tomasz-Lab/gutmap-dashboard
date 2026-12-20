@@ -1,5 +1,6 @@
 // Landing ↔ dashboard view switch without a router library (ADR 0010). Pure helpers plus a
 // tiny `history` glue; the switch itself lives in `main.tsx`.
+import { flushSync } from 'react-dom'
 import type { FilterState } from '../../engine'
 import { replaceFilterParams } from '../../state/urlFilters'
 
@@ -50,13 +51,42 @@ export function countryFilters(iso3: string): FilterState {
   return { country_iso3: { kind: 'set', values: [iso3] } }
 }
 
+/** The part of `Document` used for the animated switch (missing in older browsers). */
+interface ViewTransitionDocument {
+  startViewTransition?: (update: () => void) => unknown
+}
+
+/** True when the user asked the OS for less motion. */
+export function prefersReducedMotion(win: Pick<Window, 'matchMedia'> = window): boolean {
+  return win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
+
+/**
+ * Runs a DOM-changing `update` inside a View Transition (the browser's default cross-fade)
+ * when the API exists and the user does not prefer reduced motion; otherwise runs it at once.
+ * React renders inside `flushSync`, so the transition captures the new view, not a stale one.
+ */
+export function withViewTransition(
+  update: () => void,
+  doc: ViewTransitionDocument = document as ViewTransitionDocument,
+  reducedMotion: () => boolean = prefersReducedMotion,
+): void {
+  if (typeof doc.startViewTransition !== 'function' || reducedMotion()) {
+    update()
+    return
+  }
+  doc.startViewTransition(() => flushSync(update))
+}
+
 /**
  * Opens the dashboard (optionally filtered) as a new history entry, so the browser's back
  * button returns to the landing. Used by the Start exploring button and the hero map.
+ * The URL changes at once; the view switches inside a View Transition (`withViewTransition`).
+ * Back/forward (`popstate`) switch without animation.
  */
 export function openDashboard(filters: FilterState = {}): void {
   window.history.pushState(null, '', dashboardUrl(filters))
-  window.dispatchEvent(new Event(NAVIGATE_EVENT))
+  withViewTransition(() => window.dispatchEvent(new Event(NAVIGATE_EVENT)))
 }
 
 /**

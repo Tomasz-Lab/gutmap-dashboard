@@ -6,9 +6,11 @@ import {
   NAVIGATE_EVENT,
   normaliseInitialUrl,
   openDashboard,
+  prefersReducedMotion,
   subscribeToView,
   viewFromSearch,
   withExploreView,
+  withViewTransition,
 } from './route'
 
 afterEach(() => {
@@ -93,5 +95,37 @@ describe('history glue', () => {
     window.history.replaceState(null, '', '/?v=1&view=explore')
     normaliseInitialUrl()
     expect(window.location.search).toBe('?v=1&view=explore')
+  })
+})
+
+describe('withViewTransition', () => {
+  it('runs the update at once when the API is missing', () => {
+    const update = vi.fn()
+    withViewTransition(update, {}, () => false)
+    expect(update).toHaveBeenCalledOnce()
+  })
+
+  it('runs the update inside startViewTransition when available', () => {
+    const update = vi.fn()
+    const startViewTransition = vi.fn((cb: () => void) => cb())
+    withViewTransition(update, { startViewTransition }, () => false)
+    expect(startViewTransition).toHaveBeenCalledOnce()
+    expect(update).toHaveBeenCalledOnce()
+  })
+
+  it('skips the animation when the user prefers reduced motion', () => {
+    const update = vi.fn()
+    const startViewTransition = vi.fn()
+    withViewTransition(update, { startViewTransition }, () => true)
+    expect(startViewTransition).not.toHaveBeenCalled()
+    expect(update).toHaveBeenCalledOnce()
+  })
+})
+
+describe('prefersReducedMotion', () => {
+  it('reads the media query and tolerates a missing matchMedia', () => {
+    const matchMedia = vi.fn((query: string) => ({ matches: query.includes('reduce') }))
+    expect(prefersReducedMotion({ matchMedia } as unknown as Window)).toBe(true)
+    expect(prefersReducedMotion({} as Window)).toBe(false)
   })
 })
