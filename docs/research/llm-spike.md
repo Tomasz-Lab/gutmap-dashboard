@@ -234,14 +234,14 @@ What changed between prompts (all general rules, no eval paraphrases):
 - **v4, named values of the current question only**, in the last user message next to the question rather than in the system prompt. Names from earlier turns ("women" next to "men") confused follow-ups.
 - **v5, earlier turns in the same shape as the question** (`Question: …`).
 
-Remaining errors in Qwen3-4B v5:
+Remaining single-turn errors in Qwen3-4B v5 (7 of 102):
 
-- "C. diff infection": the alias is missing, so the model guesses.
+- "C. diff infection": the alias is missing, so the model sets the whole infection group.
 - "Preterm infants": the model sets a health label; the dataset uses age.
 - "Everyone except healthy people": excludes `healthy` but not `control`.
-- "BMI below 20": the model adds the data minimum.
-- Combined questions where one part is dropped ("Women over 50 with BMI above 30" loses the age).
-- Follow-ups after a wrong first turn.
+- "Over 60, including samples with unknown age" and "Samples with a known BMI": the unknown handling is wrong.
+- "BMI below 20": the model adds the data minimum as a lower bound.
+- "American adults with at least 20M reads": the model adds a sex filter nobody asked for.
 
 All are visible in the panel: the dashboard confirms what it applied, and Undo restores the filters.
 
