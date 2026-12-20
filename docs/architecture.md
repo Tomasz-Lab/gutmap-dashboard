@@ -257,6 +257,22 @@ Semantics (`applyOps(state, ops, vocab)`, operations in order, untouched fields 
 
 The eval set and harness that measure a model against these rules are in `site/src/features/ask/eval/` (issue #113).
 
+### Ask eval
+
+`site/src/features/ask/eval/` (issue #113) measures a model against these rules on the synthetic dictionaries (`intent/__fixtures__/synthetic.json`, regenerate when `data/synthetic` changes):
+
+- `questions.json`: 102 single-turn English questions (`{ id, q, tags, start?, expected }`) and 20 conversations of 3–4 turns (`{ id, tags, turns: [{ q, expected }] }`). `expected` is the resulting `FilterState`; tags cover countries, continents, health labels and groups, abbreviations and synonyms, sex, antibiotics, age words and ranges, BMI, depth, studies, negations, unknown handling, clear/reset and follow-ups. A test checks that every expected state is a fixed point of `sanitizeFilters` and uses only URL filter fields.
+- `runEval(model, set, vocab)`: `model` is `(question, state, history) => Promise<rawOutput>`. Each answer goes through `validateIntent` + `applyOps` exactly as in the app (valid operations are applied even when others are rejected) and the state is compared after `canonicalState` (inactive filters dropped, set values sorted). Conversations are cascaded: each turn starts from the state the model's previous answer produced. The report gives single-turn exact match, per-turn and whole-conversation exact match for conversations, the invalid-output rate (any validation error, bad JSON or a thrown error) and per-field accuracy over the fields set in either state; `formatReport` prints it with the failures.
+- `baselineModel.ts`: a baseline prompt (instructions + `vocabularyHints` filtered by the conversation + current filters as `stateToOps` + history) and an `AskModel` for any OpenAI-compatible `/v1/chat/completions` server with JSON-schema output. It is not used by the app; the LLM worker (#115) owns the production prompt and can plug its own `AskModel` into `runEval` (in Node, or in a browser from Playwright).
+- Real models are measured with an opt-in Vitest file that CI skips:
+
+  ```sh
+  VITE_ASK_EVAL_URL=http://localhost:11434/v1 VITE_ASK_EVAL_MODEL=qwen2.5:1.5b \
+    pnpm -C site exec vitest run src/features/ask/eval/live.test.ts --silent=false
+  ```
+
+  Optional: `VITE_ASK_EVAL_SCHEMA=full|compact|none`, `VITE_ASK_EVAL_ONLY=<regex on case ids>`.
+
 ## Known limits
 
 - hyparquet decodes only SNAPPY and uncompressed Parquet out of the box. The contract says zstd, so either the pipeline writes snappy or the site adds `hyparquet-compressors` and passes it as `compressors` to `createParquetLoader`.
