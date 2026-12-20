@@ -238,4 +238,4 @@ Remaining errors in Qwen3-4B v3:
 
 All are visible in the panel: the dashboard confirms what it applied, and Undo restores the filters.
 
-**KV reuse across turns.** The app sends the raw assistant output (with the empty think block stripped) as history. Follow-up latency still grows with the history, as in the spike, so the history stays capped at 6 turns (`ASK_HISTORY_TURNS`).
+**Not measured here:** KV-cache reuse across turns. The app sends the model's raw answer (without the think block) as history; the spike's open question on reuse stays open, and the history stays capped at 6 turns (`ASK_HISTORY_TURNS`).
