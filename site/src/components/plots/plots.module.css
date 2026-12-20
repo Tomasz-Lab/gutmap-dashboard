@@ -3,11 +3,11 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sunken);
+  border-top: var(--hairline);
+  border-bottom: var(--hairline);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-md);
   text-align: center;
 }
 
@@ -17,44 +17,60 @@
   gap: var(--space-2);
 }
 
+/* Categorical legend under the plot, left-aligned: a 9 px dot and a sans 11 px label. */
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1) 14px;
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-size: 11px;
 }
 
 .legendItem {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 5px;
 }
 
 .swatch {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
 }
 
+/* Unknown: the grey with the 45° hatch, square, as on the plots. */
+.hatch,
+.track {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 3px, rgb(0 0 0 / 0.4) 3px 4px),
+    var(--chart-unknown);
+}
+
+.hatch {
+  border-radius: 0;
+}
+
+/* Fig. 3: one hairline row per field, the known share in ink over the hatched unknown. */
 .completeness {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
+  border-top: var(--hairline);
   list-style: none;
   font-size: var(--font-size-sm);
 }
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 9rem) minmax(4rem, 1fr) 2.75rem;
+  grid-template-columns: minmax(0, 9rem) minmax(4rem, 1fr) 3rem;
   gap: var(--space-3);
   align-items: center;
+  min-height: 1.75rem;
+  border-bottom: 1px solid var(--color-border-soft);
 }
 
 .rowLabel {
@@ -68,19 +84,18 @@
   position: relative;
   height: 0.5rem;
   overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--chart-unknown);
 }
 
 .fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: var(--radius-full);
-  background: var(--chart-cat-1);
+  background: var(--chart-ink);
 }
 
 .rowValue {
   color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

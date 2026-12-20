@@ -44,6 +44,7 @@ export function TablePanel() {
         title: c.unit ? `${c.label} (${c.unit})` : c.label,
         width: columnWidth(c),
         align: c.kind === 'num' ? 'end' : 'start',
+        mono: c.kind === 'num' || c.kind === 'id',
       })),
     [shown],
   )
@@ -63,7 +64,7 @@ export function TablePanel() {
 
   if (status !== 'ready' || !results) {
     return (
-      <Panel title="Samples" subtitle={SUBTITLE} testId="panel-table">
+      <Panel title="Samples" subtitle={SUBTITLE} testId="panel-table" {...FIGURE}>
         <Placeholder
           label="Sample table"
           hint={status === 'error' ? 'Data not loaded' : 'Loading samples…'}
@@ -81,6 +82,7 @@ export function TablePanel() {
       title="Samples"
       subtitle={SUBTITLE}
       testId="panel-table"
+      {...FIGURE}
       actions={
         <ColumnPicker
           columns={allColumns}
@@ -128,4 +130,7 @@ export function TablePanel() {
   )
 }
 
-const SUBTITLE = 'Selected samples with study and publication; previews the metadata export'
+const SUBTITLE = 'selected samples with study and publication; previews the metadata export.'
+
+/** Table 1 of the page's figures (ADR 0014 §3). */
+const FIGURE = { variant: 'figure', figureLabel: 'Table 1' } as const

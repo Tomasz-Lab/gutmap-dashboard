@@ -138,16 +138,28 @@ describe('PlotsSection', () => {
     renderPlots()
     await screen.findByTestId('plot-health')
     await waitFor(() => expect(optionFor(/^Health state/)).toBeDefined())
-    expect(optionFor(/^Health state/).yAxis.data).toEqual(["Crohn's disease", 'healthy', 'Unknown'])
+    expect(optionFor(/^Health state/).yAxis.data).toEqual([
+      "Crohn's disease",
+      'healthy',
+      '',
+      'Unknown',
+    ])
     const legend = screen.getByRole('list', { name: 'Health state colours' })
     expect(legend).toHaveTextContent('IBD, gastrointestinal & liver')
+    // Unknown is always listed last in the legend.
+    expect(legend.lastElementChild).toHaveTextContent('Unknown')
   })
 
   it('labels studies by dataset name and always shows unknown', async () => {
     renderPlots()
     await screen.findByTestId('plot-study')
     await waitFor(() => expect(optionFor(/^Samples per study/)).toBeDefined())
-    expect(optionFor(/^Samples per study/).yAxis.data).toEqual(['Study A', 'Study B', 'Unknown'])
+    expect(optionFor(/^Samples per study/).yAxis.data).toEqual([
+      'Study A',
+      'Study B',
+      '',
+      'Unknown',
+    ])
   })
 
   it('shows sex and antibiotics with an unknown segment', async () => {

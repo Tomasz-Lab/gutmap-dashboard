@@ -8,7 +8,7 @@ import { histogramSummary } from './summaries'
 
 export interface HistogramProps {
   bins: readonly HistogramBin[]
-  /** Samples with no value; always drawn as a separate grey bar. */
+  /** Samples with no value; always drawn as a separate hatched grey bar. */
   unknownCount: number
   /** Axis title, e.g. "Age (years)". */
   xLabel: string
@@ -18,6 +18,8 @@ export interface HistogramProps {
   referenceLines?: readonly ReferenceLine[]
   /** Formats bin edges on the axis and in tooltips. */
   formatX?: (value: number) => string
+  /** Value grid lines, only where reading values matters (sequencing depth). */
+  valueGrid?: boolean
   /** Clicked bin (or `'unknown'`), for plot-as-filter wiring. */
   onBinClick?: (bin: HistogramBin | 'unknown') => void
   height?: number
@@ -32,6 +34,7 @@ export function Histogram({
   scale = 'linear',
   referenceLines,
   formatX,
+  valueGrid,
   onBinClick,
   height = 240,
   testId,
@@ -39,8 +42,11 @@ export function Histogram({
   const theme = useChartTheme()
   const option = useMemo(
     () =>
-      buildHistogramOption({ bins, unknownCount, xLabel, scale, referenceLines, formatX }, theme),
-    [bins, unknownCount, xLabel, scale, referenceLines, formatX, theme],
+      buildHistogramOption(
+        { bins, unknownCount, xLabel, scale, referenceLines, formatX, valueGrid },
+        theme,
+      ),
+    [bins, unknownCount, xLabel, scale, referenceLines, formatX, valueGrid, theme],
   )
   const onEvents = useMemo<EChartEventHandlers | undefined>(
     () =>

@@ -1,6 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import { readTokens } from '../../test/tokens'
-import { contrastRatio, LABEL_DARK, LABEL_LIGHT, labelColorOn } from './theme'
+import { categoryOfGroup, HEALTH_CATEGORIES } from '../../features/landing/atlas/palette'
+import {
+  contrastRatio,
+  HEALTH_GROUP_CATEGORY,
+  LABEL_DARK,
+  LABEL_LIGHT,
+  labelColorOn,
+  readChartTheme,
+} from './theme'
+
+describe('chart theme (ADR 0014 §4)', () => {
+  it('colours health groups as the landing atlas does', () => {
+    const { dark } = readTokens()
+    for (const [group, index] of Object.entries(HEALTH_GROUP_CATEGORY)) {
+      const landing = HEALTH_CATEGORIES[categoryOfGroup(group)]!.color
+      expect(dark.get(`--chart-cat-${index + 1}`), group).toBe(landing)
+    }
+  })
+
+  it('outlines categorical bars on paper only', () => {
+    expect(readChartTheme().outline).toBeNull()
+    document.documentElement.setAttribute('data-theme', 'paper')
+    try {
+      expect(readChartTheme().outline).not.toBeNull()
+    } finally {
+      document.documentElement.removeAttribute('data-theme')
+    }
+  })
+})
 
 describe('contrastRatio', () => {
   it('matches the WCAG formula', () => {

@@ -46,11 +46,18 @@ export const HISTOGRAM_PRESETS: Record<
     scale?: 'linear' | 'log'
     referenceLines?: ReferenceLine[]
     formatX?: (value: number) => string
+    /** Value grid lines, where reading values matters. */
+    valueGrid?: boolean
   }
 > = {
   age_years: { xLabel: 'Age (years)' },
   bmi: { xLabel: 'BMI (kg/m²)', referenceLines: BMI_REFERENCE_LINES },
-  read_count: { xLabel: 'Reads per sample', scale: 'log', formatX: formatCompact },
+  read_count: {
+    xLabel: 'Reads per sample',
+    scale: 'log',
+    formatX: formatCompact,
+    valueGrid: true,
+  },
 }
 
 export interface HistogramBin {
