@@ -5,12 +5,14 @@
   border: 0;
 }
 
+/* Mono uppercase label (ADR 0014). */
 .legend {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
   padding: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-subtle);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .list {
@@ -39,7 +41,7 @@
 .checkbox {
   flex: none;
   margin: 0;
-  accent-color: var(--color-accent);
+  accent-color: var(--color-text);
 }
 
 .label {
@@ -54,7 +56,9 @@
 
 .count {
   flex: none;
-  color: var(--color-text-muted);
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 }
 

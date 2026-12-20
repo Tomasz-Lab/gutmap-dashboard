@@ -1,19 +1,6 @@
-/// <reference types="node" />
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { readTokens } from '../../test/tokens'
 import { contrastRatio, LABEL_DARK, LABEL_LIGHT, labelColorOn } from './theme'
-
-/** `--name: #rrggbb` pairs of the light (`:root`) and dark (media query) blocks. */
-function readTokens(): { light: Map<string, string>; dark: Map<string, string> } {
-  // Read from disk: Vitest replaces imported CSS (also `?raw`) with an empty module.
-  const tokensCss = readFileSync(`${import.meta.dirname}/../../styles/tokens.css`, 'utf8')
-  const darkStart = tokensCss.indexOf('@media (prefers-color-scheme: dark)')
-  const parse = (css: string) =>
-    new Map([...css.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map((m) => [m[1]!, m[2]!]))
-  const light = parse(tokensCss.slice(0, darkStart))
-  const dark = new Map([...light, ...parse(tokensCss.slice(darkStart))])
-  return { light, dark }
-}
 
 describe('contrastRatio', () => {
   it('matches the WCAG formula', () => {
@@ -35,8 +22,8 @@ describe('labelColorOn', () => {
   })
 
   it('reaches AA (4.5:1) on every categorical and unknown colour', () => {
-    const { light, dark } = readTokens()
-    for (const tokens of [light, dark]) {
+    const { dark, paper } = readTokens()
+    for (const tokens of [dark, paper]) {
       for (const name of [...tokens.keys()].filter((n) => /^--chart-(cat-\d|unknown)$/.test(n))) {
         const fill = tokens.get(name)!
         expect(contrastRatio(labelColorOn(fill), fill), name).toBeGreaterThanOrEqual(4.5)
@@ -45,47 +32,79 @@ describe('labelColorOn', () => {
   })
 })
 
-describe('design tokens (WCAG AA)', () => {
+describe('design tokens (WCAG AA, ADR 0014)', () => {
+  const { dark, paper, paperNames } = readTokens()
+  const themes = [
+    ['dark', dark],
+    ['paper', paper],
+  ] as const
   const surfaces = [
     '--color-bg',
     '--color-surface',
+    '--color-surface-raised',
     '--color-surface-sunken',
-    '--color-accent-soft',
   ]
-  const { light, dark } = readTokens()
+  const expectRatio = (tokens: Map<string, string>, fg: string, bg: string, min: number) => {
+    expect(tokens.get(fg), fg).toBeDefined()
+    expect(tokens.get(bg), bg).toBeDefined()
+    expect(
+      contrastRatio(tokens.get(fg)!, tokens.get(bg)!),
+      `${fg} on ${bg}`,
+    ).toBeGreaterThanOrEqual(min)
+  }
 
-  it.each([
-    ['light', light],
-    ['dark', dark],
-  ])('text colours reach 4.5:1 on every surface (%s)', (_, tokens) => {
+  it('the paper block only overrides tokens the dark block declares', () => {
+    for (const name of paperNames) expect(dark.has(name), name).toBe(true)
+  })
+
+  it.each(themes)('text colours reach 4.5:1 on every surface (%s)', (_, tokens) => {
     for (const fg of [
       '--color-text',
       '--color-text-muted',
       '--color-text-subtle',
       '--color-accent',
-      '--color-danger',
     ]) {
-      for (const bg of surfaces) {
-        expect(
-          contrastRatio(tokens.get(fg)!, tokens.get(bg)!),
-          `${fg} on ${bg}`,
-        ).toBeGreaterThanOrEqual(4.5)
-      }
+      for (const bg of surfaces) expectRatio(tokens, fg, bg, 4.5)
     }
-    expect(
-      contrastRatio(tokens.get('--color-accent-contrast')!, tokens.get('--color-accent')!),
-    ).toBeGreaterThanOrEqual(4.5)
+    for (const bg of ['--color-bg', '--color-surface', '--color-surface-raised']) {
+      expectRatio(tokens, '--color-danger', bg, 4.5)
+    }
+    for (const fg of ['--color-text-subtle', '--color-accent', '--color-danger']) {
+      expectRatio(tokens, fg, '--color-accent-soft', 4.5)
+    }
+    expectRatio(tokens, '--color-danger', '--color-surface-sunken', 4.5)
+    expectRatio(tokens, '--color-accent-contrast', '--color-accent', 4.5)
+    expectRatio(tokens, '--color-primary-contrast', '--color-primary', 4.5)
+    expectRatio(tokens, '--color-primary-contrast', '--color-primary-hover', 4.5)
   })
 
-  it.each([
-    ['light', light],
-    ['dark', dark],
-  ])('control borders and focus rings reach 3:1 on the surface (%s)', (_, tokens) => {
-    for (const fg of ['--color-border-strong', '--color-focus', '--chart-unknown']) {
-      expect(
-        contrastRatio(tokens.get(fg)!, tokens.get('--color-surface')!),
-        fg,
-      ).toBeGreaterThanOrEqual(3)
+  it.each(themes)('controls, focus and chart marks reach 3:1 (%s)', (_, tokens) => {
+    for (const bg of [...surfaces, '--color-accent-soft']) {
+      expectRatio(tokens, '--color-border-strong', bg, 3)
     }
+    for (const bg of ['--color-bg', '--color-surface']) {
+      expectRatio(tokens, '--color-primary', bg, 3)
+      expectRatio(tokens, '--color-focus', bg, 3)
+    }
+    for (const fg of [
+      '--chart-axis',
+      '--chart-ink',
+      '--chart-unknown',
+      '--chart-map-low',
+      '--chart-map-high',
+    ]) {
+      expectRatio(tokens, fg, '--color-surface', 3)
+    }
+  })
+
+  it('resolves the per-theme map ramp from viridis', () => {
+    expect([dark.get('--chart-map-low'), dark.get('--chart-map-high')]).toEqual([
+      '#2c728e',
+      '#fde725',
+    ])
+    expect([paper.get('--chart-map-low'), paper.get('--chart-map-high')]).toEqual([
+      '#21918c',
+      '#440154',
+    ])
   })
 })

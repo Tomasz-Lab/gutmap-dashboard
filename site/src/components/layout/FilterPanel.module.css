@@ -1,3 +1,4 @@
+/* Filter column content (ADR 0014): mono labels, hairline above each filter, no cards. */
 .panel {
   display: flex;
   flex-direction: column;
@@ -12,14 +13,13 @@
 }
 
 .title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .count {
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
@@ -27,7 +27,8 @@
 
 .count strong {
   color: var(--color-text);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-medium);
 }
 
 .filters {
@@ -39,12 +40,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-border);
+  padding: var(--space-4) 0;
+  border-top: var(--hairline);
 }
 
 .groupTitle {
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-subtle);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }

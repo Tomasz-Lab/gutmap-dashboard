@@ -1,18 +1,34 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-5);
 }
 
+/* Mono uppercase label followed by a hairline rule with ticks, like the landing's `.rule`. */
 .title {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-subtle);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
+}
+
+.title::after {
+  content: '';
+  flex: 1;
+  height: 9px;
+  border-top: var(--hairline);
+  background: repeating-linear-gradient(
+      90deg,
+      var(--color-border-strong) 0 1px,
+      transparent 1px 36px
+    )
+    top / 100% 4px no-repeat;
 }
 
 .grid {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
 }

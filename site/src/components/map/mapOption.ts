@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { subscribeTheme } from '../../styles/theme'
 import type { ChartTheme, EChartsOption } from '../charts'
 import { formatCount } from '../layout/format'
 import { WORLD_MAP_NAME } from './geometry'
@@ -27,15 +28,11 @@ export function readMapColors(root: Element = document.documentElement): MapColo
   }
 }
 
-/** Map colours that follow the OS colour scheme, like `useChartTheme`. */
+/** Map colours that follow the theme (`data-theme` on <html>), like `useChartTheme`. */
 export function useMapColors(): MapColors {
   const [colors, setColors] = useState(() => readMapColors())
   useEffect(() => {
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)')
-    if (!media) return
-    const update = () => setColors(readMapColors())
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
+    return subscribeTheme(() => setColors(readMapColors()))
   }, [])
   return colors
 }

@@ -7,9 +7,11 @@
 }
 
 .title {
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-1);
+  color: var(--color-text-subtle);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .control {
@@ -45,7 +47,8 @@
   max-width: 100%;
   padding-left: var(--space-2);
   background: var(--color-accent-soft);
-  border-radius: var(--radius-full);
+  border: var(--hairline);
+  border-radius: 0;
   color: var(--color-text);
   font-size: var(--font-size-xs);
 }
@@ -63,7 +66,7 @@
   padding: 0;
   background: none;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-md);
   line-height: 1;
@@ -167,7 +170,9 @@
 
 .count {
   flex: none;
-  color: var(--color-text-muted);
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-regular);
 }
@@ -205,13 +210,14 @@
   width: 0.875rem;
   height: 0.875rem;
   border: 1.5px solid var(--color-border-strong);
-  border-radius: 3px;
+  border-radius: 0;
 }
 
+/* Ink-filled like the native checkboxes (accent-color: text). */
 .check[data-state='all'],
 .check[data-state='some'] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--color-text);
+  border-color: var(--color-text);
 }
 
 .check[data-state='all']::after {
@@ -220,7 +226,7 @@
   left: 0.22rem;
   width: 0.25rem;
   height: 0.45rem;
-  border: solid var(--color-accent-contrast);
+  border: solid var(--color-bg);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   content: '';
@@ -232,6 +238,6 @@
   right: 0.15rem;
   left: 0.15rem;
   height: 2px;
-  background: var(--color-accent-contrast);
+  background: var(--color-bg);
   content: '';
 }

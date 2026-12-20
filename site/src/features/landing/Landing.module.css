@@ -6,17 +6,20 @@
  * with reduced motion everything is shown in its final state.
  */
 .landing {
-  --l-bg: #0f1012;
-  --l-surface: #16181b;
-  --l-line: #2a2d32;
-  --l-line-soft: #1f2226;
-  --l-text: #e9e8e4;
-  --l-muted: #a3a6ab;
-  --l-subtle: #7e838a;
-  --l-accent: #8ea2ff;
-  --l-paper: #eceae4;
-  --l-ease: cubic-bezier(0.2, 0, 0, 1);
-  --l-serif: Charter, 'Iowan Old Style', 'Source Serif Pro', Georgia, serif;
+  /* Global class `landing`: tokens.css gives it the dark token set, so the landing stays dark
+     under the paper theme (ADR 0014). The --l-* names are aliases of the shared tokens. */
+  composes: landing from global;
+  --l-bg: var(--color-bg);
+  --l-surface: var(--color-surface);
+  --l-line: var(--color-border);
+  --l-line-soft: var(--color-border-soft);
+  --l-text: var(--color-text);
+  --l-muted: var(--color-text-muted);
+  --l-subtle: var(--color-text-subtle);
+  --l-accent: var(--color-accent);
+  --l-paper: var(--color-primary);
+  --l-ease: var(--easing-standard);
+  --l-serif: var(--font-serif);
   --l-column: max(414px, calc(33.333vw - 56px));
 
   color-scheme: dark;
