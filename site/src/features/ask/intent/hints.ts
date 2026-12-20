@@ -43,6 +43,18 @@ function rangeLine(vocab: Vocabulary, field: 'age' | 'bmi' | 'depth'): string {
 export interface HintOptions {
   /** Keep every entry even when a question is given (default false). */
   full?: boolean
+  /** Add the "Named in the question" line (default true; the Ask worker sends it separately). */
+  named?: boolean
+}
+
+/** One line naming the exact values `text` mentions (`namedValues`), or '' when none. */
+export function namedLine(vocab: Vocabulary, text: string): string {
+  const named = namedValues(vocab, text)
+  return named.length
+    ? `Named in the question (exact values to use): ${named
+        .map((m) => `"${m.phrase}" -> ${m.field}: ${m.values.join(' | ')}`)
+        .join('; ')}`
+    : ''
 }
 
 /**
@@ -137,13 +149,19 @@ export function vocabularyHints(
     .filter((v) => v !== UNKNOWN)
     .filter((v) => {
       const name = sets.study.labels.get(v) ?? v
-      return keep(v, name, name.replace(/\s*\([^()]*\)\s*$/, ''))
+      const short = name.replace(/\s*\([^()]*\)\s*$/, '')
+      return keep(v, name, short, short.replace(/[_\s-]+(?:19|20)\d\d[a-z]?$/i, ''))
     })
     .map((v) => {
       const name = sets.study.labels.get(v)
       return name && name !== v ? `${v} ${name.replace(/\s*\([^()]*\)\s*$/, '')}` : v
     })
   if (studies.length) lines.push(`Studies: ${studies.join('; ')}`)
+
+  if (!all && options.named !== false) {
+    const line = namedLine(vocab, question ?? '')
+    if (line) lines.push(line)
+  }
 
   lines.push('Rules:')
   lines.push('- Ranges keep only known values unless the user asks to include unknown.')
@@ -152,7 +170,76 @@ export function vocabularyHints(
   )
   lines.push('- "obese"/"obesity" is the health label; use bmi only when BMI is mentioned.')
   if (sets.health.values.includes('control') && sets.health.values.includes('healthy'))
-    lines.push('- "healthy" people -> health: healthy and control (both).')
+    lines.push(
+      '- The word "healthy" -> health: healthy and control (both). Without it, add no health filter for "people", "adults" or "samples".',
+    )
+  lines.push(
+    '- "over/above/older than N" -> min N; "under/below/younger than N" -> max N; "including unknown" -> includeUnknown true; "with a known X" -> range of X with no bounds.',
+  )
   lines.push('- Follow-ups change the current filters; "start over"/"reset" -> reset.')
   return lines.join('\n')
+}
+
+/** Set fields tried for each phrase, in order (the first that knows the phrase wins). */
+const NAMED_FIELDS: readonly SetField[] = [
+  'health',
+  'health_group',
+  'country',
+  'continent',
+  'sex',
+  'study',
+]
+/** Words that resolve to something but mean nothing on their own in a question. */
+const NOISE = new Set(
+  'a an the and or of in on at to from for with only also just now same but not no yes all any samples sample people patients cohort cohorts study studies show me what do we have who are is unknown na none'.split(
+    ' ',
+  ),
+)
+
+export interface NamedValue {
+  phrase: string
+  field: SetField
+  values: string[]
+}
+
+/**
+ * Dictionary values the text names, by deterministic matching of its word n-grams (longest
+ * first) against names and aliases, with a plural `s` dropped ("diabetics" -> "diabetic").
+ * Sent to the model as exact values, so it copies them instead of guessing (e.g. IBD -> three
+ * labels, "COVID-19").
+ */
+export function namedValues(vocab: Vocabulary, text: string): NamedValue[] {
+  const words = normalizeKey(text)
+    .replaceAll(/[^\p{L}\p{N}'+_-]+/gu, ' ')
+    .split(' ')
+    .filter(Boolean)
+  const out: NamedValue[] = []
+  const seen = new Set<string>()
+  let i = 0
+  while (i < words.length) {
+    let matched = 0
+    for (let n = Math.min(5, words.length - i); n >= 1 && !matched; n--) {
+      const phrase = words.slice(i, i + n).join(' ')
+      if (n === 1 && (NOISE.has(phrase) || phrase.length < 2)) continue
+      // "us" is a country only after "the", "from" or "in" ("show us women" names no country).
+      if (phrase === 'us' && !['the', 'from', 'in'].includes(words[i - 1] ?? '')) continue
+      for (const candidate of phrase.endsWith('s') ? [phrase, phrase.slice(0, -1)] : [phrase]) {
+        const field = NAMED_FIELDS.find((f) => vocab.sets[f].aliases.has(candidate))
+        if (!field) continue
+        let values = vocab.sets[field].aliases.get(candidate)!
+        // "healthy" people are the healthy and the control labels (same rule as the prompt).
+        if (field === 'health' && values.length === 1 && values[0] === 'healthy')
+          values = vocab.sets.health.values.includes('control') ? ['healthy', 'control'] : values
+        const key = `${field}:${values.join('|')}`
+        if (!seen.has(key)) {
+          seen.add(key)
+          out.push({ phrase, field, values })
+        }
+        matched = n
+        break
+      }
+    }
+    i += Math.max(matched, 1)
+  }
+  return out
 }

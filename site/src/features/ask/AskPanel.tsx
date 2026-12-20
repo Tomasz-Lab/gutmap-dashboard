@@ -29,7 +29,16 @@ const PRIVACY = 'Runs in your browser: your questions never leave this device.'
 
 function formatBytes(bytes: number): string {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`
-  return `${Math.max(1, Math.round(bytes / 1e6))} MB`
+  return `${Math.max(0, Math.round(bytes / 1e6))} MB`
+}
+
+/** Moves focus to the first filter of the sidebar (the classic filters always work). */
+function focusFilters() {
+  const target = document.querySelector<HTMLElement>(
+    '[data-testid^="filter-"] input, [data-testid^="filter-"] button, [data-testid^="filter-"] select',
+  )
+  target?.scrollIntoView({ block: 'nearest' })
+  target?.focus()
 }
 
 function message(err: unknown): string {
@@ -44,6 +53,8 @@ export interface AskPanelBodyProps {
   setFieldFilter(field: string, filter: FieldFilter | null): void
   /** False while the panel is collapsed (focus is not moved into a hidden panel). */
   visible?: boolean
+  /** Checks again whether Ask can run (unsupported state); omitted: no button. */
+  onRecheck?: () => void
 }
 
 /**
@@ -57,6 +68,7 @@ export function AskPanelBody({
   filters,
   setFieldFilter,
   visible = true,
+  onRecheck,
 }: AskPanelBodyProps) {
   const [status, setStatus] = useState<ModelStatus>(() => model.status())
   const [conversation, dispatch] = useReducer(conversationReducer, initialConversation)
@@ -159,6 +171,28 @@ export function AskPanelBody({
       })
   }
 
+  const [removing, setRemoving] = useState(false)
+  const removeModel = () => {
+    if (!model.remove || removing) return
+    askAbort.current?.abort()
+    setRemoving(true)
+    model
+      .remove()
+      .then(() => {
+        dispatch({ type: 'startOver' })
+        setStatus(model.status())
+        setLive('Downloaded model removed.')
+      })
+      .catch((err: unknown) => setLive(`The model could not be removed: ${message(err)}`))
+      .finally(() => setRemoving(false))
+  }
+
+  const useFilters = (
+    <Button size="sm" variant="ghost" onClick={focusFilters} data-testid="ask-use-filters">
+      Use the filters instead
+    </Button>
+  )
+
   const stop = () => {
     askAbort.current?.abort()
     if (conversation.pending) dispatch({ type: 'cancelled', id: conversation.pending.id })
@@ -200,6 +234,14 @@ export function AskPanelBody({
               'Ask runs a language model on your device and needs WebGPU. It works in recent desktop Chrome or Edge, Safari 26 or later, and Firefox 141 or later on Windows.'}
           </p>
           <p className={styles.muted}>The filters below work as usual.</p>
+          <div className={styles.actions}>
+            {onRecheck && (
+              <Button size="sm" onClick={onRecheck} data-testid="ask-recheck">
+                Check again
+              </Button>
+            )}
+            {useFilters}
+          </div>
         </div>
       )}
 
@@ -242,9 +284,10 @@ export function AskPanelBody({
               style={{ width: `${Math.round((status.progress ?? 0) * 100)}%` }}
             />
           </div>
-          <p className={styles.muted}>
-            {Math.round((status.progress ?? 0) * 100)}%
-            {status.sizeBytes ? ` of ${formatBytes(status.sizeBytes)}` : ''}
+          <p className={styles.muted} data-testid="ask-progress-text">
+            {status.sizeBytes
+              ? `${formatBytes((status.progress ?? 0) * status.sizeBytes)} of ${formatBytes(status.sizeBytes)} (${Math.round((status.progress ?? 0) * 100)}%)`
+              : `${Math.round((status.progress ?? 0) * 100)}%`}
           </p>
           <Button size="sm" onClick={() => loadAbort.current?.abort()}>
             Cancel
@@ -256,9 +299,13 @@ export function AskPanelBody({
         <div className={`${styles.notice} ${styles.error}`} data-testid="ask-error" role="alert">
           <p className={styles.title}>The model could not be loaded</p>
           {status.message && <p>{status.message}</p>}
-          <Button size="sm" onClick={load}>
-            Try again
-          </Button>
+          <p className={styles.muted}>The filters below work as usual.</p>
+          <div className={styles.actions}>
+            <Button size="sm" onClick={load} data-testid="ask-retry">
+              Try again
+            </Button>
+            {useFilters}
+          </div>
         </div>
       )}
 
@@ -361,6 +408,20 @@ export function AskPanelBody({
               </Button>
             </>
           )}
+          {model.remove && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className={styles.remove}
+              onClick={removeModel}
+              disabled={removing}
+              data-testid="ask-remove-model"
+            >
+              {removing
+                ? 'Removing…'
+                : `Remove downloaded model${status.sizeBytes ? ` (${formatBytes(status.sizeBytes)})` : ''}`}
+            </Button>
+          )}
         </>
       )}
     </div>
@@ -388,17 +449,18 @@ export default function AskPanel({ kind, visible = true }: AskPanelProps) {
   )
   const [model, setModel] = useState<AskModel | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!vocab) return
     let cancelled = false
-    getAskModel(kind, vocab).then(
+    getAskModel(kind, vocab, attempt > 0).then(
       (m) => !cancelled && setModel(m),
       (err: unknown) => !cancelled && setError(message(err)),
     )
     return () => {
       cancelled = true
     }
-  }, [kind, vocab])
+  }, [kind, vocab, attempt])
 
   if (error) return <p role="alert">Ask could not start: {error}</p>
   if (!vocab || !model) return <p className={styles.muted}>Waiting for the data…</p>
@@ -409,6 +471,10 @@ export default function AskPanel({ kind, visible = true }: AskPanelProps) {
       filters={filters}
       setFieldFilter={setFieldFilter}
       visible={visible}
+      onRecheck={() => {
+        setModel(null)
+        setAttempt((n) => n + 1)
+      }}
     />
   )
 }

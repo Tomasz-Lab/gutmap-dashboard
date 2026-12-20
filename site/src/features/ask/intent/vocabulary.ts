@@ -191,11 +191,18 @@ export function createVocabulary(
   for (const [accession, info] of Object.entries(studies)) {
     if (info.dataset && !names.has(accession)) names.set(accession, info.dataset)
   }
+  // Also the name without a trailing year ("QinJ_2012" -> "QinJ"), when only one study has it.
+  const base = (name: string) =>
+    name.replace(/\s*\([^()]*\)\s*$/, '').replace(/[_\s-]+(?:19|20)\d\d[a-z]?$/i, '')
+  const baseCount = new Map<string, number>()
+  for (const name of names.values()) baseCount.set(base(name), (baseCount.get(base(name)) ?? 0) + 1)
   for (const [accession, name] of names) {
     study.label(accession, name)
     study.alias(name, [accession])
     const short = name.replace(/\s*\([^()]*\)\s*$/, '')
     if (short !== name) study.alias(short, [accession])
+    const b = base(name)
+    if (b !== short && b.length >= 3 && baseCount.get(b) === 1) study.alias(b, [accession])
   }
 
   const range = (field: RangeField, unit: string): RangeFieldVocabulary => {

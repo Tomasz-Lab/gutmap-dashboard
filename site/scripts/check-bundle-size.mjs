@@ -14,6 +14,11 @@ const BUDGETS_KB = {
   initialJs: 81,
   // Web Worker (hyparquet + filter engine).
   worker: 27,
+  // Ask's LLM worker (#115, ADR 0012): WebLLM 0.2.89, ~2.17 MB gzip measured (the tokenizer
+  // and XGrammar wasm are inlined). Lazy: created only after the user agrees to the model
+  // download (or when the model is cached), never part of the initial, landing, dashboard or
+  // Ask panel chunks (checked below).
+  llmWorker: 2300,
   // Lazy ECharts chunk.
   charts: 240,
   // Lazy landing page (ADR 0011): sample-atlas Canvas engine + React chrome, no dependencies.
@@ -51,7 +56,8 @@ if (initialFiles.size === 0) {
 const files = readdirSync(assetsDir)
 const js = files.filter((f) => f.endsWith('.js'))
 const css = files.filter((f) => f.endsWith('.css'))
-const isWorker = (f) => /\.worker-[^/]+\.js$/.test(f)
+const isLlmWorker = (f) => /^llm\.worker-[^/]+\.js$/.test(f)
+const isWorker = (f) => /\.worker-[^/]+\.js$/.test(f) && !isLlmWorker(f)
 const isCharts = (f) => /^charts-[^/]+\.js$/.test(f)
 const isLanding = (f) => /^Landing-[^/]+\.js$/.test(f)
 const isDashboard = (f) => /^App-[^/]+\.js$/.test(f)
@@ -61,6 +67,7 @@ const isAsk = (f) => /^AskPanel-[^/]+\.js$/.test(f)
 const groups = [
   { name: 'initial JS', files: [...initialFiles], budget: BUDGETS_KB.initialJs },
   { name: 'worker', files: js.filter(isWorker), budget: BUDGETS_KB.worker },
+  { name: 'llm worker (lazy)', files: js.filter(isLlmWorker), budget: BUDGETS_KB.llmWorker },
   { name: 'charts (lazy)', files: js.filter(isCharts), budget: BUDGETS_KB.charts },
   { name: 'landing (lazy)', files: js.filter(isLanding), budget: BUDGETS_KB.landing },
   { name: 'dashboard (lazy)', files: js.filter(isDashboard), budget: BUDGETS_KB.dashboard },
@@ -70,6 +77,7 @@ const groups = [
       (f) =>
         !initialFiles.has(f) &&
         !isWorker(f) &&
+        !isLlmWorker(f) &&
         !isCharts(f) &&
         !isLanding(f) &&
         !isDashboard(f) &&
@@ -95,6 +103,21 @@ const rows = groups.map(({ name, files: groupFiles, budget }) => {
     status: over ? 'OVER BUDGET' : 'ok',
   }
 })
+
+// WebLLM must live in the LLM worker only (ADR 0012): ~2 MB in any other chunk would ship to
+// every visitor (or twice to Ask users).
+const WEBLLM_MARKER = 'binary-mlc-llm-libs' // the model library host, a string literal in WebLLM
+for (const f of js.filter((f) => !isLlmWorker(f))) {
+  if (readFileSync(join(assetsDir, f), 'utf8').includes(WEBLLM_MARKER)) {
+    failed = true
+    rows.push({
+      group: `WebLLM outside the LLM worker: ${f}`,
+      'gzip kB': '-',
+      'budget kB': 0,
+      status: 'NOT ALLOWED',
+    })
+  }
+}
 
 console.table(rows)
 if (failed) {

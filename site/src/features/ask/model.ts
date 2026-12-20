@@ -39,8 +39,10 @@ export interface AskRequest {
   history: AskHistoryEntry[]
   /** The filters as they are now (`stateToOps`), including changes made by hand. */
   currentOps: Op[]
-  /** `vocabularyHints` for the question and the history. */
+  /** `vocabularyHints` for the question and the history (without the named values). */
   hints: string
+  /** `namedLine` of the question alone: the exact values it names ('' when none). */
+  named?: string
   /** `buildIntentSchema` for constrained decoding. */
   schema: JsonSchema
 }
@@ -57,6 +59,8 @@ export interface AskModel {
   generate(request: AskRequest, signal?: AbortSignal): Promise<string>
   /** Frees the model (worker, GPU memory). */
   dispose(): void
+  /** Removes the downloaded weights from the browser cache (real model only). */
+  remove?(): Promise<void>
 }
 
 /** The `DOMException` an aborted `load` / `generate` rejects with. */

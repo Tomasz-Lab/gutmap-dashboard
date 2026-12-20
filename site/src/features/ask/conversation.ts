@@ -6,6 +6,7 @@ import {
   INTENT_FIELDS,
   applyOps,
   describeOps,
+  namedLine,
   stateToOps,
   validateIntent,
   vocabularyHints,
@@ -127,7 +128,9 @@ export function buildRequest(
     question,
     history,
     currentOps: stateToOps(filters),
-    hints: vocabularyHints(vocab, context),
+    hints: vocabularyHints(vocab, context, { named: false }),
+    // From this question only: names from earlier turns ("women" then "now only men") confuse.
+    named: namedLine(vocab, question),
     schema,
   }
 }

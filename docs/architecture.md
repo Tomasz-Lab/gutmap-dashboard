@@ -234,7 +234,9 @@ Semantics (`applyOps(state, ops, vocab)`, operations in order, untouched fields 
 
 `buildIntentSchema(vocab, { variant })` is the JSON Schema (draft 2020-12 subset: `type`, `enum`, `const`, `anyOf`, `required`, `additionalProperties`, `minItems`/`maxItems`, `minimum`/`maximum`, `maxLength`; no `$ref`, `if/then` or `patternProperties`) for constrained decoding: one `anyOf` branch per set field with its values as an `enum`, one per range field with bounds from the data, plus `clear` and `reset`. On the synthetic data the full schema is 4.5 kB (26 countries, 27 health labels, 40 studies); on the real data expect ~10–20 kB (≈ 70–200 countries, hundreds of studies). The `compact` variant (3.1 kB, values as plain strings) is for engines where the enums make the grammar slow; the validator then does the value check. Engines may ignore parts of a schema, so validation is always required.
 
-`vocabularyHints(vocab, question?)` is compact prompt text: fields and units, countries with aliases, continents, health groups and synonyms, age words, studies and the rules above. With a question, only entries it mentions are kept (6 kB in full on the synthetic data, about 1 kB for a typical question, since the fields and rules are always included). Synonym tables live in `intent/aliases.ts`:
+`namedValues(vocab, text)` / `namedLine` (#115) match the word n-grams of a question (longest first, plural `s` dropped, "us" only after the/from/in) against names and aliases and list the exact values it names, e.g. `"ibd" -> health: Crohn's disease | ulcerative colitis | inflammatory bowel disease`; "healthy" gives healthy + control. Study names also match without a trailing year (`QinJ_2012` → `QinJ`) when only one study has that base. Value lists in the schema have `maxItems` (the number of values), which stops repetition loops.
+
+`vocabularyHints(vocab, question?, { named? })` is compact prompt text: fields and units, countries with aliases, continents, health groups and synonyms, age words, studies and the rules above. With a question, only entries it mentions are kept (6 kB in full on the synthetic data, about 1 kB for a typical question, since the fields and rules are always included). Synonym tables live in `intent/aliases.ts`:
 
 | Words | Mapping |
 | --- | --- |
@@ -292,7 +294,8 @@ interface AskRequest {
   question: string
   history: { question: string; output: string; confirmation: string }[] // last 6 turns
   currentOps: Op[]  // stateToOps(current filters)
-  hints: string     // vocabularyHints(vocab, question + earlier questions)
+  hints: string     // vocabularyHints(vocab, question + earlier questions, { named: false })
+  named?: string    // namedLine(vocab, question): exact values the question names (deterministic pre-matching)
   schema: JsonSchema // buildIntentSchema(vocab)
 }
 interface AskModel {
@@ -300,6 +303,7 @@ interface AskModel {
   load(onProgress: (p: { loadedBytes: number; totalBytes: number }) => void, signal?: AbortSignal): Promise<void>
   generate(request: AskRequest, signal?: AbortSignal): Promise<string> // raw JSON text
   dispose(): void
+  remove?(): Promise<void> // real model: delete the downloaded weights ("Remove downloaded model")
 }
 ```
 
@@ -309,7 +313,43 @@ One turn: `buildRequest` (from the filters **as they are now**, so changes made 
 
 Model kinds (`?askModel=` in the page URL, honoured in every build because e2e runs against the production build): `fake` (rule-based: vocabulary names and aliases through `resolveValue`, age words, "older than N", "only/also/remove/except", "start over", and capitalised unknown words after "from"/"in" passed on as countries so the "not understood" path is exercised), `fake-unsupported`, `fake-error` (download fails half-way), and `default`. Without the parameter the toggle is shown only when `ASK_DEFAULT_MODEL_AVAILABLE` in `entry.ts` is `true`.
 
-For the LLM worker (#115): implement `AskModel` for the `default` kind in `models.ts` (a worker-backed model, its own lazy chunk), build the prompt from `AskRequest` (history, `currentOps`, `hints`, `schema` for constrained decoding), report download progress and the cache state through `status()`, then set `ASK_DEFAULT_MODEL_AVAILABLE = true`. `eval/fromAskModel.ts` (`toEvalModel(model, vocab)`) runs any `AskModel` through `runEval` with the panel's own `buildRequest`; a Vitest test checks that an oracle model scores 100% single-turn and per turn through it, so the history and `currentOps` wiring is right. For capability detection (#118): decide in `models.ts` what the `default` kind returns where WebGPU or memory is missing (`status()` = `unsupported` with an optional `message`, which replaces the panel's default text naming browsers with WebGPU, or a fallback model).
+Model kinds (continued): `default` is the real model (#115, below). `ASK_DEFAULT_MODEL_AVAILABLE` in `entry.ts` is `true`, so the toggle is always shown; `?askModel=fake…` still picks a fake in every build. `eval/fromAskModel.ts` (`toEvalModel(model, vocab)`) runs any `AskModel` through `runEval` with the panel's own `buildRequest`.
+
+### Ask: LLM worker
+
+The real model (issues #115, #118; ADR 0012) is WebLLM (`@mlc-ai/web-llm`, pinned to 0.2.89) running `CreateMLCEngine` inside **our own** Web Worker. Only the worker imports WebLLM, so its ~2.2 MB gzip ships once, in a lazy chunk that is created only by `load` (after consent, or when the model is already cached). Files in `site/src/features/ask/llm/`:
+
+| File | Chunk | Role |
+| --- | --- | --- |
+| `config.ts` | webllmModel | `ASK_MODEL_ID` (the one place to change the model), `ASK_MODELS` (id, Hugging Face URL, download size, VRAM estimate), `ASK_MAX_TOKENS` (200), `ASK_MIN_DEVICE_MEMORY_GB` (4) |
+| `support.ts` | webllmModel | `checkAskSupport()`: `navigator.gpu`, `requestAdapter()` not null, `shader-f16`, and `navigator.deviceMemory` ≥ 4 where the browser reports it. `isModelCached(info)`: the model's `tensor-cache.json` is in Cache Storage `webllm/model` (checked without WebLLM). `explainLoadError()`: out of GPU memory, lost device, network, in words |
+| `webllmModel.ts` | `webllmModel-*.js` (lazy, ~3 kB) | `createWebLlmModel({ vocab })`: the `AskModel` for the `default` kind. Status `unsupported` (with the reason and browsers that work) / `idle` (`sizeBytes`, `cached`) / `downloading` / `ready` / `error`. Creates the worker on `load`, sends a hidden warm-up request, calls `navigator.storage.persist()` after the load, and has `remove()` ("Remove downloaded model") |
+| `prompt.ts` | webllmModel | `buildMessages(request)`: system prompt (instructions, examples unlike the eval questions, `hints` without named values), the last turns as `Question: …` / raw-output pairs (unanswered turns left out), and a last message `Current filters: …` + `request.named` + `Question: …` |
+| `protocol.ts` | – | message types |
+| `host.ts` | llm worker | the worker's logic, testable without WebLLM: one request at a time (a queue), `cancel` → `interruptGenerate()`, `<think>…</think>` stripped, `finish_reason === 'length'` is a failure |
+| `llm.worker.ts` | `llm.worker-*.js` (lazy, budget `llmWorker`) | wires `host.ts` to `CreateMLCEngine` and `deleteModelAllInfoInCache` |
+
+Worker protocol (ids pair requests with replies):
+
+```ts
+type ToWorker =
+  | { type: 'load'; id; modelId; warmup?: { messages; schema } } // download or load from cache, then a hidden warm-up
+  | { type: 'ask'; id; messages; schema }                       // schema: a stable JSON string (its grammar is cached)
+  | { type: 'cancel'; id }                                      // queued: skipped; running: interruptGenerate()
+  | { type: 'delete'; id; modelId }                             // deleteModelAllInfoInCache
+type FromWorker =
+  | { type: 'progress'; id; progress; text }  // 0–1; the panel shows bytes = progress × size
+  | { type: 'loaded' | 'deleted'; id } | { type: 'answer'; id; text }
+  | { type: 'error'; id; message; name? }     // name 'AbortError' for a cancelled answer
+```
+
+Each answer is `chat.completions.create({ messages, temperature: 0, max_tokens: 200, response_format: { type: 'json_object', schema }, extra_body: { enable_thinking: false } })`. The panel validates every answer with `validateIntent` before it touches the filters. Cancelling a download terminates the worker (WebLLM cannot stop a fetch; files fetched so far stay cached); a failed load also terminates it, and **Try again** starts a new one.
+
+Fallback (#118): where `checkAskSupport` fails, the panel shows "Ask is not available in this browser" with the reason and the browsers that work, **Check again** and **Use the filters instead**; nothing is downloaded. A failed load (network, out of memory, lost device) shows the error in words with **Try again** and **Use the filters instead**. There is no CPU fallback (ADR 0012). The rest of the dashboard never waits for Ask.
+
+**Hosts.** On load the browser fetches the model from `huggingface.co` (redirected to its CDN, `*.hf.co`) and the model library `.wasm` from `raw.githubusercontent.com` (`mlc-ai/binary-mlc-llm-libs`, `v0_2_87`). A future Content Security Policy must allow these in `connect-src`. Questions, filters and data never leave the browser.
+
+**Real-model eval** (local only; CI has no GPU): `node site/src/features/ask/eval/real/run.mjs [modelId] [--only=<regex>] [--headed]` serves the site with Vite on `127.0.0.1:4995`, opens installed Google Chrome (headless WebGPU works on macOS) with a profile in `$ASK_EVAL_OUT` (default `$TMPDIR/gutmap-ask-eval`, outside the repo; the first run downloads the model there), and runs `eval/real/browserEval.ts` in the page: the app's worker, prompt and validator through `toEvalModel` + `runEval`. It prints the report and saves JSON with full, tuning and held-out scores. `eval/holdout.ts` holds out every fifth question and conversation (`s005`, `s010`, …, `m05`, …), about 20% of the set, never used to write prompt examples or rules.
 
 ## Known limits
 

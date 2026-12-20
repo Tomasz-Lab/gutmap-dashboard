@@ -196,3 +196,53 @@ node rescore.mjs                               # re-score stored outputs after e
 ```
 
 `run.mjs` bundles the bench page with esbuild, serves it with the lookups on `127.0.0.1:4711`, and drives installed Google Chrome (`--channel=chromium` for Playwright's own build; `--headed` to watch). The browser profile, and with it the model cache, and the JSON results go to `$SPIKE_OUT` (default `$TMPDIR/gutmap-llm-spike`), never into the repo.
+
+## P8.5 / P8.3: the full eval set with the production worker (#115, #117)
+
+Date: 2026-12-20. Same Mac (Apple M5, 16 GB) and Chrome 159 headless. This time the model runs in the app's own worker (`site/src/features/ask/llm/`), with the production prompt (`prompt.ts`), the P8.4 schema and validator, and the panel's `buildRequest`, through `toEvalModel` + `runEval`. The eval set is the full #113 set: 102 single-turn questions and 20 conversations (62 turns), on the synthetic dictionaries. Settings: temperature 0, `max_tokens` 200, a hidden warm-up after load, and one request at a time. Run it with `node site/src/features/ask/eval/real/run.mjs <modelId>` (see `docs/architecture.md`, "Ask: LLM worker").
+
+**Held-out split.** `eval/holdout.ts` holds out every fifth question and conversation (s005, s010, …, s100; m05, m10, m15, m20). That is 20 single-turn questions and 4 conversations with 13 turns, about 20% of the set. Prompt rules were written against failures in the other 82 questions and 49 turns. The split was not blind, though: the run logs printed every failure, held-out ones included, while tuning. So the held-out score is a weaker guard against overfitting than a truly blind split. The prompt examples are the same five as in the baseline, and none of them comes from the eval set.
+
+Targets (owner-delegated, #117): single-turn exact ≥ 85%, per-turn exact ≥ 75%, invalid output ≤ 2%.
+
+| Model, prompt | Single exact (full) | Single, held-out | Per-turn exact (full) | Per-turn, held-out | Conversations | Invalid (single / turns) | Median / p90 | Download |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.5-2B, v1 (baseline) | 67/102 (65.7%) | 12/20 | 26/62 (41.9%) | 7/13 | 6/20 | 2.9% / 19.4%¹ | 2.0 / 2.6 s | 1.08 GB |
+| Qwen3.5-2B, v3 | 64/102 (62.7%) | 8/20 | 36/62 (58.1%) | 7/13 | 10/20 | 5.9% / 4.8% | 2.4 / 3.4 s | 1.08 GB |
+| Qwen3-4B, v1 (baseline) | 83/102 (81.4%) | 17/20 | 41/62 (66.1%) | 5/13 | 11/20 | 2.0% / 1.6% | 3.4 / 4.2 s | 2.28 GB |
+| Qwen3-4B, v2 | 93/102 (91.2%) | 17/20 | 47/62 (75.8%) | 5/13 | 12/20 | 0% / 0% | 4.1 / 5.0 s | 2.28 GB |
+| Qwen3-4B, v3 | 94/102 (92.2%) | 17/20 | 54/62 (87.1%) | 9/13 | 16/20 | 0% / 0% | 4.3 / 5.3 s | 2.28 GB |
+| **Qwen3-4B, v5 (final)** | **95/102 (93.1%)** | **18/20 (90.0%)** | **54/62 (87.1%)** | **6/13 (46.2%)** | **16/20** | **0% / 0%** | **4.1 / 4.8 s** | **2.28 GB** |
+
+¹ Inflated by a bug that v2 fixed: after a failed turn, the history held an empty assistant message, which WebLLM rejects, so the rest of the conversation failed.
+
+On the tuning part, Qwen3-4B v5 scores 77/82 (93.9%) single-turn and 48/49 (98.0%) per turn. Load from cache takes 8–9 s, including the warm-up. A cold load (download) was ~45 s on a fast connection. Qwen3.5-2B was run on v1 and v3 only, because it was far from the targets both times.
+
+**Decision: Qwen3-4B stays the default (`ASK_MODEL_ID`), as in ADR 0012.** It is the only model that meets all three targets on the full set. Qwen3.5-2B, the smaller candidate, misses all three. Its invalid output comes from answers cut off in repetition loops.
+
+On held-out data, Qwen3-4B scores 90% single-turn, above the target. **Per turn it is weak: 6/13.** The held-out turns are only 4 conversations, and errors cascade: m10, m15 and m20 each fail from one misread turn onwards ("except the UK" after "Europe"; "except healthy people" leaves out `control`; "only COVID-19" after infections). So the per-turn number generalises less well than the full-set 87% suggests. Read it as "follow-ups usually work, and they are the weak spot". The panel shows what was applied and has Undo. More conversations in the eval set (#117) would give a firmer number.
+
+v4 and v5 were prompted by a manual check in the real panel, not by eval failures. There, "Healthy women from Germany over 60" dropped "healthy", and "now only men" after it cleared Sex. Both are fixed in v5. The held-out per-turn score fell from 9/13 (v3) to 6/13 (v4/v5) while the full and tuning scores rose, which may be noise at n = 13.
+
+What changed between prompts (all general rules, no eval paraphrases):
+
+- **v2, deterministic pre-matching** (`namedValues` in `intent/hints.ts`). Word n-grams of the question (longest first, with a plural `s` dropped) are matched against the dictionary names and aliases. The result goes to the model as `Named in the question (exact values to use): "ibd" -> health: Crohn's disease | ulcerative colitis | inflammatory bowel disease; …`. Because the model copies the values, this fixed most health-synonym errors ("IBD" → one label, "Diabetics" → obesity). "healthy" maps to healthy + control.
+- **v2, study names without the year.** "SynthStudy12" matches `SynthStudy12_2023` when only one study has that base. This is a vocabulary alias, so the validator accepts it too.
+- **v2, `maxItems` on every value list** (the number of dictionary values). Before, "COVID-19 samples" looped as `"inflammatory bowel disease", "inflammatory bowel disease", …` until `max_tokens`. That is the invalid output the spike also saw.
+- **v2, rules** for range directions ("under N" → max N), "including unknown", "with a known X", and age words without a health filter.
+- **v3, follow-up rules.** "and / also / plus X" → add; "X instead / make it X" → replace only that field; "only X" → set.
+- **v4, named values of the current question only**, in the last user message next to the question rather than in the system prompt. Names from earlier turns ("women" next to "men") confused follow-ups.
+- **v5, earlier turns in the same shape as the question** (`Question: …`).
+
+Remaining single-turn errors in Qwen3-4B v5 (7 of 102):
+
+- "C. diff infection": the alias is missing, so the model sets the whole infection group.
+- "Preterm infants": the model sets a health label; the dataset uses age.
+- "Everyone except healthy people": excludes `healthy` but not `control`.
+- "Over 60, including samples with unknown age" and "Samples with a known BMI": the unknown handling is wrong.
+- "BMI below 20": the model adds the data minimum as a lower bound.
+- "American adults with at least 20M reads": the model adds a sex filter nobody asked for.
+
+All are visible in the panel: the dashboard confirms what it applied, and Undo restores the filters.
+
+**Not measured here:** KV-cache reuse across turns. The app sends the model's raw answer (without the think block) as history; the spike's open question on reuse stays open, and the history stays capped at 6 turns (`ASK_HISTORY_TURNS`).

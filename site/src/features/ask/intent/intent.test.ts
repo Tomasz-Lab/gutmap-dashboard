@@ -11,6 +11,7 @@ import {
   resolveValue,
   stateToOps,
   validateIntent,
+  namedValues,
   vocabularyHints,
   type Op,
 } from './index'
@@ -419,6 +420,28 @@ describe('buildIntentSchema', () => {
     // Sizes on the synthetic data (4.5 kB / 3.1 kB), documented in docs/architecture.md.
     expect(full.length).toBeLessThan(5000)
     expect(compact.length).toBeLessThan(3500)
+  })
+})
+
+describe('namedValues', () => {
+  const vocab = syntheticVocabulary()
+  const named = (q: string) => namedValues(vocab, q).map((m) => `${m.field}:${m.values.join('|')}`)
+
+  it('finds values by name and alias, longest phrase first, plurals included', () => {
+    expect(named('IBD patients from the US')).toEqual([
+      "health:Crohn's disease|ulcerative colitis|inflammatory bowel disease",
+      'country:USA',
+    ])
+    expect(named('Diabetics')).toEqual(['health:type 1 diabetes|type 2 diabetes'])
+    expect(named('COVID-19 samples')).toEqual(['health:COVID-19'])
+    expect(named('Infectious diseases')).toEqual(['health_group:infection'])
+    expect(named('healthy women')).toEqual(['health:healthy|control', 'sex:female'])
+    // A study by its name without the year.
+    expect(named('SynthStudy12')).toEqual(['study:PRJSYN0012'])
+  })
+
+  it('ignores filler words and "us" as a pronoun', () => {
+    expect(named('show us all the samples')).toEqual([])
   })
 })
 
