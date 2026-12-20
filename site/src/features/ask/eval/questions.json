@@ -1,0 +1,2390 @@
+{
+  "version": 1,
+  "dataset": "synthetic",
+  "note": "Expected filter states on the synthetic dictionaries (intent/__fixtures__/synthetic.json). Single-turn questions start from `start` (default: no filters); multi-turn conversations start from no filters. Set values are compared sorted.",
+  "single": [
+    {
+      "id": "s001",
+      "q": "Show samples from Germany",
+      "tags": ["country"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        }
+      }
+    },
+    {
+      "id": "s002",
+      "q": "German samples",
+      "tags": ["country", "synonym"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        }
+      }
+    },
+    {
+      "id": "s003",
+      "q": "Samples from the US",
+      "tags": ["country", "synonym"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["USA"]
+        }
+      }
+    },
+    {
+      "id": "s004",
+      "q": "What do we have from the UK?",
+      "tags": ["country", "synonym"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["GBR"]
+        }
+      }
+    },
+    {
+      "id": "s005",
+      "q": "Samples from Japan and South Korea",
+      "tags": ["country"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["JPN", "KOR"]
+        }
+      }
+    },
+    {
+      "id": "s006",
+      "q": "Chinese or Indian cohorts",
+      "tags": ["country", "synonym"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["CHN", "IND"]
+        }
+      }
+    },
+    {
+      "id": "s007",
+      "q": "Only Dutch samples",
+      "tags": ["country", "synonym"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["NLD"]
+        }
+      }
+    },
+    {
+      "id": "s008",
+      "q": "Samples collected in Tanzania, Ghana or Madagascar",
+      "tags": ["country"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["GHA", "MDG", "TZA"]
+        }
+      }
+    },
+    {
+      "id": "s009",
+      "q": "Scandinavian countries: Sweden, Denmark and Finland",
+      "tags": ["country"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DNK", "FIN", "SWE"]
+        }
+      }
+    },
+    {
+      "id": "s010",
+      "q": "Samples from Fiji",
+      "tags": ["country"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["FJI"]
+        }
+      }
+    },
+    {
+      "id": "s011",
+      "q": "Show me Peru and Brazil",
+      "tags": ["country"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["BRA", "PER"]
+        }
+      }
+    },
+    {
+      "id": "s012",
+      "q": "Samples where the country is unknown",
+      "tags": ["country", "unknown"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["unknown"]
+        }
+      }
+    },
+    {
+      "id": "s013",
+      "q": "All countries except Germany",
+      "tags": ["country", "negation"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": [
+            "AUS",
+            "AUT",
+            "BRA",
+            "CAN",
+            "CHN",
+            "DNK",
+            "ESP",
+            "FIN",
+            "FJI",
+            "FRA",
+            "GBR",
+            "GHA",
+            "IND",
+            "ISR",
+            "ITA",
+            "JPN",
+            "KOR",
+            "MDG",
+            "MEX",
+            "MNG",
+            "NLD",
+            "PER",
+            "SWE",
+            "TZA",
+            "USA",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s014",
+      "q": "Exclude samples from the United States",
+      "tags": ["country", "negation"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": [
+            "AUS",
+            "AUT",
+            "BRA",
+            "CAN",
+            "CHN",
+            "DEU",
+            "DNK",
+            "ESP",
+            "FIN",
+            "FJI",
+            "FRA",
+            "GBR",
+            "GHA",
+            "IND",
+            "ISR",
+            "ITA",
+            "JPN",
+            "KOR",
+            "MDG",
+            "MEX",
+            "MNG",
+            "NLD",
+            "PER",
+            "SWE",
+            "TZA",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s015",
+      "q": "Mongolian and Israeli samples",
+      "tags": ["country", "synonym"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["ISR", "MNG"]
+        }
+      }
+    },
+    {
+      "id": "s016",
+      "q": "Samples from Europe",
+      "tags": ["continent"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "GBR", "ITA", "NLD", "SWE"]
+        }
+      }
+    },
+    {
+      "id": "s017",
+      "q": "African samples",
+      "tags": ["continent", "synonym"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["GHA", "MDG", "TZA"]
+        }
+      }
+    },
+    {
+      "id": "s018",
+      "q": "Show Asia",
+      "tags": ["continent"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["CHN", "IND", "ISR", "JPN", "KOR", "MNG"]
+        }
+      }
+    },
+    {
+      "id": "s019",
+      "q": "North and South America",
+      "tags": ["continent"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["BRA", "CAN", "MEX", "PER", "USA"]
+        }
+      }
+    },
+    {
+      "id": "s020",
+      "q": "Samples from Oceania",
+      "tags": ["continent"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["AUS", "FJI"]
+        }
+      }
+    },
+    {
+      "id": "s021",
+      "q": "Europe and Africa only",
+      "tags": ["continent"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": [
+            "AUT",
+            "DEU",
+            "DNK",
+            "ESP",
+            "FIN",
+            "FRA",
+            "GBR",
+            "GHA",
+            "ITA",
+            "MDG",
+            "NLD",
+            "SWE",
+            "TZA"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s022",
+      "q": "Everything outside Europe",
+      "tags": ["continent", "negation"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": [
+            "AUS",
+            "BRA",
+            "CAN",
+            "CHN",
+            "FJI",
+            "GHA",
+            "IND",
+            "ISR",
+            "JPN",
+            "KOR",
+            "MDG",
+            "MEX",
+            "MNG",
+            "PER",
+            "TZA",
+            "USA",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s023",
+      "q": "IBD patients",
+      "tags": ["health", "abbreviation"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+        }
+      }
+    },
+    {
+      "id": "s024",
+      "q": "Crohn's disease",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["Crohn's disease"]
+        }
+      }
+    },
+    {
+      "id": "s025",
+      "q": "Samples with ulcerative colitis",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["ulcerative colitis"]
+        }
+      }
+    },
+    {
+      "id": "s026",
+      "q": "CRC samples",
+      "tags": ["health", "abbreviation"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["colorectal cancer"]
+        }
+      }
+    },
+    {
+      "id": "s027",
+      "q": "Type 2 diabetes",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["type 2 diabetes"]
+        }
+      }
+    },
+    {
+      "id": "s028",
+      "q": "T2D and T1D patients",
+      "tags": ["health", "abbreviation"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["type 1 diabetes", "type 2 diabetes"]
+        }
+      }
+    },
+    {
+      "id": "s029",
+      "q": "Diabetics",
+      "tags": ["health", "synonym"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["type 1 diabetes", "type 2 diabetes"]
+        }
+      }
+    },
+    {
+      "id": "s030",
+      "q": "Healthy people",
+      "tags": ["health", "synonym"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["control", "healthy"]
+        }
+      }
+    },
+    {
+      "id": "s031",
+      "q": "Healthy controls only",
+      "tags": ["health", "synonym"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["control", "healthy"]
+        }
+      }
+    },
+    {
+      "id": "s032",
+      "q": "Cancer samples",
+      "tags": ["health", "group"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["colorectal adenoma", "colorectal cancer", "melanoma"]
+        }
+      }
+    },
+    {
+      "id": "s033",
+      "q": "Infectious diseases",
+      "tags": ["health", "group"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["COVID-19", "Clostridioides difficile infection", "HIV infection"]
+        }
+      }
+    },
+    {
+      "id": "s034",
+      "q": "Neurological and psychiatric conditions",
+      "tags": ["health", "group"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["Parkinson's disease", "anorexia nervosa", "multiple sclerosis"]
+        }
+      }
+    },
+    {
+      "id": "s035",
+      "q": "Metabolic diseases",
+      "tags": ["health", "group"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": [
+            "hypertension",
+            "metabolic syndrome",
+            "obesity",
+            "overweight",
+            "prediabetes",
+            "type 1 diabetes",
+            "type 2 diabetes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s036",
+      "q": "Parkinson's patients",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["Parkinson's disease"]
+        }
+      }
+    },
+    {
+      "id": "s037",
+      "q": "Multiple sclerosis",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["multiple sclerosis"]
+        }
+      }
+    },
+    {
+      "id": "s038",
+      "q": "COVID-19 samples",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["COVID-19"]
+        }
+      }
+    },
+    {
+      "id": "s039",
+      "q": "HIV positive people",
+      "tags": ["health", "synonym"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["HIV infection"]
+        }
+      }
+    },
+    {
+      "id": "s040",
+      "q": "C. diff infection",
+      "tags": ["health", "abbreviation"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["Clostridioides difficile infection"]
+        }
+      }
+    },
+    {
+      "id": "s041",
+      "q": "Liver cirrhosis",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["liver cirrhosis"]
+        }
+      }
+    },
+    {
+      "id": "s042",
+      "q": "Obese people",
+      "tags": ["health", "synonym"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["obesity"]
+        }
+      }
+    },
+    {
+      "id": "s043",
+      "q": "Obesity or overweight",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["obesity", "overweight"]
+        }
+      }
+    },
+    {
+      "id": "s044",
+      "q": "Preterm infants",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["healthy preterm infant", "preterm infant"]
+        }
+      }
+    },
+    {
+      "id": "s045",
+      "q": "Population-based cohorts",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["population-based cohort"]
+        }
+      }
+    },
+    {
+      "id": "s046",
+      "q": "Samples with unknown health status",
+      "tags": ["health", "unknown"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["unknown"]
+        }
+      }
+    },
+    {
+      "id": "s047",
+      "q": "IBD, gastrointestinal and liver diseases",
+      "tags": ["health", "group"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": [
+            "Crohn's disease",
+            "inflammatory bowel disease",
+            "liver cirrhosis",
+            "ulcerative colitis"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s048",
+      "q": "Colorectal cancer and adenoma",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["colorectal adenoma", "colorectal cancer"]
+        }
+      }
+    },
+    {
+      "id": "s049",
+      "q": "Everyone except healthy people",
+      "tags": ["health", "negation"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": [
+            "COVID-19",
+            "Clostridioides difficile infection",
+            "Crohn's disease",
+            "HIV infection",
+            "Parkinson's disease",
+            "anorexia nervosa",
+            "colorectal adenoma",
+            "colorectal cancer",
+            "cystic fibrosis",
+            "healthy preterm infant",
+            "hypertension",
+            "inflammatory bowel disease",
+            "liver cirrhosis",
+            "melanoma",
+            "metabolic syndrome",
+            "multiple sclerosis",
+            "obesity",
+            "overweight",
+            "population-based cohort",
+            "prediabetes",
+            "preterm infant",
+            "type 1 diabetes",
+            "type 2 diabetes",
+            "ulcerative colitis",
+            "unknown"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s050",
+      "q": "Cystic fibrosis patients",
+      "tags": ["health"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["cystic fibrosis"]
+        }
+      }
+    },
+    {
+      "id": "s051",
+      "q": "Only women",
+      "tags": ["sex", "synonym"],
+      "expected": {
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      }
+    },
+    {
+      "id": "s052",
+      "q": "Male samples",
+      "tags": ["sex"],
+      "expected": {
+        "sex": {
+          "kind": "set",
+          "values": ["male"]
+        }
+      }
+    },
+    {
+      "id": "s053",
+      "q": "Samples with unknown sex",
+      "tags": ["sex", "unknown"],
+      "expected": {
+        "sex": {
+          "kind": "set",
+          "values": ["unknown"]
+        }
+      }
+    },
+    {
+      "id": "s054",
+      "q": "Men and women, no unknown sex",
+      "tags": ["sex", "unknown"],
+      "expected": {
+        "sex": {
+          "kind": "set",
+          "values": ["female", "male"]
+        }
+      }
+    },
+    {
+      "id": "s055",
+      "q": "Samples on antibiotics",
+      "tags": ["antibiotics"],
+      "expected": {
+        "antibiotics": {
+          "kind": "set",
+          "values": ["yes"]
+        }
+      }
+    },
+    {
+      "id": "s056",
+      "q": "Not on antibiotics",
+      "tags": ["antibiotics", "negation"],
+      "expected": {
+        "antibiotics": {
+          "kind": "set",
+          "values": ["no"]
+        }
+      }
+    },
+    {
+      "id": "s057",
+      "q": "Antibiotic-free samples",
+      "tags": ["antibiotics", "synonym"],
+      "expected": {
+        "antibiotics": {
+          "kind": "set",
+          "values": ["no"]
+        }
+      }
+    },
+    {
+      "id": "s058",
+      "q": "Exclude antibiotic users",
+      "tags": ["antibiotics", "negation"],
+      "expected": {
+        "antibiotics": {
+          "kind": "set",
+          "values": ["no", "unknown"]
+        }
+      }
+    },
+    {
+      "id": "s059",
+      "q": "Samples where antibiotic use is unknown",
+      "tags": ["antibiotics", "unknown"],
+      "expected": {
+        "antibiotics": {
+          "kind": "set",
+          "values": ["unknown"]
+        }
+      }
+    },
+    {
+      "id": "s060",
+      "q": "Children",
+      "tags": ["age", "age-word"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "max": 17,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s061",
+      "q": "Kids",
+      "tags": ["age", "age-word"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "max": 17,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s062",
+      "q": "Infants",
+      "tags": ["age", "age-word"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "max": 2,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s063",
+      "q": "Elderly people",
+      "tags": ["age", "age-word"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 65,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s064",
+      "q": "Adults",
+      "tags": ["age", "age-word"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 18,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s065",
+      "q": "Teenagers",
+      "tags": ["age", "age-word"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 13,
+          "max": 19,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s066",
+      "q": "Middle-aged people",
+      "tags": ["age", "age-word"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 40,
+          "max": 64,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s067",
+      "q": "Older than 60",
+      "tags": ["age", "range"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 60,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s068",
+      "q": "Younger than 30",
+      "tags": ["age", "range"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "max": 30,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s069",
+      "q": "Aged 20 to 40",
+      "tags": ["age", "range"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 20,
+          "max": 40,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s070",
+      "q": "People between 50 and 70 years old",
+      "tags": ["age", "range"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 50,
+          "max": 70,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s071",
+      "q": "Over 60, including samples with unknown age",
+      "tags": ["age", "range", "unknown"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 60,
+          "includeUnknown": true
+        }
+      }
+    },
+    {
+      "id": "s072",
+      "q": "Only samples with a known age",
+      "tags": ["age", "unknown"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s073",
+      "q": "BMI over 30",
+      "tags": ["bmi", "range"],
+      "expected": {
+        "bmi": {
+          "kind": "range",
+          "min": 30,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s074",
+      "q": "BMI between 18.5 and 25",
+      "tags": ["bmi", "range"],
+      "expected": {
+        "bmi": {
+          "kind": "range",
+          "min": 18.5,
+          "max": 25,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s075",
+      "q": "BMI below 20",
+      "tags": ["bmi", "range"],
+      "expected": {
+        "bmi": {
+          "kind": "range",
+          "max": 20,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s076",
+      "q": "Samples with a known BMI",
+      "tags": ["bmi", "unknown"],
+      "expected": {
+        "bmi": {
+          "kind": "range",
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s077",
+      "q": "At least 10 million reads",
+      "tags": ["depth", "range"],
+      "expected": {
+        "read_count": {
+          "kind": "range",
+          "min": 10000000.0,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s078",
+      "q": "Sequencing depth above 50M reads",
+      "tags": ["depth", "range"],
+      "expected": {
+        "read_count": {
+          "kind": "range",
+          "min": 50000000.0,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s079",
+      "q": "Fewer than 5 million reads",
+      "tags": ["depth", "range"],
+      "expected": {
+        "read_count": {
+          "kind": "range",
+          "max": 5000000.0,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s080",
+      "q": "Between 1M and 20M reads",
+      "tags": ["depth", "range"],
+      "expected": {
+        "read_count": {
+          "kind": "range",
+          "min": 1000000.0,
+          "max": 20000000.0,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s081",
+      "q": "Samples from study PRJSYN0005",
+      "tags": ["study"],
+      "expected": {
+        "study_accession": {
+          "kind": "set",
+          "values": ["PRJSYN0005"]
+        }
+      }
+    },
+    {
+      "id": "s082",
+      "q": "SynthStudy12",
+      "tags": ["study", "study-name"],
+      "expected": {
+        "study_accession": {
+          "kind": "set",
+          "values": ["PRJSYN0012"]
+        }
+      }
+    },
+    {
+      "id": "s083",
+      "q": "Studies PRJSYN0001 and PRJSYN0002",
+      "tags": ["study"],
+      "expected": {
+        "study_accession": {
+          "kind": "set",
+          "values": ["PRJSYN0001", "PRJSYN0002"]
+        }
+      }
+    },
+    {
+      "id": "s084",
+      "q": "Show the SynthStudy07_2016 dataset",
+      "tags": ["study", "study-name"],
+      "expected": {
+        "study_accession": {
+          "kind": "set",
+          "values": ["PRJSYN0007"]
+        }
+      }
+    },
+    {
+      "id": "s085",
+      "q": "Healthy women from Europe",
+      "tags": ["combo"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["control", "healthy"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        },
+        "country_iso3": {
+          "kind": "set",
+          "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "GBR", "ITA", "NLD", "SWE"]
+        }
+      }
+    },
+    {
+      "id": "s086",
+      "q": "German IBD patients",
+      "tags": ["combo"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        },
+        "health_label": {
+          "kind": "set",
+          "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+        }
+      }
+    },
+    {
+      "id": "s087",
+      "q": "Elderly men with type 2 diabetes",
+      "tags": ["combo"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "min": 65,
+          "includeUnknown": false
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["male"]
+        },
+        "health_label": {
+          "kind": "set",
+          "values": ["type 2 diabetes"]
+        }
+      }
+    },
+    {
+      "id": "s088",
+      "q": "Children from Africa not on antibiotics",
+      "tags": ["combo"],
+      "expected": {
+        "age_years": {
+          "kind": "range",
+          "max": 17,
+          "includeUnknown": false
+        },
+        "country_iso3": {
+          "kind": "set",
+          "values": ["GHA", "MDG", "TZA"]
+        },
+        "antibiotics": {
+          "kind": "set",
+          "values": ["no"]
+        }
+      }
+    },
+    {
+      "id": "s089",
+      "q": "Colorectal cancer patients in China and Japan",
+      "tags": ["combo"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["colorectal cancer"]
+        },
+        "country_iso3": {
+          "kind": "set",
+          "values": ["CHN", "JPN"]
+        }
+      }
+    },
+    {
+      "id": "s090",
+      "q": "Women over 50 with BMI above 30",
+      "tags": ["combo"],
+      "expected": {
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        },
+        "age_years": {
+          "kind": "range",
+          "min": 50,
+          "includeUnknown": false
+        },
+        "bmi": {
+          "kind": "range",
+          "min": 30,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s091",
+      "q": "American adults with at least 20M reads",
+      "tags": ["combo"],
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["USA"]
+        },
+        "age_years": {
+          "kind": "range",
+          "min": 18,
+          "includeUnknown": false
+        },
+        "read_count": {
+          "kind": "range",
+          "min": 20000000.0,
+          "includeUnknown": false
+        }
+      }
+    },
+    {
+      "id": "s092",
+      "q": "Healthy children from the UK",
+      "tags": ["combo"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["control", "healthy"]
+        },
+        "age_years": {
+          "kind": "range",
+          "max": 17,
+          "includeUnknown": false
+        },
+        "country_iso3": {
+          "kind": "set",
+          "values": ["GBR"]
+        }
+      }
+    },
+    {
+      "id": "s093",
+      "q": "Crohn's or UC in Spain and Italy",
+      "tags": ["combo"],
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["Crohn's disease", "ulcerative colitis"]
+        },
+        "country_iso3": {
+          "kind": "set",
+          "values": ["ESP", "ITA"]
+        }
+      }
+    },
+    {
+      "id": "s094",
+      "q": "Men from Asia on antibiotics",
+      "tags": ["combo"],
+      "expected": {
+        "sex": {
+          "kind": "set",
+          "values": ["male"]
+        },
+        "country_iso3": {
+          "kind": "set",
+          "values": ["CHN", "IND", "ISR", "JPN", "KOR", "MNG"]
+        },
+        "antibiotics": {
+          "kind": "set",
+          "values": ["yes"]
+        }
+      }
+    },
+    {
+      "id": "s095",
+      "q": "Reset all filters",
+      "tags": ["reset"],
+      "start": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      },
+      "expected": {}
+    },
+    {
+      "id": "s096",
+      "q": "Start over",
+      "tags": ["reset"],
+      "start": {
+        "age_years": {
+          "kind": "range",
+          "min": 60,
+          "includeUnknown": false
+        },
+        "health_label": {
+          "kind": "set",
+          "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+        }
+      },
+      "expected": {}
+    },
+    {
+      "id": "s097",
+      "q": "Clear the country filter",
+      "tags": ["clear"],
+      "start": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      },
+      "expected": {
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      }
+    },
+    {
+      "id": "s098",
+      "q": "Remove the sex filter",
+      "tags": ["clear"],
+      "start": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      },
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        }
+      }
+    },
+    {
+      "id": "s099",
+      "q": "Also include France",
+      "tags": ["add"],
+      "start": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      },
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU", "FRA"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      }
+    },
+    {
+      "id": "s100",
+      "q": "Remove Germany",
+      "tags": ["remove"],
+      "start": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU", "FRA"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      },
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["FRA"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      }
+    },
+    {
+      "id": "s101",
+      "q": "Only Germany and Sweden, everything else the same",
+      "tags": ["set"],
+      "start": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["FRA"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      },
+      "expected": {
+        "country_iso3": {
+          "kind": "set",
+          "values": ["DEU", "SWE"]
+        },
+        "sex": {
+          "kind": "set",
+          "values": ["female"]
+        }
+      }
+    },
+    {
+      "id": "s102",
+      "q": "Make it all ages again",
+      "tags": ["clear"],
+      "start": {
+        "age_years": {
+          "kind": "range",
+          "min": 60,
+          "includeUnknown": false
+        },
+        "health_label": {
+          "kind": "set",
+          "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+        }
+      },
+      "expected": {
+        "health_label": {
+          "kind": "set",
+          "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+        }
+      }
+    }
+  ],
+  "multi": [
+    {
+      "id": "m01",
+      "tags": ["follow-up"],
+      "turns": [
+        {
+          "q": "IBD patients from Europe",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "GBR", "ITA", "NLD", "SWE"]
+            }
+          }
+        },
+        {
+          "q": "now only men",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "GBR", "ITA", "NLD", "SWE"]
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["male"]
+            }
+          }
+        },
+        {
+          "q": "remove Germany",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["AUT", "DNK", "ESP", "FIN", "FRA", "GBR", "ITA", "NLD", "SWE"]
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["male"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "tags": ["follow-up", "age"],
+      "turns": [
+        {
+          "q": "Healthy samples from the US",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["control", "healthy"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["USA"]
+            }
+          }
+        },
+        {
+          "q": "same but older than 60",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["control", "healthy"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["USA"]
+            },
+            "age_years": {
+              "kind": "range",
+              "min": 60,
+              "includeUnknown": false
+            }
+          }
+        },
+        {
+          "q": "start over",
+          "expected": {}
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "tags": ["follow-up"],
+      "turns": [
+        {
+          "q": "Women from Japan",
+          "expected": {
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["JPN"]
+            }
+          }
+        },
+        {
+          "q": "add Korea",
+          "expected": {
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["JPN", "KOR"]
+            }
+          }
+        },
+        {
+          "q": "and China too",
+          "expected": {
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["CHN", "JPN", "KOR"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "tags": ["follow-up", "health"],
+      "turns": [
+        {
+          "q": "Colorectal cancer",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["colorectal cancer"]
+            }
+          }
+        },
+        {
+          "q": "also adenoma",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["colorectal adenoma", "colorectal cancer"]
+            }
+          }
+        },
+        {
+          "q": "only in Europe",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["colorectal adenoma", "colorectal cancer"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "GBR", "ITA", "NLD", "SWE"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m05",
+      "tags": ["follow-up", "antibiotics"],
+      "turns": [
+        {
+          "q": "Children from Africa",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "max": 17,
+              "includeUnknown": false
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["GHA", "MDG", "TZA"]
+            }
+          }
+        },
+        {
+          "q": "exclude antibiotic users",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "max": 17,
+              "includeUnknown": false
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["GHA", "MDG", "TZA"]
+            },
+            "antibiotics": {
+              "kind": "set",
+              "values": ["no", "unknown"]
+            }
+          }
+        },
+        {
+          "q": "actually only those not on antibiotics",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "max": 17,
+              "includeUnknown": false
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["GHA", "MDG", "TZA"]
+            },
+            "antibiotics": {
+              "kind": "set",
+              "values": ["no"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m06",
+      "tags": ["follow-up", "depth"],
+      "turns": [
+        {
+          "q": "Type 2 diabetes in China",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["type 2 diabetes"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["CHN"]
+            }
+          }
+        },
+        {
+          "q": "with at least 10M reads",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["type 2 diabetes"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["CHN"]
+            },
+            "read_count": {
+              "kind": "range",
+              "min": 10000000.0,
+              "includeUnknown": false
+            }
+          }
+        },
+        {
+          "q": "drop the depth filter",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["type 2 diabetes"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["CHN"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m07",
+      "tags": ["follow-up", "sex"],
+      "turns": [
+        {
+          "q": "Elderly people",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 65,
+              "includeUnknown": false
+            }
+          }
+        },
+        {
+          "q": "now only men",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 65,
+              "includeUnknown": false
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["male"]
+            }
+          }
+        },
+        {
+          "q": "switch to women",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 65,
+              "includeUnknown": false
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m08",
+      "tags": ["follow-up", "reset"],
+      "turns": [
+        {
+          "q": "Samples from Sweden on antibiotics",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["SWE"]
+            },
+            "antibiotics": {
+              "kind": "set",
+              "values": ["yes"]
+            }
+          }
+        },
+        {
+          "q": "reset",
+          "expected": {}
+        },
+        {
+          "q": "Parkinson's patients",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["Parkinson's disease"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "tags": ["follow-up", "age"],
+      "turns": [
+        {
+          "q": "Adults from India",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 18,
+              "includeUnknown": false
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["IND"]
+            }
+          }
+        },
+        {
+          "q": "make it 30 to 50",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 30,
+              "max": 50,
+              "includeUnknown": false
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["IND"]
+            }
+          }
+        },
+        {
+          "q": "include unknown ages too",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 30,
+              "max": 50,
+              "includeUnknown": true
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["IND"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "tags": ["follow-up", "country"],
+      "turns": [
+        {
+          "q": "Samples from Europe",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "GBR", "ITA", "NLD", "SWE"]
+            }
+          }
+        },
+        {
+          "q": "except the UK",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "ITA", "NLD", "SWE"]
+            }
+          }
+        },
+        {
+          "q": "add the United States",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["AUT", "DEU", "DNK", "ESP", "FIN", "FRA", "ITA", "NLD", "SWE", "USA"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "tags": ["follow-up", "bmi"],
+      "turns": [
+        {
+          "q": "Obese people",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["obesity"]
+            }
+          }
+        },
+        {
+          "q": "with BMI over 30",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["obesity"]
+            },
+            "bmi": {
+              "kind": "range",
+              "min": 30,
+              "includeUnknown": false
+            }
+          }
+        },
+        {
+          "q": "remove the BMI filter",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["obesity"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "tags": ["follow-up", "study"],
+      "turns": [
+        {
+          "q": "Samples from SynthStudy03",
+          "expected": {
+            "study_accession": {
+              "kind": "set",
+              "values": ["PRJSYN0003"]
+            }
+          }
+        },
+        {
+          "q": "and SynthStudy04",
+          "expected": {
+            "study_accession": {
+              "kind": "set",
+              "values": ["PRJSYN0003", "PRJSYN0004"]
+            }
+          }
+        },
+        {
+          "q": "only women",
+          "expected": {
+            "study_accession": {
+              "kind": "set",
+              "values": ["PRJSYN0003", "PRJSYN0004"]
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "tags": ["follow-up", "health"],
+      "turns": [
+        {
+          "q": "Healthy people from Asia",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["control", "healthy"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["CHN", "IND", "ISR", "JPN", "KOR", "MNG"]
+            }
+          }
+        },
+        {
+          "q": "now IBD instead",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["Crohn's disease", "inflammatory bowel disease", "ulcerative colitis"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["CHN", "IND", "ISR", "JPN", "KOR", "MNG"]
+            }
+          }
+        },
+        {
+          "q": "only Crohn's",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["Crohn's disease"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["CHN", "IND", "ISR", "JPN", "KOR", "MNG"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "tags": ["follow-up"],
+      "turns": [
+        {
+          "q": "Infants",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "max": 2,
+              "includeUnknown": false
+            }
+          }
+        },
+        {
+          "q": "preterm ones",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "max": 2,
+              "includeUnknown": false
+            },
+            "health_label": {
+              "kind": "set",
+              "values": ["healthy preterm infant", "preterm infant"]
+            }
+          }
+        },
+        {
+          "q": "from Europe or North America",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "max": 2,
+              "includeUnknown": false
+            },
+            "health_label": {
+              "kind": "set",
+              "values": ["healthy preterm infant", "preterm infant"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": [
+                "AUT",
+                "CAN",
+                "DEU",
+                "DNK",
+                "ESP",
+                "FIN",
+                "FRA",
+                "GBR",
+                "ITA",
+                "MEX",
+                "NLD",
+                "SWE",
+                "USA"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m15",
+      "tags": ["follow-up", "negation"],
+      "turns": [
+        {
+          "q": "Everything except healthy people",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": [
+                "COVID-19",
+                "Clostridioides difficile infection",
+                "Crohn's disease",
+                "HIV infection",
+                "Parkinson's disease",
+                "anorexia nervosa",
+                "colorectal adenoma",
+                "colorectal cancer",
+                "cystic fibrosis",
+                "healthy preterm infant",
+                "hypertension",
+                "inflammatory bowel disease",
+                "liver cirrhosis",
+                "melanoma",
+                "metabolic syndrome",
+                "multiple sclerosis",
+                "obesity",
+                "overweight",
+                "population-based cohort",
+                "prediabetes",
+                "preterm infant",
+                "type 1 diabetes",
+                "type 2 diabetes",
+                "ulcerative colitis",
+                "unknown"
+              ]
+            }
+          }
+        },
+        {
+          "q": "and not from China",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": [
+                "COVID-19",
+                "Clostridioides difficile infection",
+                "Crohn's disease",
+                "HIV infection",
+                "Parkinson's disease",
+                "anorexia nervosa",
+                "colorectal adenoma",
+                "colorectal cancer",
+                "cystic fibrosis",
+                "healthy preterm infant",
+                "hypertension",
+                "inflammatory bowel disease",
+                "liver cirrhosis",
+                "melanoma",
+                "metabolic syndrome",
+                "multiple sclerosis",
+                "obesity",
+                "overweight",
+                "population-based cohort",
+                "prediabetes",
+                "preterm infant",
+                "type 1 diabetes",
+                "type 2 diabetes",
+                "ulcerative colitis",
+                "unknown"
+              ]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": [
+                "AUS",
+                "AUT",
+                "BRA",
+                "CAN",
+                "DEU",
+                "DNK",
+                "ESP",
+                "FIN",
+                "FJI",
+                "FRA",
+                "GBR",
+                "GHA",
+                "IND",
+                "ISR",
+                "ITA",
+                "JPN",
+                "KOR",
+                "MDG",
+                "MEX",
+                "MNG",
+                "NLD",
+                "PER",
+                "SWE",
+                "TZA",
+                "USA",
+                "unknown"
+              ]
+            }
+          }
+        },
+        {
+          "q": "clear all filters",
+          "expected": {}
+        }
+      ]
+    },
+    {
+      "id": "m16",
+      "tags": ["follow-up", "unknown"],
+      "turns": [
+        {
+          "q": "Samples with unknown sex",
+          "expected": {
+            "sex": {
+              "kind": "set",
+              "values": ["unknown"]
+            }
+          }
+        },
+        {
+          "q": "also unknown country",
+          "expected": {
+            "sex": {
+              "kind": "set",
+              "values": ["unknown"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["unknown"]
+            }
+          }
+        },
+        {
+          "q": "show everything again",
+          "expected": {}
+        }
+      ]
+    },
+    {
+      "id": "m17",
+      "tags": ["follow-up", "depth"],
+      "turns": [
+        {
+          "q": "Between 1M and 20M reads",
+          "expected": {
+            "read_count": {
+              "kind": "range",
+              "min": 1000000.0,
+              "max": 20000000.0,
+              "includeUnknown": false
+            }
+          }
+        },
+        {
+          "q": "in Germany",
+          "expected": {
+            "read_count": {
+              "kind": "range",
+              "min": 1000000.0,
+              "max": 20000000.0,
+              "includeUnknown": false
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["DEU"]
+            }
+          }
+        },
+        {
+          "q": "more than 20M instead",
+          "expected": {
+            "read_count": {
+              "kind": "range",
+              "min": 20000000.0,
+              "includeUnknown": false
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["DEU"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m18",
+      "tags": ["follow-up", "country"],
+      "turns": [
+        {
+          "q": "Peru and Brazil",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["BRA", "PER"]
+            }
+          }
+        },
+        {
+          "q": "add Mexico",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["BRA", "MEX", "PER"]
+            }
+          }
+        },
+        {
+          "q": "remove Brazil",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["MEX", "PER"]
+            }
+          }
+        },
+        {
+          "q": "only women",
+          "expected": {
+            "country_iso3": {
+              "kind": "set",
+              "values": ["MEX", "PER"]
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m19",
+      "tags": ["follow-up", "age"],
+      "turns": [
+        {
+          "q": "Teenagers",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 13,
+              "max": 19,
+              "includeUnknown": false
+            }
+          }
+        },
+        {
+          "q": "only girls",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 13,
+              "max": 19,
+              "includeUnknown": false
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            }
+          }
+        },
+        {
+          "q": "make it adults instead",
+          "expected": {
+            "age_years": {
+              "kind": "range",
+              "min": 18,
+              "includeUnknown": false
+            },
+            "sex": {
+              "kind": "set",
+              "values": ["female"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "m20",
+      "tags": ["follow-up", "health"],
+      "turns": [
+        {
+          "q": "Infections",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["COVID-19", "Clostridioides difficile infection", "HIV infection"]
+            }
+          }
+        },
+        {
+          "q": "only COVID-19",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["COVID-19"]
+            }
+          }
+        },
+        {
+          "q": "and HIV",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["COVID-19", "HIV infection"]
+            }
+          }
+        },
+        {
+          "q": "in Africa",
+          "expected": {
+            "health_label": {
+              "kind": "set",
+              "values": ["COVID-19", "HIV infection"]
+            },
+            "country_iso3": {
+              "kind": "set",
+              "values": ["GHA", "MDG", "TZA"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
