@@ -7,6 +7,8 @@ import {
   normaliseInitialUrl,
   openDashboard,
   prefersReducedMotion,
+  prepareDashboard,
+  setDashboardLoader,
   subscribeToView,
   viewFromSearch,
   withExploreView,
@@ -15,6 +17,7 @@ import {
 
 afterEach(() => {
   window.history.replaceState(null, '', '/')
+  setDashboardLoader(null)
 })
 
 describe('viewFromSearch', () => {
@@ -127,5 +130,43 @@ describe('prefersReducedMotion', () => {
     const matchMedia = vi.fn((query: string) => ({ matches: query.includes('reduce') }))
     expect(prefersReducedMotion({ matchMedia } as unknown as Window)).toBe(true)
     expect(prefersReducedMotion({} as Window)).toBe(false)
+  })
+})
+
+describe('dashboard chunk (#106)', () => {
+  it('openDashboard waits for the dashboard chunk before switching the view', async () => {
+    let resolve!: () => void
+    const load = vi.fn(() => new Promise<void>((r) => (resolve = r)))
+    setDashboardLoader(load)
+    const onChange = vi.fn()
+    const unsubscribe = subscribeToView(onChange)
+
+    openDashboard()
+    // the URL changes at once; the view switches once the chunk is there
+    expect(window.location.search).toBe('?view=explore')
+    expect(load).toHaveBeenCalledOnce()
+    expect(onChange).not.toHaveBeenCalled()
+    resolve()
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledOnce())
+
+    // loaded: later switches are synchronous and do not load again
+    openDashboard(countryFilters('SWE'))
+    expect(onChange).toHaveBeenCalledTimes(2)
+    expect(load).toHaveBeenCalledOnce()
+    unsubscribe()
+  })
+
+  it('prepareDashboard loads once, is a no-op without a loader and never rejects', async () => {
+    await expect(prepareDashboard()).resolves.toBeUndefined()
+    const load = vi.fn(() => Promise.reject(new Error('offline')))
+    setDashboardLoader(load)
+    await expect(prepareDashboard()).resolves.toBeUndefined()
+    // a failed load is retried by the next call (and by the switch)
+    const onChange = vi.fn()
+    const unsubscribe = subscribeToView(onChange)
+    openDashboard()
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledOnce())
+    expect(load).toHaveBeenCalledTimes(2)
+    unsubscribe()
   })
 })

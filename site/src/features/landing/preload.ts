@@ -1,6 +1,7 @@
 // Background preload of the dashboard data while the landing is shown (#105).
 import { sharedClients } from '../../state/sharedClient'
 import type { DataSource } from '../../state/dataSource'
+import { prepareDashboard } from './route'
 
 /** Longest wait for an idle period before the preload starts anyway. */
 export const IDLE_TIMEOUT_MS = 2000
@@ -42,7 +43,11 @@ export function whenIdle(task: () => void, win: IdleWindow = window as unknown a
   }
 }
 
-/** Starts the dashboard's data load in the shared worker client (no-op when already loaded). */
+/**
+ * Starts the dashboard's data load in the shared worker client and the download of the lazy
+ * dashboard chunk (#106); both are no-ops when already done.
+ */
 export function preloadDashboardData(source: DataSource): void {
   sharedClients.preload(source)
+  void prepareDashboard()
 }

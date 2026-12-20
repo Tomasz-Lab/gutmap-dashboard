@@ -136,3 +136,29 @@ test.describe('with reduced motion', () => {
     expect(await transitions(page)).toBe(0)
   })
 })
+
+test('the landing loads the dashboard code (ECharts) only after the page has loaded', async ({
+  page,
+}) => {
+  // #106: the dashboard chunk and ECharts come from the landing's idle preload, not the entry.
+  const charts = page.waitForResponse(/\/assets\/charts-[^/]+\.js$/)
+  await page.goto('./')
+  await expect(page.getByTestId('landing')).toBeVisible()
+  await charts
+  const { loadEnd, chartsStart, dashboardStart } = await page.evaluate(() => {
+    // Browser Performance API (the e2e types only know Node's `performance`).
+    const perf = globalThis.performance as unknown as {
+      getEntriesByType(type: string): { name: string; startTime: number; loadEventEnd: number }[]
+    }
+    const start = (re: RegExp) =>
+      perf.getEntriesByType('resource').find((e) => re.test(e.name))?.startTime ?? -1
+    return {
+      loadEnd: perf.getEntriesByType('navigation')[0]!.loadEventEnd,
+      chartsStart: start(/\/assets\/charts-[^/]+\.js$/),
+      dashboardStart: start(/\/assets\/App-[^/]+\.js$/),
+    }
+  })
+  expect(loadEnd).toBeGreaterThan(0)
+  expect(dashboardStart).toBeGreaterThanOrEqual(loadEnd)
+  expect(chartsStart).toBeGreaterThanOrEqual(loadEnd)
+})

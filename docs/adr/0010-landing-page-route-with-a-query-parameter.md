@@ -1,6 +1,6 @@
 # 0010. Serve the landing page at the root and the dashboard at `?view=explore`
 
-- Status: accepted
+- Status: accepted; the "Code loading" point is superseded by [0013](0013-load-the-dashboard-as-a-lazy-chunk.md)
 - Date: 2026-12-20
 
 ## Context
@@ -32,7 +32,7 @@ Option 3, with no router library, and no "skip intro" setting (b).
 - **Which view:** the dashboard when the query has `view=explore` **or** a `v` parameter (any shared filter link); otherwise the landing. Pure helper: `viewFromSearch()` in `site/src/features/landing/route.ts`.
 - **Shared links:** on start, a link with `v` but without `view=explore` gets `view=explore` added in front with `history.replaceState` (no new history entry). So a reload after "Reset all" (which removes `v=1`) still shows the dashboard.
 - **Opening the dashboard:** `openDashboard(filters?)` builds the URL with the existing filter codec (`?view=explore&v=1&country=DEU`) and `history.pushState`s it, so back returns to the landing. The hero map and the Start exploring button both use it.
-- **The switch:** `Root` in `App.tsx` reads the view with `useSyncExternalStore` from `window.location` (subscribed to `popstate` and a `gutmap:navigate` event fired by `openDashboard`). The dashboard's `DashboardProvider` is mounted only in the dashboard view, so every entry (CTA, map click, back/forward, reload) reads its filters fresh from the URL and the URL sync never overwrites them with stale state.
+- **The switch:** `Root` (in `App.tsx`; `Root.tsx` since ADR 0013) reads the view with `useSyncExternalStore` from `window.location` (subscribed to `popstate` and a `gutmap:navigate` event fired by `openDashboard`). The dashboard's `DashboardProvider` is mounted only in the dashboard view, so every entry (CTA, map click, back/forward, reload) reads its filters fresh from the URL and the URL sync never overwrites them with stale state.
 - **Code loading:** the landing is a small lazy chunk; the dashboard stays in the entry chunk (it is the bulk of the initial JS and the lazy-chunk budget is 10 kB). Shared links therefore never download the landing, and the landing already has the dashboard code when the user clicks through.
 - **Skip intro:** not implemented. Researchers who want to skip the landing bookmark `…/?view=explore`; a hidden per-browser setting would make the root URL behave differently for different people and complicate support. Can be revisited with a new ADR.
 
