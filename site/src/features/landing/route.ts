@@ -1,5 +1,5 @@
 // Landing ↔ dashboard view switch without a router library (ADR 0010). Pure helpers plus a
-// tiny `history` glue; the switch itself lives in `main.tsx`.
+// tiny `history` glue; the switch itself lives in `Root.tsx`.
 import { flushSync } from 'react-dom'
 import type { FilterState } from '../../engine'
 import { replaceFilterParams } from '../../state/urlFilters'
@@ -78,15 +78,46 @@ export function withViewTransition(
   doc.startViewTransition(() => flushSync(update))
 }
 
+/** Loads the lazy dashboard chunk; registered by `Root` (none in unit tests). */
+let dashboardLoader: (() => Promise<unknown>) | null = null
+/** True once the registered loader has resolved, so the switch can run synchronously. */
+let dashboardLoaded = false
+
+/** Registers the loader of the dashboard chunk (`Root.tsx`, #106). */
+export function setDashboardLoader(load: (() => Promise<unknown>) | null): void {
+  dashboardLoader = load
+  dashboardLoaded = false
+}
+
+/**
+ * Starts loading the dashboard chunk (no-op without a registered loader, or when loaded).
+ * The landing calls it once the page is idle; `openDashboard` waits for it. Never rejects:
+ * a failed load is left to the dashboard's own lazy import.
+ */
+export function prepareDashboard(): Promise<void> {
+  if (!dashboardLoader || dashboardLoaded) return Promise.resolve()
+  const load = dashboardLoader
+  return load().then(
+    () => {
+      if (dashboardLoader === load) dashboardLoaded = true
+    },
+    () => undefined,
+  )
+}
+
 /**
  * Opens the dashboard (optionally filtered) as a new history entry, so the browser's back
  * button returns to the landing. Used by the Start exploring button and the hero map.
- * The URL changes at once; the view switches inside a View Transition (`withViewTransition`).
+ * The URL changes at once; the view switches inside a View Transition (`withViewTransition`)
+ * as soon as the dashboard chunk is loaded (at once when the landing's idle preload already
+ * loaded it), so the transition never captures an empty Suspense fallback.
  * Back/forward (`popstate`) switch without animation.
  */
 export function openDashboard(filters: FilterState = {}): void {
   window.history.pushState(null, '', dashboardUrl(filters))
-  withViewTransition(() => window.dispatchEvent(new Event(NAVIGATE_EVENT)))
+  const navigate = () => withViewTransition(() => window.dispatchEvent(new Event(NAVIGATE_EVENT)))
+  if (!dashboardLoader || dashboardLoaded) navigate()
+  else void prepareDashboard().then(navigate)
 }
 
 /**

@@ -1,4 +1,3 @@
-import { lazy, Suspense, useSyncExternalStore } from 'react'
 import {
   AppShell,
   DOCS_URL,
@@ -15,33 +14,21 @@ import { PlotsSection } from './features/plots/PlotsSection'
 import { TablePanel } from './features/table/TablePanel'
 import { PLOT_HISTOGRAMS } from './components/plots/adapters'
 import type { EvaluateOptions } from './engine'
-import { currentView, subscribeToView } from './features/landing/route'
 import { DashboardProvider, sharedClients, useDashboard } from './state'
 
 /** Histogram bins for the plots; a module constant, so the provider sees a stable object. */
 const EVALUATE_OPTIONS: EvaluateOptions = { histograms: PLOT_HISTOGRAMS }
 
-// The landing is a small lazy chunk; the dashboard stays in the entry chunk (ADR 0010).
-const Landing = lazy(() => import('./features/landing/Landing'))
-
 /** Dashboard entries reuse the worker the landing preloaded (or an earlier entry loaded). */
 const createSharedClient = sharedClients.createClient
 
 /**
- * Landing at the site root, dashboard at `?view=explore` or any shared filter link (ADR 0010).
- * The dashboard's provider mounts on every entry, so it always reads the filters from the URL;
- * its data come from the shared client, so an entry after the landing's preload (or a
+ * The dashboard view with its provider, which `Root` renders from the lazy dashboard chunk
+ * (#106). The provider mounts on every entry, so it always reads the filters from
+ * the URL; its data come from the shared client, so an entry after the landing's preload (or a
  * back/forward) does not load them again (#105).
  */
-export function Root() {
-  const view = useSyncExternalStore(subscribeToView, currentView)
-  if (view === 'landing') {
-    return (
-      <Suspense fallback={null}>
-        <Landing />
-      </Suspense>
-    )
-  }
+export function DashboardView() {
   return (
     <DashboardProvider evaluateOptions={EVALUATE_OPTIONS} createClient={createSharedClient}>
       <App />

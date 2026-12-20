@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import worldJson from '../../../../public/geo/countries-110m.json?raw'
 import { GEO, LANDING, SUMMARY } from '../testData'
-import { buildAtlasModel } from './model'
+import { buildAtlasModel, type CountryGeometry } from './model'
 import { categoryOfGroup, HEALTH_CATEGORIES, UNKNOWN_CATEGORY } from './palette'
 import { latitudeOf, project } from './projection'
-import { buildScene, countryAt, introTotals, INTRO, plotRect } from './scene'
+import { buildScene, countryAt, introTotals, INTRO, plotRect, rng } from './scene'
 
 describe('projection', () => {
   it('inverts latitude', () => {
@@ -120,5 +121,41 @@ describe('buildScene', () => {
       studies: 2,
       bases: 3e12,
     })
+  })
+})
+
+describe('countryAt with the hit index (#106)', () => {
+  // The real world map: big rings (Russia, Canada) use the banded edge lists.
+  const model = buildAtlasModel(JSON.parse(worldJson) as CountryGeometry, LANDING, SUMMARY)
+
+  it('answers exactly like a scan over every country and ring', () => {
+    for (const [w, h] of [
+      [1016, 900],
+      [412, 600],
+    ]) {
+      const scene = buildScene(model, w!, h!)
+      // without `hit`, countryAt scans every country and ring (the reference)
+      const scan = { rings: scene.rings, bboxes: scene.bboxes }
+      expect(scene.hit.ringBands.flat().some((b) => b != null)).toBe(true)
+      const rand = rng(5)
+      const { map } = scene
+      let found = 0
+      for (let i = 0; i < 20000; i++) {
+        // the map area plus a margin, so points outside the index grid are covered too
+        const x = map.x - 20 + rand() * (map.w + 40)
+        const y = map.y - 20 + rand() * (map.h + 40)
+        const k = countryAt(scene, x, y)
+        expect(k).toBe(countryAt(scan, x, y))
+        if (k >= 0) found++
+      }
+      // ring vertices and bounding-box corners, where rounding would show first
+      for (let k = 0; k < scene.rings.length; k += 7)
+        for (const ring of scene.rings[k]!)
+          for (let j = 0; j < ring.length; j += 2) {
+            const [x, y] = [ring[j]!, ring[j + 1]!]
+            expect(countryAt(scene, x, y)).toBe(countryAt(scan, x, y))
+          }
+      expect(found).toBeGreaterThan(1000)
+    }
   })
 })

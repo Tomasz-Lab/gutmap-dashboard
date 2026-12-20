@@ -106,6 +106,8 @@ export interface Scene {
   rings: Float32Array[][]
   /** Per country: [x0, y0, x1, y1]. */
   bboxes: Float32Array
+  /** Spatial index that makes `countryAt` cheap (the scene build calls it ~10⁵ times). */
+  hit: HitIndex
   /** Per country: label anchor in world coordinates. */
   anchors: Float32Array
   graticule30: Float32Array[]
@@ -150,15 +152,173 @@ export function inRing(a: Float32Array, x: number, y: number): boolean {
   return inside
 }
 
-/** Index of the country at world point (x, y), or -1. */
-export function countryAt(scene: Pick<Scene, 'rings' | 'bboxes'>, x: number, y: number): number {
-  const { rings, bboxes } = scene
+/**
+ * Lookup structure for `countryAt` (#106): a uniform grid whose buckets list, in ascending
+ * order, the countries whose bounding box overlaps the bucket, plus a bounding box per ring.
+ * It only skips work that cannot change the answer, so `countryAt` returns exactly what a
+ * scan over every country and ring returns (the land cells, colonies and intro stay identical).
+ */
+export interface HitIndex {
+  x0: number
+  y0: number
+  /** Bucket width and height (world units). */
+  cw: number
+  ch: number
+  cols: number
+  rows: number
+  /** Per bucket (row-major): candidate countries, ascending. */
+  buckets: Int32Array[]
+  /** Per country: [x0, y0, x1, y1] of each ring. */
+  ringBoxes: Float32Array[]
+  /** Per country, per ring: its edges bucketed by y (`null` for short rings). */
+  ringBands: (RingBands | null)[][]
+}
+
+/**
+ * The edges of one ring bucketed into horizontal bands: `edges[start[b]..start[b + 1]]` are
+ * the indices `i` (edge from vertex i - 1, wrapping, to vertex i) of every edge whose y-range
+ * overlaps band `b`. Only those edges can cross the ray of a point in that band.
+ */
+export interface RingBands {
+  y0: number
+  bh: number
+  n: number
+  start: Int32Array
+  edges: Int32Array
+}
+
+/** Rings with fewer points are scanned directly. */
+const BAND_MIN_POINTS = 48
+
+function ringBands(a: Float32Array, y0: number, y1: number): RingBands | null {
+  const points = a.length / 2
+  if (points < BAND_MIN_POINTS || !(y1 > y0)) return null
+  const n = Math.max(1, Math.min(256, Math.round(points / 4)))
+  const bh = (y1 - y0) / n
+  const band = (y: number) => Math.max(0, Math.min(n - 1, Math.floor((y - y0) / bh)))
+  const lists: number[][] = Array.from({ length: n }, () => [])
+  for (let i = 0, j = a.length - 2; i < a.length; j = i, i += 2) {
+    const yi = a[i + 1]!
+    const yj = a[j + 1]!
+    for (let b = band(Math.min(yi, yj)); b <= band(Math.max(yi, yj)); b++) lists[b]!.push(i)
+  }
+  const start = new Int32Array(n + 1)
+  lists.forEach((l, b) => (start[b + 1] = start[b]! + l.length))
+  const edges = new Int32Array(start[n]!)
+  lists.forEach((l, b) => edges.set(l, start[b]!))
+  return { y0, bh, n, start, edges }
+}
+
+/** `inRing` over the edges of the point's band only (same crossings, same result). */
+function inRingBanded(a: Float32Array, rb: RingBands, x: number, y: number): boolean {
+  const b = Math.max(0, Math.min(rb.n - 1, Math.floor((y - rb.y0) / rb.bh)))
+  let inside = false
+  for (let e = rb.start[b]!, end = rb.start[b + 1]!; e < end; e++) {
+    const i = rb.edges[e]!
+    const j = i === 0 ? a.length - 2 : i - 2
+    const xi = a[i]!
+    const yi = a[i + 1]!
+    const xj = a[j]!
+    const yj = a[j + 1]!
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+
+const HIT_COLS = 96
+const HIT_ROWS = 48
+
+export function buildHitIndex(rings: Float32Array[][], bboxes: Float32Array, area: Rect): HitIndex {
+  const cols = HIT_COLS
+  const rows = HIT_ROWS
+  const cw = area.w / cols
+  const ch = area.h / rows
+  const lists: number[][] = Array.from({ length: cols * rows }, () => [])
+  const col = (x: number) => Math.max(0, Math.min(cols - 1, Math.floor((x - area.x) / cw)))
+  const row = (y: number) => Math.max(0, Math.min(rows - 1, Math.floor((y - area.y) / ch)))
   for (let k = 0; k < rings.length; k++) {
     const b = k * 4
+    const [bx0, by0, bx1, by1] = [bboxes[b]!, bboxes[b + 1]!, bboxes[b + 2]!, bboxes[b + 3]!]
+    // countries outside the area (or empty) are found by the fallback scan
+    if (!(bx1 >= area.x && bx0 <= area.x + area.w && by1 >= area.y && by0 <= area.y + area.h))
+      continue
+    for (let r = row(by0); r <= row(by1); r++)
+      for (let c = col(bx0); c <= col(bx1); c++) lists[r * cols + c]!.push(k)
+  }
+  const ringBoxes = rings.map((rs) => {
+    const out = new Float32Array(rs.length * 4)
+    rs.forEach((a, i) => {
+      let x0 = Infinity
+      let y0 = Infinity
+      let x1 = -Infinity
+      let y1 = -Infinity
+      for (let j = 0; j < a.length; j += 2) {
+        x0 = Math.min(x0, a[j]!)
+        x1 = Math.max(x1, a[j]!)
+        y0 = Math.min(y0, a[j + 1]!)
+        y1 = Math.max(y1, a[j + 1]!)
+      }
+      out.set([x0, y0, x1, y1], i * 4)
+    })
+    return out
+  })
+  const ringBands_ = rings.map((rs, k) =>
+    rs.map((a, i) => ringBands(a, ringBoxes[k]![i * 4 + 1]!, ringBoxes[k]![i * 4 + 3]!)),
+  )
+  return {
+    x0: area.x,
+    y0: area.y,
+    cw,
+    ch,
+    cols,
+    rows,
+    buckets: lists.map((l) => Int32Array.from(l)),
+    ringBoxes,
+    ringBands: ringBands_,
+  }
+}
+
+/** True when (x, y) is inside country `k` (even-odd over its rings). */
+function inCountry(
+  rings: Float32Array[],
+  boxes: Float32Array | undefined,
+  bands: (RingBands | null)[] | undefined,
+  x: number,
+  y: number,
+): boolean {
+  let inside = false
+  for (let i = 0; i < rings.length; i++) {
+    // a ring whose box does not hold the point has no edge crossing (or an even number of
+    // crossings) on the ray, so it cannot toggle the result
+    if (boxes) {
+      const b = i * 4
+      if (y < boxes[b + 1]! || y > boxes[b + 3]! || x > boxes[b + 2]!) continue
+    }
+    const rb = bands?.[i]
+    if (rb ? inRingBanded(rings[i]!, rb, x, y) : inRing(rings[i]!, x, y)) inside = !inside
+  }
+  return inside
+}
+
+/** Index of the country at world point (x, y), or -1. */
+export function countryAt(
+  scene: Pick<Scene, 'rings' | 'bboxes'> & { hit?: HitIndex },
+  x: number,
+  y: number,
+): number {
+  const { rings, bboxes, hit } = scene
+  let list: ArrayLike<number> | null = null
+  if (hit) {
+    const c = Math.floor((x - hit.x0) / hit.cw)
+    const r = Math.floor((y - hit.y0) / hit.ch)
+    if (c >= 0 && c < hit.cols && r >= 0 && r < hit.rows) list = hit.buckets[r * hit.cols + c]!
+  }
+  const n = list ? list.length : rings.length
+  for (let i = 0; i < n; i++) {
+    const k = list ? list[i]! : i
+    const b = k * 4
     if (x < bboxes[b]! || x > bboxes[b + 2]! || y < bboxes[b + 1]! || y > bboxes[b + 3]!) continue
-    let inside = false
-    for (const r of rings[k]!) if (inRing(r, x, y)) inside = !inside
-    if (inside) return k
+    if (inCountry(rings[k]!, hit?.ringBoxes[k], hit?.ringBands[k], x, y)) return k
   }
   return -1
 }
@@ -453,6 +613,7 @@ export function buildScene(model: AtlasModel, width: number, height: number): Sc
     oy,
     rings,
     bboxes,
+    hit: buildHitIndex(rings, bboxes, map),
     anchors,
     graticule30: graticule(toW, 30),
     graticule10: graticule(toW, 10),
