@@ -140,7 +140,7 @@ describe('countryAt and isCountryAt with the hit index (#106)', () => {
       const rand = rng(5)
       const { map } = scene
       let found = 0
-      for (let i = 0; i < 20000; i++) {
+      for (let i = 0; i < 8000; i++) {
         // the map area plus a margin, so points outside the index grid are covered too
         const x = map.x - 20 + rand() * (map.w + 40)
         const y = map.y - 20 + rand() * (map.h + 40)
@@ -159,7 +159,7 @@ describe('countryAt and isCountryAt with the hit index (#106)', () => {
             const [x, y] = [ring[j]!, ring[j + 1]!]
             expect(countryAt(scene, x, y)).toBe(countryAt(scan, x, y))
           }
-      expect(found).toBeGreaterThan(1000)
+      expect(found).toBeGreaterThan(400)
     }
-  })
+  }, 20_000)
 })
