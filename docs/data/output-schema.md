@@ -14,6 +14,7 @@ Default location: `site/public/data/` (git-ignored, built from `data/synthetic/m
 | `health.json` | health-status vocabulary (label → group) |
 | `columns.json` | column metadata for the table, filters and completeness bars |
 | `summary.json` | headline stats for the landing page (a few kB; the landing reads it instead of `samples.parquet`) |
+| `landing.json` | studies and a capped set of sample points for the landing's atlas figure (compact JSON; 25 kB gzip on the synthetic data, about 40 kB for ~97k samples) |
 
 ### `manifest.json`
 ```json
@@ -23,7 +24,7 @@ Default location: `site/public/data/` (git-ignored, built from `data/synthetic/m
   "source": "synthetic",
   "created_at": "2026-12-18T12:00:00Z",
   "row_count": 5000,
-  "files": { "samples": "samples.parquet", "countries": "countries.json", "health": "health.json", "columns": "columns.json", "summary": "summary.json" }
+  "files": { "samples": "samples.parquet", "countries": "countries.json", "health": "health.json", "columns": "columns.json", "summary": "summary.json", "landing": "landing.json" }
 }
 ```
 `source` is `synthetic` or `real`. File paths are relative to the manifest.
@@ -119,3 +120,42 @@ Contains every country present in the data (may contain more).
 - `countries`, `continents` = distinct known values (`unknown` excluded); samples without a country are counted in `unknown_country_samples`, so `sum(per_country.samples) + unknown_country_samples == samples`.
 - `per_country` has one entry per known country in the data, sorted by `samples` (desc), then `iso3`; `studies` is the distinct known `study_accession` count in that country.
 - `data_version` and `source` are those of the build (`publish --data-version` renames the S3 folder but does not rewrite this file).
+
+`landing.json` (the landing's sample atlas, ADR 0011; derived from `samples.parquet`, written without indentation)
+```json
+{
+  "schema_version": 1,
+  "data_version": "synthetic-2026-12-18",
+  "source": "synthetic",
+  "samples": 5000,
+  "bases": 44176519656900,
+  "bases_unknown_samples": 20,
+  "unknown_study_samples": 0,
+  "health_groups": ["healthy", "population", "…", "unknown"],
+  "sex_values": ["female", "male", "unknown"],
+  "studies": [
+    {
+      "accession": "PRJSYN0001",
+      "dataset": "SynthStudy01_2023 (PRJSYN0001)",
+      "pmid": "99000001",
+      "pub_year": 2016,
+      "samples": 33,
+      "bases": 397677372300,
+      "health": [33, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "countries": [["NLD", 31, [31, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["DEU", 2, [2, 0, 0, 0, 0, 0, 0, 0, 0, 0]]],
+      "unknown_country_samples": 0
+    }
+  ],
+  "points": {
+    "cap": 8000,
+    "count": 5000,
+    "isos": ["AUS", "…", "unknown"],
+    "health_labels": ["COVID-19", "…"],
+    "run": ["SRRSYN0000001", "…"],
+    "study": [0], "country": [0], "health": [0], "label": [0], "sex": [2], "age": [null]
+  }
+}
+```
+- `bases` = sum of known `base_count`; runs without one are counted in `bases_unknown_samples`.
+- `studies`: one entry per known `study_accession`, sorted by accession. `dataset` and `pmid` are the first non-null value of the study, `pub_year` the smallest (null when no run has one). `health` counts the study's samples per `health_groups` entry (same order as `health.json` → `groups`). `countries` = `[iso3, samples, health counts]` per known country, sorted by samples (desc), then ISO3; samples with an unknown country are in `unknown_country_samples`. Samples with an `unknown` study are only counted in `unknown_study_samples`, so `sum(studies.samples) + unknown_study_samples == samples`.
+- `points`: columnar, one entry per drawn sample, sorted by country, study, run. `study` indexes `studies` (`-1` for an unknown study), `country` indexes `isos` (may contain `unknown`), `health` indexes `health_groups`, `label` indexes `health_labels`, `sex` indexes `sex_values`, `age` is `age_years` rounded to 0.1 (null when unknown). With at most `cap` (8,000) rows every sample is a point (`count == samples`). Above that, points are allocated to each (study, country) pair in proportion to its size, at least one per pair, and taken in order of a CRC-32 of `run_accession`, so the same runs are chosen in every build. Every number the landing shows (counts, health bars) comes from `studies`, never from the points.

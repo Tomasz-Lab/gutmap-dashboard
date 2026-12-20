@@ -144,6 +144,7 @@ def test_manifest(built: Path) -> None:
             "health": "health.json",
             "columns": "columns.json",
             "summary": "summary.json",
+            "landing": "landing.json",
         },
     }
     for name in manifest["files"].values():
