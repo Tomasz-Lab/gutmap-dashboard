@@ -20,21 +20,36 @@ let dashboardChunk: Promise<DashboardModule> | null = null
 let landingView: LandingModule['default'] | null = null
 let dashboardView: DashboardModule['DashboardView'] | null = null
 
-/** Loads the landing chunk once. */
+/** Loads the landing chunk once (a failed load is forgotten, so the next call retries). */
 export function loadLanding(): Promise<LandingModule> {
-  landingChunk ??= import('./features/landing/Landing').then((m) => {
-    landingView = m.default
-    return m
-  })
+  landingChunk ??= import('./features/landing/Landing').then(
+    (m) => {
+      landingView = m.default
+      return m
+    },
+    (err: unknown) => {
+      landingChunk = null
+      throw err
+    },
+  )
   return landingChunk
 }
 
-/** Loads the dashboard chunk once (shared by `lazy`, the landing's idle preload and the switch). */
+/**
+ * Loads the dashboard chunk once (shared by `lazy`, the landing's idle preload and the
+ * switch); a failed load is forgotten, so the next call retries.
+ */
 export function loadDashboard(): Promise<DashboardModule> {
-  dashboardChunk ??= import('./App').then((m) => {
-    dashboardView = m.DashboardView
-    return m
-  })
+  dashboardChunk ??= import('./App').then(
+    (m) => {
+      dashboardView = m.DashboardView
+      return m
+    },
+    (err: unknown) => {
+      dashboardChunk = null
+      throw err
+    },
+  )
   return dashboardChunk
 }
 setDashboardLoader(loadDashboard)
