@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.2.0...v0.3.0) (2026-12-20)
+
+
+### Features
+
+* **site:** Ask panel with multi-turn context and a fake model (P8.6, P8.7) ([#134](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/134)) ([e9cd783](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/e9cd7833f221c4e7617009a1e22f43f1fe6d6df6))
+* **site:** filter intent schema, validator and vocabulary hints ([#114](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/114)) ([#125](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/125)) ([b335426](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/b3354268de5ce7351e5b7486ad47a2a771e216bd))
+* **site:** in-browser LLM worker for Ask, with unsupported and failure fallbacks (P8.5, P8.8) ([#144](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/144)) ([8b4a7d2](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/8b4a7d29d15e4aaf28707e71c9b4ea918f7cc2b8))
+
+
+### Documentation
+
+* Ask mode in the user guide, dev commands and roadmap for v0.3.0 ([#151](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/151)) ([c4003b2](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/c4003b2f8034397e36502a79e47f7cbd2d983b0b))
+* dashboard design direction (ADR 0014) and spec update ([#145](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/145)) ([67c33b3](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/67c33b33ff9e888b6c767c84a6a4f0afe3d3eb07))
+* in-browser LLM spike for Ask mode (ADR 0012) ([#135](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/135)) ([40a3529](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/40a352945ea11c7874b214db61c085de953cbf9b))
+* **roadmap:** Phase 8 progress (P8.1–P8.4, P8.6 done) ([#136](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/136)) ([04c2a38](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/04c2a38be1ff4cae4efd283219d0e233de70e3c0))
+* **spec:** Ask mode UX (P8.2) ([#132](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/132)) ([6c92889](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/6c928898f1bb949cf35821979971fac95ba370fb))
+
 ## [0.2.0](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.1.0...v0.2.0) (2026-12-20)
 
 
