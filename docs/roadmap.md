@@ -13,6 +13,7 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | Phase 4 – World map | Interactive choropleth of the current selection that also acts as the country filter. | v0.0.x | ✅ | [#44](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/44) |
 | Phase 5 – Plots & completeness | Distribution plots and metadata completeness for the current selection, always showing unknown. | v0.0.x | ✅ | [#45](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/45) |
 | Phase 6 – Sample table, export & v0.1.0 | Inspect and export the selection; polish and ship v0.1.0. | v0.1.0 | ✅ | [#46](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/46) |
+| Phase 7 – Landing page | Animated landing page with an interactive "wow" map that leads into the dashboard. | v0.2.0 | 🟨 | [#107](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/107) |
 
 ## Phase 0 – Foundations & delivery pipeline
 
@@ -128,6 +129,26 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 | P6.3 | Accessibility and performance pass | [#33](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/33) | ✅ |
 | P6.5 | Study filter: PubMed link per study | [#89](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/89) | ✅ |
 | P6.4 | User guide and release v0.1.0 | [#34](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/34) | ✅ |
+
+## Phase 7 – Landing page
+
+**Goal:** an animated landing page that makes a strong first impression and leads into the dashboard: animated gutMAP wordmark, headline numbers from the data, an interactive map that mixes the world, the gut and the microbiome (not a plain globe; clicking it opens the dashboard filtered), and a Start exploring button.
+
+**Exit criteria:** landing live with data-driven numbers, interactive map and CTA; shared filter links still open the dashboard directly; v0.2.0 released. Out of scope: a dedicated mobile layout (owner decision).
+
+**Order:** P7.1 → (P7.2, P7.3, P7.4 in parallel) → (P7.5, P7.6, P7.7 in parallel) → P7.8 → P7.9.
+
+| ID | Task | Issue | Status |
+| --- | --- | --- | --- |
+| P7.1 | Research: landing concepts and interactive map prototypes (owner picks) | [#98](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/98) | ⬜ |
+| P7.2 | Spec and ADR for the landing route | [#99](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/99) | ⬜ |
+| P7.3 | Design: wordmark, motion and microbe motifs (owner approves) | [#100](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/100) | ⬜ |
+| P7.4 | Pipeline: headline stats (`summary.json`) | [#101](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/101) | ⬜ |
+| P7.5 | Interactive hero map, clicks open the filtered dashboard | [#102](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/102) | ⬜ |
+| P7.6 | Animated headline counters | [#103](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/103) | ⬜ |
+| P7.7 | Start exploring button with hover effect | [#104](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/104) | ⬜ |
+| P7.8 | Transition from landing to dashboard (data preloaded) | [#105](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/105) | ⬜ |
+| P7.9 | Landing accessibility, budgets, e2e and release v0.2.0 | [#106](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/106) | ⬜ |
 
 ## Backlog (v0.2+)
 
