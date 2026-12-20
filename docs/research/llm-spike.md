@@ -13,12 +13,12 @@ Owner decisions this spike works within: the model runs in the browser, it **onl
 - Runtimes: `@mlc-ai/web-llm` 0.2.89 (MLC/TVM, WebGPU, XGrammar) and `@huggingface/transformers` 4.3.2 (ONNX Runtime Web, WebGPU or WASM).
 - Data: the synthetic dictionaries from `uv run python -m pipeline build` (`countries.json`, `health.json`). Nothing from the repo is sent anywhere. Only public packages and model files are downloaded.
 - Eval: 26 English cases in `site/spikes/llm/cases.js`: 19 single-turn and 7 follow-ups with history (e.g. "now only men", "what about Canada instead?", "start over"). A case passes only if the **whole resulting filter state** matches. Each set must be equal, and range bounds must fall inside a tolerance (e.g. "under 10" accepts max 9–10). This is a stricter score than per-field accuracy. The full P8.3 eval set (#113) will replace it.
-- Settings: temperature 0, `max_tokens` 200, one unscored warm-up call per run (it compiles shaders and the grammar), and the model in a **Web Worker** (`CreateWebWorkerMLCEngine`), the same shape P8.5 will use.
+- Settings: temperature 0, `max_tokens` 200, one unscored warm-up call per run (it compiles shaders and the grammar), and the model in a **Web Worker** (`CreateWebWorkerMLCEngine`). For the app shape, see the P8.5 notes.
 - Caveat: other agents were running test suites on the same Mac during the runs. Treat latency as indicative (± ~2×); accuracy at temperature 0 does not depend on load. The finalist was re-timed on a quieter machine (see "Latency").
 
 ### Prompt and output formats
 
-The system prompt (~850 tokens with the few-shot turns) lists the fields with every allowed value. It gives the countries as `ISO3=Name` and the health labels grouped as in `health.json`, plus a few vocabulary rules ("IBD" = three labels; adults = age ≥ 18; "under N" = max N). Three few-shot turns (France/Italy, hypertension, BMI < 25 + clear) are deliberately unlike the eval questions. The current filter state goes into every user message as JSON. Earlier turns go in as user/assistant pairs, with the assistant turn being the JSON the model produced.
+The prompt (~860 tokens for patch, ~980 for ops, including the few-shot turns) lists the fields with every allowed value. It gives the countries as `ISO3=Name` and the health labels grouped as in `health.json`, plus a few vocabulary rules ("IBD" = three labels; adults = age ≥ 18; "under N" = max N). Three few-shot turns (France/Italy, hypertension, BMI < 25 + clear) are deliberately unlike the eval questions. The current filter state goes into every user message as JSON. Earlier turns go in as user/assistant pairs, with the assistant turn being the JSON the model produced.
 
 We compared two output formats, both constrained by a JSON schema whose enums come from the dictionaries, so the model **cannot** produce an unknown field or value:
 
@@ -56,16 +56,16 @@ Medians are over the 26 cases on the M5. Prompt ≈ 860–980 tokens; completion
 | Qwen3-1.7B, patch +hints | 17 | 1.29 s | 1.53 s | 896 | 63 | 1.0 s | 2.7 s |
 | Qwen2.5-1.5B, patch +hints | 16 | 1.44 s | 1.93 s | 920 | 44 | 0.8 s | 2.0 s |
 | Qwen2.5-3B, patch +hints | 18 | 2.59 s | 3.00 s | 458 | 30 | 1.5 s | 2.1 s |
-| **Qwen3-4B, ops** | **24** | **4.09 s** | **4.67 s** | 338 | 30 | 1.7 s | 2.9 s |
+| **Qwen3-4B, ops** | **24** | **4.09 s** (7.0 s in a second run) | **4.67 s** (8.2 s) | 338 (241) | 30 (14) | 1.7 s | 2.9 s (7.4 s) |
 | Qwen3.5-2B, patch +hints | 22 | 5.30 s | 6.63 s | 399 | 27 | 1.4 s | 10.5 s |
 
-Under load from the other agents, the same runs were up to 2× slower; one Qwen3-4B run had a 7.0 s median. Things to note:
+Run-to-run noise is large. Two Qwen3-4B runs at the same low CPU load (load average ~2) gave 4.1 s and 7.0 s medians, probably from GPU work by other processes. Under load from other agents, runs were up to 2× slower. Read latency as a range. Things to note:
 
 - **Prefill dominates.** For Qwen3-4B, ~980 prompt tokens at ~340 tok/s is ~2.9 s of the 4.1 s. A shorter prompt is the cheapest speed-up. For example, list only the countries that the hint pass matched instead of all of them.
-- **No KV reuse across turns was observed.** In one growing conversation (3 follow-ups), each call re-prefilled the whole prompt (Qwen3-4B: 3.7 s → 3.8 s → 4.3 s; `prompt_tokens` 953 → 999 → 1045). Follow-ups cost the same as first questions, and they grow with history, so cap the history at a few turns.
-- **Qwen3.5 is slow on WebGPU** (prefill ~400 tok/s at 2B, and a 10 s first call). Its hybrid attention is less optimised in WebLLM than plain Qwen3.
+- **No KV reuse across turns was observed in our probe.** In one growing conversation (3 follow-ups), each call re-prefilled the whole prompt (Qwen3-4B: 3.7 s → 3.8 s → 4.3 s; `prompt_tokens` 953 → 999 → 1045). The probe stripped the `<think></think>` block from the assistant turns, so the history no longer matched what the engine generated, and that alone may have prevented reuse. P8.5 should retry with the raw assistant text. Until then, assume follow-ups cost as much as first questions and grow with the history, so cap the history at a few turns.
+- **Qwen3.5 is slow in WebLLM** (prefill ~400 tok/s at 2B, slower than Qwen2.5-3B, and a 10 s first call). We observed this but did not find the cause; the different (hybrid) architecture is a likely suspect.
 - The **first call** after load compiles the shaders and the grammar (1.4–10 s). Run a hidden warm-up call right after load.
-- A constrained run can still return invalid JSON when it hits `max_tokens` in a repetition loop (Qwen3-1.7B ops 24/26 valid, Qwen3.5-0.8B ops 21/26). Check `finish_reason === 'length'` and treat that as a failure.
+- A constrained run can still return invalid JSON when it hits `max_tokens` in a repetition loop (Qwen3-1.7B ops 24/26 valid, Qwen3.5-0.8B ops 21/26). Every such case hit the 200-token limit in a loop (e.g. `"unknown", "unknown", …`). Check `finish_reason === 'length'` and treat that as a failure.
 - Qwen3 / Qwen3.5 put an empty `<think>\n\n</think>` before the JSON even with `extra_body: { enable_thinking: false }` and a schema. Strip it before `JSON.parse`.
 
 ### Cold load (first visit, download)
@@ -89,10 +89,26 @@ Measured on a fast connection (roughly 50–80 MB/s), with a fresh browser profi
 | API | OpenAI-style `engine.chat.completions.create({ messages, response_format, temperature })`, with streaming and `usage` (prefill/decode tokens/s) | `pipeline('text-generation', id, { device, dtype })` takes chat messages |
 | Worker | First-class: `CreateWebWorkerMLCEngine(new Worker(...), modelId)` + `WebWorkerMLCEngineHandler` in the worker (used in this spike). A Service Worker engine is also available | Works in a worker, but you write the message protocol yourself |
 | Cache | `appConfig.cacheBackend`: `cache` (Cache API, default and best tested), `indexeddb` or `opfs`. `hasModelInCache(id)` and `deleteModelAllInfoInCache(id)` are exported | Browser Cache API (`env.useBrowserCache`) |
-| JS size (minified, gzip) | **~2.1 MB** per bundle, because the tokenizer and XGrammar wasm are inlined as base64. The worker bundle is ~2.2 MB and a main-thread import of `CreateWebWorkerMLCEngine` pulls the same module | ~0.17 MB JS, plus the ONNX Runtime wasm fetched at run time (**3.7 MB** gzip plain, **6.6 MB** gzip for the JSEP/asyncify build used with WebGPU), by default from cdn.jsdelivr.net |
+| JS size (minified, gzip) | **~2.1 MB** per bundle, because the tokenizer and XGrammar wasm are inlined as base64. The package is one module and does not tree-shake: the worker bundle is 2.18 MB, and a main-thread import of only `CreateWebWorkerMLCEngine` is 2.13 MB. That is ~4.3 MB if both import it; running `CreateMLCEngine` in our own worker ships it once | ~0.17 MB JS, plus the ONNX Runtime wasm fetched at run time (**3.7 MB** gzip plain, **6.6 MB** gzip for the JSEP/asyncify build used with WebGPU), by default from cdn.jsdelivr.net |
 | Model files | `mlc-ai/*-MLC` repos on Hugging Face + model library `.wasm` from `raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs` (pinned by package version, `v0_2_87/base`) | `onnx-community/*` repos on Hugging Face |
 
-RUNTIME_RESULTS
+### Measured: transformers.js vs WebLLM on the same small models
+
+Free-text output, parsed with a brace matcher; patch format + hints; WebGPU unless noted. For Qwen3, `tokenizer_encode_kwargs: { enable_thinking: false }` must be passed. Without it the chat template thinks, and the first run used up `max_new_tokens` on reasoning (2/26).
+
+| Runtime, model, dtype | Download | Parseable | Exact | Median | Warm load |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| transformers.js, Qwen3-0.6B-ONNX, q4f16 | 570 MB | 26 | 13 | 0.80 s | 1.6 s |
+| WebLLM, Qwen3-0.6B, q4f16_1 (constrained) | 352 MB | 25 | 15 | 0.73 s | 0.7 s |
+| transformers.js, Qwen2.5-0.5B-Instruct, q4 | 787 MB | 26 | 7 | 1.16 s | – |
+| transformers.js, Qwen2.5-0.5B-Instruct, q4f16 | 483 MB | 8 | 0 | 3.7 s | 13 s (cold) |
+| WebLLM, Qwen2.5-0.5B-Instruct, q4f16_1 (constrained) | 290 MB | 26 | 11 | 0.76 s | 0.7 s |
+
+At 0.5–0.6B the two runtimes are close in speed. The Qwen2.5-0.5B **q4f16 ONNX** build produced garbage on WebGPU (repetition, broken JSON), while its q4 build and the WebLLM build of the same model were sane, so that one export looks broken. The deciding differences are elsewhere:
+
+- WebLLM constrains the output to the schema, so values always come from the dictionaries. transformers.js needs a parse–validate–retry loop.
+- WebLLM has a ready worker engine with progress and cache helpers.
+- WebLLM has prebuilt and tested 1.7B–4B builds; the 4B is the one accurate enough.
 
 ## Browser support (WebGPU, December 2026)
 
@@ -113,30 +129,30 @@ WebGPU alone is not enough. The device also needs the VRAM (WebLLM's `vram_requi
 
 ### Fallback when WebGPU is missing
 
-FALLBACK_RESULTS
+**WASM (CPU), transformers.js, Qwen2.5-0.5B-Instruct q8 (512 MB): median 17.3 s per question (p90 18.7 s), 25/26 parseable, 4/26 exact.**
+
+ONNX Runtime runs single-threaded here, because multi-threaded WASM needs `SharedArrayBuffer`. That needs COOP/COEP headers, which GitHub Pages cannot send (our local server did not send them either, matching production). Prefill of ~860 prompt tokens on one CPU core dominates. A 0.5B model is also far too inaccurate. WebLLM has no CPU backend at all.
+
+**Recommendation: no CPU fallback. Hide Ask mode when WebGPU is not usable**, with a one-line note on which browsers support it. The filter panel is the fallback, and it works everywhere.
 
 ## Weight hosting
 
-- **Hugging Face CDN (default).** Free, global CDN, and what both runtimes do out of the box. WebLLM also fetches the model library `.wasm` from `raw.githubusercontent.com`, so "HF" in practice means **HF + GitHub raw**. Both hosts must be reachable (and allowed in any future CSP `connect-src`). The library build is tied to the WebLLM version (`v0_2_87/base`), so pin the package version and change it deliberately.
+- **Hugging Face CDN (default).** Free, global CDN, and what both runtimes do out of the box. The browser contacts `huggingface.co`, which redirects weight files to its CDN (`*.hf.co`, e.g. `us.aws.cdn.hf.co`). WebLLM also fetches the model library `.wasm` from `raw.githubusercontent.com`, and transformers.js fetches ONNX Runtime from `cdn.jsdelivr.net` unless it is self-hosted. So "HF" in practice means **HF + its CDN + GitHub raw**. All must be reachable (and allowed in any future CSP `connect-src`). The library build is tied to the WebLLM version (`v0_2_87/base`), so pin the package version and change it deliberately.
 - **Our S3 bucket (later option).** We control availability and versions, and can serve on our own domain. Costs: storage of ~1 GB per model (cheap) and **egress** of ~1 GB per first-time user per model. That is the real cost and grows with users; CloudFront in front helps. It needs CORS for the site origin and a mirror of both the `*-MLC` repo and the model library. WebLLM supports this with a custom `appConfig.model_list` entry (`model`, `model_lib` URLs).
 - **Privacy is the same either way.** The browser only downloads public model files. User questions, filter state and data never leave the browser: generation runs locally in the worker. The host only sees a normal file request (IP address, user agent), as for any CDN asset.
 
 ## Notes for P8.5 (LLM worker)
 
-```ts
-// ask.worker.ts — lazy chunk, only imported when the user opts in
-import { WebWorkerMLCEngineHandler } from '@mlc-ai/web-llm'
-const handler = new WebWorkerMLCEngineHandler()
-self.onmessage = (msg) => handler.onmessage(msg)
+The spike used WebLLM's own worker pair (`CreateWebWorkerMLCEngine` on the main thread + `WebWorkerMLCEngineHandler` in the worker). That imports the 2.1 MB package on **both** sides. For the app, run the engine inside our own worker and talk to it with a small protocol (`load`, `progress`, `ask`, `answer`, `cancel`), the same pattern as the data worker (`docs/architecture.md`). Then the main thread never imports `@mlc-ai/web-llm`:
 
-// main thread, after the user clicked "Download model (2.3 GB)"
-const { CreateWebWorkerMLCEngine, hasModelInCache } = await import('@mlc-ai/web-llm')
+```ts
+// ask.worker.ts: lazy chunk, created only after the user opts in
+import { CreateMLCEngine, hasModelInCache } from '@mlc-ai/web-llm'
 const MODEL = 'Qwen3-4B-q4f16_1-MLC'
-const engine = await CreateWebWorkerMLCEngine(
-  new Worker(new URL('./ask.worker.ts', import.meta.url), { type: 'module' }),
-  MODEL,
-  { initProgressCallback: ({ progress, text }) => setProgress(progress, text) },
-)
+const engine = await CreateMLCEngine(MODEL, {
+  initProgressCallback: ({ progress, text }) => postMessage({ type: 'progress', progress, text }),
+})
+// on { type: 'ask', messages }:
 const res = await engine.chat.completions.create({
   messages, // system + few-shot + last few turns + user (current state + hints + question)
   temperature: 0,
