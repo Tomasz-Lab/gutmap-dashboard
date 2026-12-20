@@ -234,7 +234,7 @@ Semantics (`applyOps(state, ops, vocab)`, operations in order, untouched fields 
 
 `buildIntentSchema(vocab, { variant })` is the JSON Schema (draft 2020-12 subset: `type`, `enum`, `const`, `anyOf`, `required`, `additionalProperties`, `minItems`/`maxItems`, `minimum`/`maximum`, `maxLength`; no `$ref`, `if/then` or `patternProperties`) for constrained decoding: one `anyOf` branch per set field with its values as an `enum`, one per range field with bounds from the data, plus `clear` and `reset`. On the synthetic data the full schema is 4.5 kB (26 countries, 27 health labels, 40 studies); on the real data expect ~10–20 kB (≈ 70–200 countries, hundreds of studies). The `compact` variant (3.1 kB, values as plain strings) is for engines where the enums make the grammar slow; the validator then does the value check. Engines may ignore parts of a schema, so validation is always required.
 
-`vocabularyHints(vocab, question?)` is compact prompt text: fields and units, countries with aliases, continents, health groups and synonyms, age words, studies and the rules above. With a question, only entries it mentions are kept (6 kB in full on the synthetic data, a few hundred bytes for a typical question). Synonym tables live in `intent/aliases.ts`:
+`vocabularyHints(vocab, question?)` is compact prompt text: fields and units, countries with aliases, continents, health groups and synonyms, age words, studies and the rules above. With a question, only entries it mentions are kept (6 kB in full on the synthetic data, about 1 kB for a typical question, since the fields and rules are always included). Synonym tables live in `intent/aliases.ts`:
 
 | Words | Mapping |
 | --- | --- |
@@ -246,7 +246,7 @@ Semantics (`applyOps(state, ops, vocab)`, operations in order, untouched fields 
 | middle-aged | age 40–64 |
 | elderly, older adults, seniors | age ≥ 65 |
 | IBD | Crohn's disease + ulcerative colitis + inflammatory bowel disease (not liver cirrhosis) |
-| healthy, controls | healthy + control |
+| healthy, controls | healthy + control (a prompt rule for "healthy", since `healthy` is itself a label) |
 | diabetes | type 1 + type 2 diabetes (T1D, T2D map to one each) |
 | CRC, UC, CD, PD, MS, CDI, CF, MetS, … | one label each |
 | cancer, infection, metabolic, neurological, … | the health group |

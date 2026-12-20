@@ -8,6 +8,7 @@ import {
   describeOps,
   INTENT_FIELDS,
   parseNumber,
+  resolveValue,
   stateToOps,
   validateIntent,
   vocabularyHints,
@@ -433,6 +434,19 @@ describe('vocabularyHints', () => {
     expect(text).toContain('PRJSYN0005 SynthStudy05_2022')
     expect(text).toContain('bmi: number in kg/m², data 15–38.3')
     expect(text).toContain('depth: number in reads, data 327286–870101277')
+  })
+
+  it('states only synonyms the validator resolves the same way', () => {
+    const line = vocabularyHints(vocab)
+      .split('\n')
+      .find((l) => l.startsWith('Health synonyms: '))!
+    const entries = line.slice('Health synonyms: '.length).split('; ')
+    expect(entries.length).toBeGreaterThan(20)
+    for (const entry of entries) {
+      const [alias, labels] = entry.split(' = ') as [string, string]
+      expect(resolveValue(vocab, 'health', alias), alias).toEqual(labels.split(' + '))
+    }
+    expect(line).not.toMatch(/(^|; )healthy = /)
   })
 
   it('keeps only the entries a question mentions', () => {

@@ -103,15 +103,11 @@ export const CONTINENT_ALIASES: Record<string, readonly string[]> = {
 /**
  * Health words and abbreviations -> health labels. A word may map to several labels
  * ("IBD" -> Crohn's disease, ulcerative colitis and the generic IBD label). Labels that are not
- * in the data are ignored. Group-level words ("cancer", "infection") are in `HEALTH_GROUP_ALIASES`.
+ * in the data are ignored. A key equal to a health label is shadowed by the label itself, so
+ * "healthy" (-> healthy + control) is a prompt rule in hints.ts, not an alias. Group-level words ("cancer", "infection") are in `HEALTH_GROUP_ALIASES`.
  */
 export const HEALTH_ALIASES: Record<string, readonly string[]> = {
   IBD: ["Crohn's disease", 'ulcerative colitis', 'inflammatory bowel disease'],
-  'inflammatory bowel disease': [
-    "Crohn's disease",
-    'ulcerative colitis',
-    'inflammatory bowel disease',
-  ],
   CD: ["Crohn's disease"],
   Crohn: ["Crohn's disease"],
   "Crohn's": ["Crohn's disease"],
@@ -154,7 +150,6 @@ export const HEALTH_ALIASES: Record<string, readonly string[]> = {
   CF: ['cystic fibrosis'],
   preterm: ['preterm infant', 'healthy preterm infant'],
   premature: ['preterm infant', 'healthy preterm infant'],
-  healthy: ['healthy', 'control'],
   controls: ['healthy', 'control'],
   'healthy controls': ['healthy', 'control'],
   'general population': ['population-based cohort'],

@@ -110,10 +110,15 @@ export function vocabularyHints(
     })
   if (groups.length) lines.push(`Health groups and their labels: ${groups.join(' | ')}`)
 
-  const present = new Set(sets.health.values)
-  const healthWords = Object.entries(HEALTH_ALIASES)
-    .map(([alias, labels]) => [alias, labels.filter((l) => present.has(l))] as const)
-    .filter(([alias, labels]) => labels.length > 0 && keep(alias))
+  // Only what `resolveValue` really does: the resolved aliases, not the raw table.
+  const healthWords = Object.keys(HEALTH_ALIASES)
+    .map((alias) => [alias, sets.health.aliases.get(normalizeKey(alias))] as const)
+    .filter(
+      (entry): entry is readonly [string, string[]] =>
+        entry[1] !== undefined &&
+        !(entry[1].length === 1 && normalizeKey(entry[1][0]!) === normalizeKey(entry[0])) &&
+        keep(entry[0]),
+    )
     .map(([alias, labels]) => `${alias} = ${labels.join(' + ')}`)
   if (healthWords.length) lines.push(`Health synonyms: ${healthWords.join('; ')}`)
 
@@ -146,6 +151,8 @@ export function vocabularyHints(
     '- "except X", "excluding X", "not from X" -> exclude (unknown stays); "not on antibiotics" -> antibiotics no.',
   )
   lines.push('- "obese"/"obesity" is the health label; use bmi only when BMI is mentioned.')
+  if (sets.health.values.includes('control') && sets.health.values.includes('healthy'))
+    lines.push('- "healthy" people -> health: healthy and control (both).')
   lines.push('- Follow-ups change the current filters; "start over"/"reset" -> reset.')
   return lines.join('\n')
 }
