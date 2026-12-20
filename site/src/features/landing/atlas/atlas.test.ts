@@ -4,7 +4,7 @@ import { GEO, LANDING, SUMMARY } from '../testData'
 import { buildAtlasModel, type CountryGeometry } from './model'
 import { categoryOfGroup, HEALTH_CATEGORIES, UNKNOWN_CATEGORY } from './palette'
 import { latitudeOf, project } from './projection'
-import { buildScene, countryAt, introTotals, INTRO, plotRect, rng } from './scene'
+import { buildScene, countryAt, introTotals, INTRO, isCountryAt, plotRect, rng } from './scene'
 
 describe('projection', () => {
   it('inverts latitude', () => {
@@ -124,7 +124,7 @@ describe('buildScene', () => {
   })
 })
 
-describe('countryAt with the hit index (#106)', () => {
+describe('countryAt and isCountryAt with the hit index (#106)', () => {
   // The real world map: big rings (Russia, Canada) use the banded edge lists.
   const model = buildAtlasModel(JSON.parse(worldJson) as CountryGeometry, LANDING, SUMMARY)
 
@@ -147,6 +147,10 @@ describe('countryAt with the hit index (#106)', () => {
         const k = countryAt(scene, x, y)
         expect(k).toBe(countryAt(scan, x, y))
         if (k >= 0) found++
+        // isCountryAt(k) is countryAt === k, for the country found and a random other one
+        const other = Math.floor(rand() * scene.rings.length)
+        for (const j of [k, other])
+          if (j >= 0) expect(isCountryAt(scene, j, x, y)).toBe(countryAt(scan, x, y) === j)
       }
       // ring vertices and bounding-box corners, where rounding would show first
       for (let k = 0; k < scene.rings.length; k += 7)

@@ -323,6 +323,37 @@ export function countryAt(
   return -1
 }
 
+/**
+ * `countryAt(scene, x, y) === k`, faster: tests country `k` first and then only the countries
+ * that `countryAt` would try before it (lower indices), so a miss costs one polygon test.
+ */
+export function isCountryAt(
+  scene: Pick<Scene, 'rings' | 'bboxes'> & { hit?: HitIndex },
+  k: number,
+  x: number,
+  y: number,
+): boolean {
+  const { rings, bboxes, hit } = scene
+  const inBoxOf = (j: number) => {
+    const b = j * 4
+    return !(x < bboxes[b]! || x > bboxes[b + 2]! || y < bboxes[b + 1]! || y > bboxes[b + 3]!)
+  }
+  if (!inBoxOf(k) || !inCountry(rings[k]!, hit?.ringBoxes[k], hit?.ringBands[k], x, y)) return false
+  let list: ArrayLike<number> | null = null
+  if (hit) {
+    const c = Math.floor((x - hit.x0) / hit.cw)
+    const r = Math.floor((y - hit.y0) / hit.ch)
+    if (c >= 0 && c < hit.cols && r >= 0 && r < hit.rows) list = hit.buckets[r * hit.cols + c]!
+  }
+  const n = list ? list.length : k
+  for (let i = 0; i < n; i++) {
+    const j = list ? list[i]! : i
+    if (j >= k) break
+    if (inBoxOf(j) && inCountry(rings[j]!, hit?.ringBoxes[j], hit?.ringBands[j], x, y)) return false
+  }
+  return true
+}
+
 function graticule(toW: (p: [number, number]) => [number, number], step: number) {
   const lines: Float32Array[] = []
   for (let lon = -180; lon <= 180; lon += step) {
@@ -363,7 +394,7 @@ function buildLand(model: AtlasModel, base: Omit<Scene, 'land' | 'colonies' | 'c
     while (extra > 0 && tries++ < 20000) {
       const x = bboxes[b]! + rand() * (bboxes[b + 2]! - bboxes[b]!)
       const y = bboxes[b + 1]! + rand() * (bboxes[b + 3]! - bboxes[b + 1]!)
-      if (countryAt(base, x, y) !== k) continue
+      if (!isCountryAt(base, k, x, y)) continue
       list.push([x, y, k])
       extra--
     }
@@ -454,13 +485,13 @@ function buildColonies(
       for (let t = 0; t < 260; t++) {
         const x = t === 0 ? cx : x0 + rand() * (x1 - x0)
         const y = t === 0 ? cy : y0 + rand() * (y1 - y0)
-        if (t > 0 && countryAt(base, x, y) !== k) continue
+        if (t > 0 && !isCountryAt(base, k, x, y)) continue
         let minGap = Infinity
         for (const p of placed)
           minGap = Math.min(minGap, Math.hypot(x - p.x, y - p.y) - p.r - r - SP * 1.5)
         let out = 0
         for (let q = 0; q < 8; q++)
-          if (countryAt(base, x + Math.cos(q * 0.785) * r, y + Math.sin(q * 0.785) * r) !== k) out++
+          if (!isCountryAt(base, k, x + Math.cos(q * 0.785) * r, y + Math.sin(q * 0.785) * r)) out++
         const score = Math.min(minGap, 0) * 4 - out * r * 0.6 - Math.hypot(x - cx, y - cy) * 0.15
         if (score > bestScore) {
           bestScore = score
