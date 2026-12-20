@@ -7,6 +7,7 @@ import {
   SummaryCounters,
 } from './components/layout'
 import { DataStatus } from './components/status'
+import { AskEntry } from './features/ask/AskEntry'
 import { ExportBarContainer } from './features/export/ExportBarContainer'
 import { FilterSidebar } from './features/filters/FilterSidebar'
 import { MapPanel } from './features/map/MapPanel'
@@ -58,7 +59,12 @@ export default function App() {
           />
         </>
       }
-      filters={<FilterSidebar />}
+      filters={
+        <>
+          <AskEntry />
+          <FilterSidebar />
+        </>
+      }
       exportBar={<ExportBarContainer />}
       footer={
         <p>
