@@ -200,6 +200,63 @@ interface DataLoader {
 
 To use another format (Arrow IPC, DuckDB-WASM export, …) write a new loader that builds the same `Dataset` with the column builders in `engine/dataset.ts`, and pass it to `createWorkerHandler` in `engine.worker.ts`. The engine, protocol and UI stay unchanged. Replacing the engine itself (e.g. with DuckDB-WASM) means implementing `FilterEngine.evaluate` with the same `Results`.
 
+## Ask: filter intents
+
+Phase 8 lets a model running in the browser set the filters from an English question. The model never touches `FilterState` directly: it writes a small list of operations, which `site/src/features/ask/intent/` (pure TypeScript, unit tested, issue #114) checks against the loaded data and applies as a diff. Numbers on screen are always computed by the dashboard.
+
+```ts
+{ "ops": Op[], "reply": string }
+type Op =
+  | { op: 'set' | 'add' | 'remove' | 'exclude'; field: SetField; values: string[] }
+  | { op: 'range'; field: 'age' | 'bmi' | 'depth'; min?: number; max?: number; includeUnknown?: boolean }
+  | { op: 'clear'; field: IntentField }
+  | { op: 'reset' }
+```
+
+| Intent field | Filter field | Values |
+| --- | --- | --- |
+| `age`, `bmi`, `depth` | `age_years`, `bmi`, `read_count` | numbers (years, kg/m², reads) |
+| `sex`, `antibiotics` | `sex`, `antibiotics` | dictionary values |
+| `country` | `country_iso3` | ISO3 codes |
+| `continent` | `country_iso3` | continent names; expand to their countries in the data (the UI has no continent filter) |
+| `health` | `health_label` | health labels |
+| `health_group` | `health_label` | `health.json` group ids; expand to their labels in the data |
+| `study` | `study_accession` | accessions |
+
+Semantics (`applyOps(state, ops, vocab)`, operations in order, untouched fields keep their filters):
+
+- `set` selects exactly the values; `add` / `remove` change the current selection; `remove` on a field without a filter, and `exclude`, select everything else, **keeping `unknown`** (the dashboard never hides unknown silently). An empty selection clears the field, like unticking the last box.
+- `range` replaces the field's range. `includeUnknown` defaults to **`false`**: "older than 60" means known age > 60 (most ages and BMIs are unknown). The chip shows "no unknown", and the confirmation says "unknown excluded".
+- `clear` removes one field (`continent` clears the country filter, `health_group` the health filter); `reset` removes all.
+- The result always goes through `sanitizeFilters`, so it only holds fields and values that exist in the data.
+
+`createVocabulary(columns, lookups, studies?)` builds, once per dataset, the allowed values, display names, numeric extents and synonyms. `validateIntent(raw, vocab)` takes the raw model output (JSON text, also inside a Markdown fence, or a parsed value) and returns `{ ok, ops, reply, errors }`: unknown operations, fields and values are dropped with a reason; values are mapped case-insensitively to the canonical value (names, aliases and abbreviations: `Germany`/`German` → `DEU`, `IBD` → the three IBD labels, `SynthStudy05_2022` → `PRJSYN0005`); numbers may be text (`"10M"`); reversed bounds are swapped; a bound beyond the data becomes open, a range entirely outside the data is dropped; at most 16 operations; consecutive duplicates are removed. Only `ops` from this result may reach `applyOps`, so invalid output can never reach the filters (fuzz-tested). `describeOps(ops, vocab)` gives the one-sentence confirmation shown to the user, built from the operations, not from the model's wording. `stateToOps(state)` writes a state as operations (to show the model the current filters).
+
+`buildIntentSchema(vocab, { variant })` is the JSON Schema (draft 2020-12 subset: `type`, `enum`, `const`, `anyOf`, `required`, `additionalProperties`, `minItems`/`maxItems`, `minimum`/`maximum`, `maxLength`; no `$ref`, `if/then` or `patternProperties`) for constrained decoding: one `anyOf` branch per set field with its values as an `enum`, one per range field with bounds from the data, plus `clear` and `reset`. On the synthetic data the full schema is 4.5 kB (26 countries, 27 health labels, 40 studies); on the real data expect ~10–20 kB (≈ 70–200 countries, hundreds of studies). The `compact` variant (3.1 kB, values as plain strings) is for engines where the enums make the grammar slow; the validator then does the value check. Engines may ignore parts of a schema, so validation is always required.
+
+`vocabularyHints(vocab, question?)` is compact prompt text: fields and units, countries with aliases, continents, health groups and synonyms, age words, studies and the rules above. With a question, only entries it mentions are kept (6 kB in full on the synthetic data, a few hundred bytes for a typical question). Synonym tables live in `intent/aliases.ts`:
+
+| Words | Mapping |
+| --- | --- |
+| infants, babies, newborns | age ≤ 2 |
+| children, kids, paediatric | age ≤ 17 |
+| teenagers, adolescents | age 13–19 |
+| adults | age ≥ 18 |
+| young adults | age 18–35 |
+| middle-aged | age 40–64 |
+| elderly, older adults, seniors | age ≥ 65 |
+| IBD | Crohn's disease + ulcerative colitis + inflammatory bowel disease (not liver cirrhosis) |
+| healthy, controls | healthy + control |
+| diabetes | type 1 + type 2 diabetes (T1D, T2D map to one each) |
+| CRC, UC, CD, PD, MS, CDI, CF, MetS, … | one label each |
+| cancer, infection, metabolic, neurological, … | the health group |
+| obese, obesity | the `obesity` label; BMI only when "BMI" is said |
+| women / men (girls, boys, …) | `female` / `male` |
+| "not on antibiotics", antibiotic-free | `antibiotics = no`; "except X" / "excluding X" → `exclude` |
+| missing, not reported, n/a | `unknown` |
+
+The eval set and harness that measure a model against these rules are in `site/src/features/ask/eval/` (issue #113).
+
 ## Known limits
 
 - hyparquet decodes only SNAPPY and uncompressed Parquet out of the box. The contract says zstd, so either the pipeline writes snappy or the site adds `hyparquet-compressors` and passes it as `compressors` to `createParquetLoader`.
