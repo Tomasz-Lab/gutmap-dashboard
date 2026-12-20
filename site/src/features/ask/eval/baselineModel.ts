@@ -26,7 +26,13 @@ Operations, applied in order to the current filters:
 - {"op":"range","field":"age"|"bmi"|"depth","min":n,"max":n,"includeUnknown":false}: replace the range; omit an open bound
 - {"op":"clear","field":F}: remove one filter; {"op":"reset"}: remove all filters
 Use the canonical values below (ISO3 codes, exact health labels, group ids, study accessions).
-Only change what the question asks; keep the other current filters. If the question is not about filtering, return no ops and explain in reply.`
+Only change what the question asks; keep the other current filters. If the question is not about filtering, return no ops and explain in reply.
+Examples (not from the data below):
+Q: Danish women -> {"ops":[{"op":"set","field":"country","values":["DNK"]},{"op":"set","field":"sex","values":["female"]}],"reply":"Danish women."}
+Q: elderly patients with colorectal cancer -> {"ops":[{"op":"range","field":"age","min":65},{"op":"set","field":"health","values":["colorectal cancer"]}],"reply":"Over 65 with CRC."}
+Q: (current: country DNK) also Finland, but not on antibiotics -> {"ops":[{"op":"add","field":"country","values":["FIN"]},{"op":"set","field":"antibiotics","values":["no"]}],"reply":"Added Finland."}
+Q: everything except Asia -> {"ops":[{"op":"exclude","field":"continent","values":["Asia"]}],"reply":"Outside Asia."}
+Q: clear everything -> {"ops":[{"op":"reset"}],"reply":"All filters cleared."}`
 
 /** The current filters as operations (what the model sees as context). */
 function currentFilters(state: FilterState): string {
@@ -70,6 +76,8 @@ export interface OpenAiModelOptions {
   schema?: SchemaOptions['variant'] | 'none'
   apiKey?: string
   fetchFn?: typeof fetch
+  /** Per-request timeout in ms (default 120 s); a timed-out call counts as a failed answer. */
+  timeoutMs?: number
 }
 
 /** An `AskModel` that calls an OpenAI-compatible chat-completions endpoint. */
@@ -90,6 +98,7 @@ export function openAiCompatibleModel(vocab: Vocabulary, options: OpenAiModelOpt
   return async (question, state, history) => {
     const response = await fetchFn(`${options.url.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST',
+      signal: AbortSignal.timeout(options.timeoutMs ?? 120_000),
       headers: {
         'content-type': 'application/json',
         ...(options.apiKey ? { authorization: `Bearer ${options.apiKey}` } : {}),
