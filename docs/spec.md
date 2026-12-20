@@ -164,7 +164,7 @@ Redesigned in v0.4.0 (Phase 9; ADR 0014, sections 5–7). Exporting is the main 
 - **Built in the worker:** files are built in the worker (`exportSelection`), the same as before.
 
 ## Accessibility
-WCAG 2.2 AA: every control is reachable and operable with the keyboard; "Skip to results" link; the map has a "View as table" alternative and lists countries too small to draw; token contrast is checked by `theme.test.ts` in both themes (Dark and Paper; ratios listed in ADR 0014). The sticky export bar never covers the focused element; the download modal traps focus and returns it on close; targets are at least 24×24 px; motion (the selection cue) is removed under reduced motion.
+WCAG 2.2 AA: every control is reachable and operable with the keyboard; "Skip to results" link; the map has a "View as table" alternative and lists countries too small to draw; token contrast is checked by `theme.test.ts` in both themes (Dark and Paper; ratios listed in ADR 0014). The sticky export bar never covers the focused element; the download modal traps focus and returns it on close; targets are at least 24×24 px; motion (the selection cue) is removed under reduced motion. A filter change is announced even when the count stays the same ("Filters changed; still N of M samples selected"). Controls covered by the loading status are inert until the data are in. `e2e/axe.spec.ts` runs axe-core (WCAG 2.2 A/AA) on the landing, both themes, the Download modal and the Ask panel.
 
 ## Landing page
 
