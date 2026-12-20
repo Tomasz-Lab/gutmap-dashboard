@@ -17,6 +17,7 @@ describe('buildMessages', () => {
     expect(messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user'])
     expect(messages[0]!.content).toContain('Answer with JSON only')
     expect(messages[0]!.content).toContain('DEU Germany')
+    expect(messages[1]!.content).toBe('Question: women from Germany')
     expect(messages[2]!.content).toBe('{"ops":[]}')
     // Named values come from this question only, next to it ("women" is not repeated).
     expect(messages[3]!.content).toBe(

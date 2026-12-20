@@ -41,7 +41,8 @@ export function buildMessages(request: AskRequest): ChatMessage[] {
     // A turn without an answer (it failed) would be an empty assistant message, which WebLLM
     // rejects; the model does not need it.
     if (typeof turn.output !== 'string' || !turn.output.trim()) continue
-    messages.push({ role: 'user', content: turn.question })
+    // Same shape as the last message, so the model reads earlier turns as questions too.
+    messages.push({ role: 'user', content: `Question: ${turn.question}` })
     messages.push({ role: 'assistant', content: turn.output })
   }
   messages.push({
