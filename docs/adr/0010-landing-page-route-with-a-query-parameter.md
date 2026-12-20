@@ -40,6 +40,6 @@ Option 3, with no router library, and no "skip intro" setting (b).
 
 - Works unchanged on GitHub Pages, `vite preview`, local S3 setups and any other static host; no `404.html` tricks.
 - Dashboard URLs gain a leading `view=explore` (`?view=explore&v=1&sex=female`). Old links keep working and are upgraded on first load.
-- The landing never loads the dashboard's data by itself yet; starting the worker in the background on the landing and handing the loaded client to the dashboard is follow-up work (#105).
+- The landing preloads the dashboard's data in a shared engine client and hands it to the dashboard (#105, see "Landing preload" in `docs/architecture.md`).
 - A third view (e.g. an "about" page) would add another `view` value, not a router.
 - If the dashboard is later split into its own lazy chunk (to make the landing's first paint lighter), the bundle budget needs a dedicated group for it (`site/scripts/check-bundle-size.mjs`).

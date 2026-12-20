@@ -38,7 +38,7 @@ pnpm dev                                # http://localhost:5173/gutmap-dashboard
 Vite + React + TypeScript (strict). Lint: oxlint; format: Prettier; unit tests: Vitest + Testing Library (`src/**/*.test.tsx`); e2e: Playwright (`e2e/`, runs against the production build via `vite preview`). The app version shown in the footer comes from `package.json` or the `APP_VERSION` env var at build time; the base path comes from `VITE_BASE` (default `/gutmap-dashboard/`).
 
 ## Data for local development
-The site loads its data at runtime from `site/public/data/` (git-ignored): `samples.parquet` (snappy), `countries.json`, `health.json`, `columns.json`, `summary.json` (landing headline numbers), `manifest.json`. Build it before `pnpm -C site dev`, `build` or `e2e`:
+The site loads its data at runtime from `site/public/data/` (git-ignored): `samples.parquet` (snappy), `countries.json`, `health.json`, `columns.json`, `summary.json` (landing headline numbers), `landing.json` (landing atlas: studies and a capped sample set), `manifest.json`. Build it before `pnpm -C site dev`, `build` or `e2e`:
 ```bash
 uv run python -m pipeline build
 pnpm -C site dev

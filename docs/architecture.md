@@ -183,6 +183,11 @@ The country filter is one `country_iso3` set: ticking a continent in the sidebar
 
 While the landing is shown, `whenIdle()` (after `load`, then `requestIdleCallback`) starts the data load in a shared engine client (`state/sharedClient.ts`, one per data source). `Root` passes `sharedClients.createClient` to `DashboardProvider`, which still mounts on every dashboard entry and reads its filters from the URL, but its client is a handle on the shared worker: `load()` reuses the running or finished load and `terminate()` only detaches. So StrictMode's remount, back/forward and re-entries do not download or parse the data again, and the worker lives for the whole page session. A failed load forgets the client; a failed preload falls back to a fresh load on entry, and Retry always starts a fresh client. `openDashboard()` switches the view inside a View Transition (`flushSync` so the new view is captured), instant without the API or with reduced motion; back/forward is instant.
 
+
+## Landing atlas
+
+The landing's hero (ADR 0011) is drawn by a Canvas 2D engine in the lazy landing chunk (`features/landing/atlas/`). `model.ts` joins the country geometry (`public/geo/countries-110m.json`, shared with the dashboard map) with `summary.json` and `landing.json`. `scene.ts` lays it out for the canvas size (projected rings, land cells, colonies, intro schedule; pure and seeded, rebuilt on resize). `engine.ts` owns the camera (semantic zoom ×1–90), input, hit testing and the rAF loop, which is paused when the tab is hidden or the figure is off-screen and drawn on demand under reduced motion. React (`AtlasFigure.tsx`) renders the chrome from engine callbacks (`onIntro`, `onLevel`, `onHover`, `onSelect`, `onOpen`, `onLayout`). The counters read the intro totals from a small external store. Clicks open the dashboard through `openDashboard()`.
+
 ## Swapping the loader
 
 The worker only needs something that implements
