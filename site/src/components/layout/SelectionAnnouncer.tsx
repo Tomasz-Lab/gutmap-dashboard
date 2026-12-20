@@ -1,20 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ANNOUNCE_DELAY_MS, selectionMessage } from './format'
-
-type SettledListener = (selected: number) => void
-const settledListeners = new Set<SettledListener>()
-
-/**
- * Called with the new count each time the announcer announces a settled change of the selection
- * (after the user pauses; never for the count at load). The Download button's cue listens to it
- * (ADR 0014, section 6), so both fire on the same change without a second live region.
- */
-export function onSelectionSettled(listener: SettledListener): () => void {
-  settledListeners.add(listener)
-  return () => {
-    settledListeners.delete(listener)
-  }
-}
+import { emitSelectionSettled } from './selectionSettled'
 
 export interface SelectionAnnouncerProps {
   /** Samples in the current selection; `null` while data are not loaded. */
@@ -49,7 +35,7 @@ export function SelectionAnnouncer({
       setMessage(selectionMessage(selected, total))
       if (selected === settled.current) return
       settled.current = selected
-      for (const listener of settledListeners) listener(selected)
+      emitSelectionSettled(selected)
     }, delayMs)
     return () => clearTimeout(timer)
   }, [selected, total, delayMs])

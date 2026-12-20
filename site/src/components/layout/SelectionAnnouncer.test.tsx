@@ -1,7 +1,8 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { selectionMessage } from './format'
-import { onSelectionSettled, SelectionAnnouncer } from './SelectionAnnouncer'
+import { SelectionAnnouncer } from './SelectionAnnouncer'
+import { onSelectionSettled } from './selectionSettled'
 
 beforeEach(() => {
   vi.useFakeTimers()

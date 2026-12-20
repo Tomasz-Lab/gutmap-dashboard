@@ -1,94 +1,122 @@
-import { useId, useMemo, useState } from 'react'
-import { Button, ExportBar } from '../../components/layout'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { formatCount } from '../../components/layout'
+import { onSelectionSettled } from '../../components/layout/selectionSettled'
 import { useDashboard } from '../../state'
-import type { ExportFormat } from '../../worker/rows'
-import { useColumnDefs } from '../table/columns'
-import { useTableView, visibleColumns } from '../table/tableView'
-import { exportFileName, saveFile } from './download'
 import styles from './ExportBarContainer.module.css'
 
-export const DOWNLOAD_COMMAND_HINT = 'Available once S3 file locations are added (backlog #35)'
+/** Length of the one selection-cue pulse; equals `--duration-cue` (ADR 0014). */
+export const CUE_MS = 900
 
-type MetadataScope = 'visible' | 'all'
+const loadModal = () => import('./ExportModal')
+const ExportModal = lazy(loadModal)
+
+const plural = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`
+
+function prefersReducedMotion(): boolean {
+  return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+}
 
 /**
- * Sticky export bar (#32): sample IDs as TXT / CSV and the metadata of the selection as CSV,
- * all built in the worker. Rows follow the table's sort; metadata uses the table's visible
- * columns or all columns.
+ * One calm pulse on the Download button when the selection settles on a new count (the same
+ * change `SelectionAnnouncer` reads out): `data-cue="on"` for `CUE_MS`, which runs the ring
+ * animation in CSS. A new change restarts it; nothing happens under reduced motion.
+ */
+function useSelectionCue(button: React.RefObject<HTMLButtonElement | null>) {
+  useEffect(() => {
+    const el = button.current
+    if (!el) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const off = onSelectionSettled(() => {
+      // No cue on "Nothing to download" or under reduced motion (checked now, not at mount).
+      if (el.disabled || prefersReducedMotion()) return
+      clearTimeout(timer)
+      // Remove, reflow, set again: restarts a pulse that is still running.
+      el.removeAttribute('data-cue')
+      void el.offsetWidth
+      el.setAttribute('data-cue', 'on')
+      timer = setTimeout(() => el.removeAttribute('data-cue'), CUE_MS)
+    })
+    return () => {
+      off()
+      clearTimeout(timer)
+      el.removeAttribute('data-cue')
+    }
+  }, [button])
+}
+
+/**
+ * Sticky export bar (ADR 0014, sections 5–6): the selection in words and one primary Download
+ * button carrying the count, which opens the download modal (#142). The modal is a lazy chunk,
+ * fetched when the pointer or focus reaches the button.
  */
 export function ExportBarContainer() {
-  const { status, results, exportSelection } = useDashboard()
-  const allColumns = useColumnDefs()
-  const view = useTableView()
-  const shown = useMemo(() => visibleColumns(allColumns, view.visible), [allColumns, view.visible])
-  const [scope, setScope] = useState<MetadataScope>('visible')
-  const [busy, setBusy] = useState<ExportFormat | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const hintId = useId()
+  const { status, results } = useDashboard()
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
+  const ready = status === 'ready' && results != null
   const count = results?.selectedCount ?? 0
-  const disabled = status !== 'ready' || !results || count === 0 || busy !== null
-  const sort = view.sort && shown.some((c) => c.name === view.sort?.column) ? view.sort : null
+  const canDownload = ready && count > 0
+  const empty = ready && count === 0
+  useSelectionCue(buttonRef)
 
-  async function download(format: ExportFormat) {
-    setBusy(format)
-    setError(null)
-    try {
-      const columns =
-        format === 'metadata-csv'
-          ? (scope === 'all' ? allColumns : shown).map((c) => c.name)
-          : undefined
-      const file = await exportSelection({ format, columns, sort })
-      // `null`: the filters changed meanwhile; the user clicks again on the new selection.
-      if (file) saveFile(file.buffer, exportFileName(format, file.rowCount), format)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const label = (format: ExportFormat, text: string) => (busy === format ? 'Preparing…' : text)
+  const preload = () => void loadModal()
+  const close = useCallback(() => {
+    setOpen(false)
+    buttonRef.current?.focus()
+  }, [])
 
   return (
-    <ExportBar selected={results?.selectedCount ?? null}>
-      {error && (
-        <p role="alert" className={styles.error}>
-          Export failed: {error}
-        </p>
+    <>
+      <section className={styles.bar} aria-label="Export" data-testid="export-bar">
+        <div className={styles.inner}>
+          <div className={styles.selection}>
+            <p className={styles.count} data-testid="export-count">
+              <strong>{formatCount(count)}</strong> {count === 1 ? 'sample' : 'samples'} selected
+            </p>
+            {results && (
+              <p className={styles.meta}>
+                {plural(results.studyCount, 'study', 'studies')} ·{' '}
+                {plural(results.countryCount, 'country', 'countries')}
+              </p>
+            )}
+          </div>
+          <button
+            ref={buttonRef}
+            type="button"
+            className={empty ? `${styles.download} ${styles.empty}` : styles.download}
+            disabled={!canDownload}
+            aria-label={canDownload ? `Download ${formatCount(count)} samples` : undefined}
+            aria-haspopup="dialog"
+            onPointerEnter={preload}
+            onFocus={preload}
+            onClick={() => {
+              setMounted(true)
+              setOpen(true)
+            }}
+          >
+            {empty ? (
+              'Nothing to download'
+            ) : (
+              <>
+                <span>Download</span>
+                <span className={styles.dlCount}>
+                  {ready ? formatCount(count) : formatCount(null)}
+                </span>
+                <span className={styles.arrow} aria-hidden="true">
+                  →
+                </span>
+              </>
+            )}
+          </button>
+        </div>
+      </section>
+      {mounted && (
+        <Suspense fallback={null}>
+          <ExportModal open={open} onClose={close} />
+        </Suspense>
       )}
-      <div className={styles.group} role="group" aria-label="Sample IDs">
-        <Button size="sm" disabled={disabled} onClick={() => void download('ids-txt')}>
-          {label('ids-txt', 'Sample IDs (TXT)')}
-        </Button>
-        <Button size="sm" disabled={disabled} onClick={() => void download('ids-csv')}>
-          {label('ids-csv', 'Sample IDs (CSV)')}
-        </Button>
-      </div>
-      <div className={styles.group} role="group" aria-label="Metadata">
-        <Button size="sm" disabled={disabled} onClick={() => void download('metadata-csv')}>
-          {label('metadata-csv', 'Metadata (CSV)')}
-        </Button>
-        <select
-          className={styles.select}
-          aria-label="Metadata columns"
-          value={scope}
-          onChange={(e) => setScope(e.target.value as MetadataScope)}
-          disabled={status !== 'ready'}
-        >
-          <option value="visible">Table columns ({shown.length})</option>
-          <option value="all">All columns ({allColumns.length})</option>
-        </select>
-      </div>
-      {/* Disabled buttons get no pointer events, so the wrapper carries the hover tooltip. */}
-      <span className={styles.tooltipWrap}>
-        <Button size="sm" variant="primary" disabled aria-describedby={hintId}>
-          Download command
-        </Button>
-        <span id={hintId} role="tooltip" className={styles.tooltip}>
-          {DOWNLOAD_COMMAND_HINT}
-        </span>
-      </span>
-    </ExportBar>
+    </>
   )
 }
