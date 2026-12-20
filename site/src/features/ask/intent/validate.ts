@@ -143,9 +143,10 @@ function rangeOp(
       )
       return null
     }
-    // A bound beyond the data selects the same rows as an open bound.
-    if (min !== undefined && min < extent.min) min = undefined
-    if (max !== undefined && max > extent.max) max = undefined
+    // A bound at or beyond the end of the data selects the same rows as an open bound
+    // ("0–17" and "≤ 17" are the same filter), so it is dropped: one canonical form.
+    if (min !== undefined && min <= extent.min) min = undefined
+    if (max !== undefined && max >= extent.max) max = undefined
   }
   const unknown = item['includeUnknown'] ?? item['include_unknown']
   if (unknown !== undefined && typeof unknown !== 'boolean') {

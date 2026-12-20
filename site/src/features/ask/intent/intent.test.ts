@@ -179,7 +179,8 @@ describe('validateIntent', () => {
     const ops = (raw: Record<string, unknown>) =>
       validateIntent({ ops: [{ op: 'range', field: 'age', ...raw }] }, vocab)
     expect(ops({ min: -5, max: 200 }).ops).toEqual([{ op: 'range', field: 'age' }])
-    expect(ops({ min: 0, max: 17 }).ops).toEqual([{ op: 'range', field: 'age', min: 0, max: 17 }])
+    expect(ops({ min: 0, max: 17 }).ops).toEqual([{ op: 'range', field: 'age', max: 17 }])
+    expect(ops({ min: 65, max: 90 }).ops).toEqual([{ op: 'range', field: 'age', min: 65 }])
     const swapped = ops({ min: 60, max: 20 })
     expect(swapped.ops).toEqual([{ op: 'range', field: 'age', min: 20, max: 60 }])
     expect(swapped.errors).toEqual(['age: min > max, bounds swapped'])
