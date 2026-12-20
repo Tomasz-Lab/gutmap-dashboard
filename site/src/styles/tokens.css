@@ -1,38 +1,52 @@
 /*
- * Design tokens for the gutMAP dashboard.
+ * Design tokens shared by the landing page and the dashboard (ADR 0014).
  *
  * All colours, spacing, radii, type sizes and shadows used by components come from here.
  * Components use CSS Modules and refer to these custom properties only, never raw values.
- * Light theme is the default; dark theme follows the OS setting (prefers-color-scheme).
  *
- * Chart palettes (for ECharts in later phases) are colour-blind safe:
+ * Themes: dark is the default (`:root`). The paper theme (`<html data-theme="paper">`) only
+ * overrides what differs. The theme is chosen with the header switch and stored in
+ * localStorage['gutmap-theme']; an inline script in index.html sets the attribute before the
+ * first paint. The OS colour scheme does not pick the theme. `.landing` (the landing page's
+ * root) repeats the dark selector, so the landing stays dark under the paper theme.
+ * Keep colours as lowercase #rrggbb: theme.test.ts parses this file to check contrast.
+ *
+ * Chart palettes are colour-blind safe:
  * - Categorical: Okabe & Ito (2008), "Color Universal Design". Distinguishable under
  *   protanopia, deuteranopia and tritanopia. Use in this order; at most 7 categories,
- *   then group the rest as "other". "unknown" always uses --chart-unknown (neutral grey),
- *   never a categorical colour.
+ *   then group the rest as "other". "unknown" always uses --chart-unknown (neutral grey,
+ *   with a hatch), never a categorical colour.
  * - Sequential: viridis (9 steps, low -> high). Perceptually uniform and readable in
- *   greyscale. Used for the choropleth map and any count-based colour scale.
+ *   greyscale. The map uses --chart-map-low -> --chart-map-high (per theme).
  * Read them in TypeScript with getComputedStyle(document.documentElement)
  * .getPropertyValue('--chart-cat-1') so charts follow the same tokens.
+ * features/landing/atlas/palette.ts repeats some dark values for the canvas (tested).
  */
 
-:root {
-  color-scheme: light dark;
+:root,
+.landing {
+  color-scheme: dark;
 
   /* Typography */
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: Charter, 'Iowan Old Style', 'Source Serif Pro', Georgia, serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-size-2xs: 0.65625rem;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.8125rem;
   --font-size-md: 0.875rem;
   --font-size-lg: 1rem;
   --font-size-xl: 1.25rem;
   --font-size-2xl: 1.75rem;
+  --font-size-3xl: 2.25rem;
+  --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  --font-weight-bold: 650;
   --line-height-tight: 1.25;
   --line-height-normal: 1.5;
+  --tracking-label: 0.12em;
 
   /* Spacing scale (4 px base) */
   --space-1: 0.25rem;
@@ -45,49 +59,57 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
 
-  /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Radii: square corners everywhere; full only for dots (swatches, thumbs, radios). */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
   --radius-full: 999px;
+
+  /* Hairlines separate everything; no cards, no elevation. */
+  --hairline: 1px solid var(--color-border);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
   /* Layout */
   --layout-max-width: 100rem;
-  --layout-sidebar-width: 18rem;
+  --layout-sidebar-width: 19rem;
   --layout-header-height: 3.5rem;
+  --layout-exportbar-height: 4.5rem;
   --z-sticky: 10;
   --z-drawer: 30;
 
   /* Motion */
   --duration-fast: 120ms;
   --duration-normal: 200ms;
+  --duration-cue: 900ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Colours: light theme */
-  --color-bg: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-surface-raised: #ffffff;
-  --color-surface-sunken: #f1f3f5;
-  --color-border: #e3e6ea;
+  /* Colours: dark theme (default) */
+  --color-bg: #0f1012;
+  --color-surface: #16181b;
+  --color-surface-raised: #1b1d21;
+  --color-surface-sunken: #121315;
+  --color-border: #2a2d32; /* hairlines; decorative only */
+  --color-border-soft: #1f2226;
   /* Edges of form controls: at least 3:1 against surfaces (WCAG 1.4.11). */
-  --color-border-strong: #868e98;
-  --color-text: #1a1d21;
-  --color-text-muted: #5b636d;
-  --color-text-subtle: #5f6670; /* >= 4.5:1 on every light surface */
-  --color-accent: #3451d1;
-  --color-accent-hover: #2a43b3;
-  --color-accent-contrast: #ffffff;
-  --color-accent-soft: #eef1fd;
-  --color-focus: #3451d1;
-  --color-backdrop: rgb(15 18 23 / 0.4);
-  --color-danger: #b42318;
-  --color-danger-soft: #fef3f2;
-  --color-danger-border: #fda29b;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
-  --shadow-md: 0 1px 3px rgb(16 24 40 / 0.08), 0 4px 12px rgb(16 24 40 / 0.05);
-  --shadow-lg: 0 8px 32px rgb(16 24 40 / 0.16);
+  --color-border-strong: #6e737a;
+  --color-text: #e9e8e4;
+  --color-text-muted: #a3a6ab;
+  --color-text-subtle: #868a91; /* >= 4.5:1 on every surface, also the raised one */
+  --color-accent: #8ea2ff;
+  --color-accent-hover: #a9b8ff;
+  --color-accent-contrast: #0f1012;
+  --color-accent-soft: #1c2135;
+  --color-focus: #8ea2ff;
+  --color-primary: #eceae4;
+  --color-primary-hover: #ffffff;
+  --color-primary-contrast: #101114;
+  --color-cue: #fde725;
+  --color-backdrop: rgb(0 0 0 / 0.6);
+  --color-danger: #ff8a80;
+  --color-danger-soft: #2a1513;
+  --color-danger-border: #7a2e27;
 
   /* Chart palette: categorical (Okabe-Ito, without black) */
   --chart-cat-1: #0072b2; /* blue */
@@ -97,8 +119,9 @@
   --chart-cat-5: #56b4e9; /* sky blue */
   --chart-cat-6: #d55e00; /* vermillion */
   --chart-cat-7: #f0e442; /* yellow (avoid for thin lines on light backgrounds) */
+  --chart-ink: #bdbcb7; /* single-series bars, one ink like a printed figure */
   --chart-unknown: #8c939b; /* "unknown" / missing values; 3:1 on the surface */
-  --chart-empty: #e6e8eb; /* map: countries with no samples */
+  --chart-empty: #2a2d32; /* map: countries with no samples */
 
   /* Chart palette: sequential (viridis, low -> high) */
   --chart-seq-1: #440154;
@@ -110,41 +133,54 @@
   --chart-seq-7: #5ec962;
   --chart-seq-8: #addc30;
   --chart-seq-9: #fde725;
+  /* Map ramp: more samples = more contrast with the ground. */
+  --chart-map-low: var(--chart-seq-4);
+  --chart-map-high: var(--chart-seq-9);
 
   /* Chart chrome */
-  --chart-axis: #8a929c;
-  --chart-grid: #eceef1;
-  --chart-text: var(--color-text-muted);
+  --chart-axis: #7e838a;
+  --chart-grid: #1f2226;
+  --chart-text: var(--color-text-subtle);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0e1014;
-    --color-surface: #16191e;
-    --color-surface-raised: #1c2026;
-    --color-surface-sunken: #121418;
-    --color-border: #2a2f37;
-    --color-border-strong: #69717c;
-    --color-text: #e8eaed;
-    --color-text-muted: #a2aab4;
-    --color-text-subtle: #8d96a1;
-    --color-accent: #8ea2ff;
-    --color-accent-hover: #a9b8ff;
-    --color-accent-contrast: #0e1014;
-    --color-accent-soft: #1d2340;
-    --color-focus: #8ea2ff;
-    --color-backdrop: rgb(0 0 0 / 0.55);
-    --color-danger: #ff8a80;
-    --color-danger-soft: #2a1513;
-    --color-danger-border: #7a2e27;
+/*
+ * Paper: the same design printed on warm paper. Only what differs from dark. Not while the
+ * landing is shown, so the page behind it (overscroll, scrollbars) stays dark too.
+ */
+:root[data-theme='paper']:not(:has(.landing)) {
+  color-scheme: light;
 
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow-md: 0 1px 3px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.25);
-    --shadow-lg: 0 8px 32px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 12px 40px rgb(23 24 26 / 0.16);
 
-    --chart-unknown: #6b727c;
-    --chart-empty: #2a2f37;
-    --chart-axis: #6f7782;
-    --chart-grid: #23272e;
-  }
+  --color-bg: #f4f2ec;
+  --color-surface: #fbfaf6;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #eeebe4;
+  --color-border: #d6d3ca;
+  --color-border-soft: #e6e3db;
+  --color-border-strong: #85827a;
+  --color-text: #17181a;
+  --color-text-muted: #4c4f54;
+  --color-text-subtle: #5f6267;
+  --color-accent: #2f47b8;
+  --color-accent-hover: #24399a;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e9ebf6;
+  --color-focus: #2f47b8;
+  --color-primary: #17181a;
+  --color-primary-hover: #2c2e32;
+  --color-primary-contrast: #fbfaf6;
+  --color-cue: #21918c;
+  --color-backdrop: rgb(23 24 26 / 0.35);
+  --color-danger: #b42318;
+  --color-danger-soft: #fbeceb;
+  --color-danger-border: #e8a29b;
+
+  --chart-ink: #3d3f43;
+  --chart-unknown: #838a92;
+  --chart-empty: #e2dfd7;
+  --chart-map-low: var(--chart-seq-5);
+  --chart-map-high: var(--chart-seq-1);
+  --chart-axis: #8a877f;
+  --chart-grid: #e6e3db;
 }

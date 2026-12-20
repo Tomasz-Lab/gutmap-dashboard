@@ -1,11 +1,12 @@
-// Colours of the atlas figure. The landing is dark-only (ADR 0011); data colours follow the
-// chart tokens in styles/tokens.css: viridis (--chart-seq-3…9) for samples per country,
-// Okabe-Ito (--chart-cat-*) for health status, --chart-unknown for unknown. Canvas needs the
-// raw values, so they are repeated here.
+// Colours of the atlas figure. The landing is dark-only (ADR 0011); its colours are the dark
+// tokens in styles/tokens.css (ADR 0014): --color-bg, --color-text, --color-text-subtle,
+// viridis (--chart-seq-3…9) for samples per country, Okabe-Ito (--chart-cat-*) for health
+// status, --chart-unknown for unknown. Canvas needs the raw values, so they are repeated here.
+// These hex values must stay equal to the dark tokens: palette.test.ts compares them.
 
 export const BG = '#0f1012'
 export const INK = '#e9e8e4'
-export const SUBTLE = '#7e838a'
+export const SUBTLE = '#868a91'
 
 type Rgb = [number, number, number]
 

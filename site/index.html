@@ -9,6 +9,15 @@
       name="description"
       content="Browse, filter and export gutMAP human gut metagenome samples."
     />
+    <script>
+      // Theme before the first paint (ADR 0014; see src/styles/theme.ts): dark unless "paper".
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('gutmap-theme') === 'paper' ? 'paper' : 'dark'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

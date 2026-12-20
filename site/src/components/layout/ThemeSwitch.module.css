@@ -1,0 +1,37 @@
+.switch {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Square segments, 32 px targets (WCAG 2.5.8), mono uppercase like the landing's controls. */
+.option {
+  min-width: 3.5rem;
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: var(--font-weight-medium) var(--font-size-2xs) / 1 var(--font-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+}
+
+.option + .option {
+  margin-left: -1px;
+}
+
+.option:hover {
+  color: var(--color-text);
+}
+
+.option[aria-pressed='true'] {
+  position: relative;
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}

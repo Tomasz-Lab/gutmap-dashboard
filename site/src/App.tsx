@@ -45,7 +45,7 @@ export default function App() {
   const { status, progress, error, results, retry, datasetInfo } = useDashboard()
   return (
     <AppShell
-      header={<Header version={__APP_VERSION__} />}
+      header={<Header version={__APP_VERSION__} source={datasetInfo?.manifest.source} />}
       counters={
         <>
           <SelectionAnnouncer
@@ -56,6 +56,7 @@ export default function App() {
             samples={results?.selectedCount ?? null}
             studies={results?.studyCount ?? null}
             countries={results?.countryCount ?? null}
+            totalSamples={datasetInfo?.rowCount ?? null}
           />
         </>
       }
