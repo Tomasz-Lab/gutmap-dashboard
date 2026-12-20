@@ -176,17 +176,31 @@ describe('checkAskSupport', () => {
 })
 
 describe('isModelCached / explainLoadError', () => {
-  it('is false without Cache Storage or the model manifest', async () => {
+  it('is true only when the manifest and every shard it lists are cached', async () => {
     expect(await isModelCached(info)).toBe(false)
-    const match = vi.fn(async (url: string) =>
-      url.endsWith('Qwen3-4B-q4f16_1-MLC/resolve/main/tensor-cache.json')
-        ? new Response('{}')
-        : undefined,
-    )
-    vi.stubGlobal('caches', { has: async () => true, open: async () => ({ match }) })
+    const base = `${info.url}/resolve/main/`
+    let stored = [
+      `${base}tensor-cache.json`,
+      `${base}params_shard_0.bin`,
+      `${base}params_shard_1.bin`,
+    ]
+    const manifest = {
+      records: [{ dataPath: 'params_shard_0.bin' }, { dataPath: 'params_shard_1.bin' }],
+    }
+    const cache = {
+      match: async (url: string) =>
+        stored.includes(url) && url.endsWith('tensor-cache.json')
+          ? new Response(JSON.stringify(manifest))
+          : undefined,
+      keys: async () => stored.map((url) => new Request(url)),
+    }
+    vi.stubGlobal('caches', { has: async () => true, open: async () => cache })
     try {
       expect(await isModelCached(info)).toBe(true)
       expect(await isModelCached(ASK_MODELS['Qwen3.5-2B-q4f16_1-MLC'])).toBe(false)
+      // A cancelled download: the manifest and one shard only.
+      stored = stored.slice(0, 2)
+      expect(await isModelCached(info)).toBe(false)
     } finally {
       vi.unstubAllGlobals()
     }

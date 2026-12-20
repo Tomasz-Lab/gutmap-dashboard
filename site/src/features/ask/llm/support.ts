@@ -58,16 +58,23 @@ export async function checkAskSupport(nav: Navigator = navigator): Promise<Suppo
 }
 
 /**
- * True when the model's weights are in Cache Storage (WebLLM's `webllm/model` cache, keyed by
- * the repo URL). Checked without WebLLM, so the worker chunk is not loaded before consent; the
- * worker fetches anything missing on load.
+ * True when all of the model's weights are in Cache Storage (WebLLM's `webllm/model` cache,
+ * keyed by URL): its `tensor-cache.json` and every shard it lists, as WebLLM's own
+ * `hasModelInCache` checks. A partial download (cancelled or failed) is not cached, so the user
+ * is asked again before the rest is fetched. Checked without WebLLM, so the worker chunk is not
+ * loaded before consent.
  */
 export async function isModelCached(info: AskModelInfo): Promise<boolean> {
   try {
     if (typeof caches === 'undefined' || !(await caches.has('webllm/model'))) return false
     const cache = await caches.open('webllm/model')
-    const manifest = new URL('resolve/main/tensor-cache.json', `${info.url}/`).href
-    return (await cache.match(manifest)) !== undefined
+    const base = new URL('resolve/main/', `${info.url}/`)
+    const manifest = await cache.match(new URL('tensor-cache.json', base).href)
+    if (!manifest) return false
+    const { records } = (await manifest.json()) as { records?: { dataPath: string }[] }
+    if (!Array.isArray(records) || records.length === 0) return false
+    const keys = new Set((await cache.keys()).map((r) => r.url))
+    return records.every((r) => keys.has(new URL(r.dataPath, base).href))
   } catch {
     return false
   }
