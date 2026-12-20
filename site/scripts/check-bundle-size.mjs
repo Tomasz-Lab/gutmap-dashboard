@@ -20,11 +20,16 @@ const BUDGETS_KB = {
   landing: 22,
   // Lazy dashboard view (#106): App.tsx and every dashboard feature (ECharts stays separate).
   dashboard: 22,
+  // Lazy Ask panel (#116), loaded on the first click on Ask: panel UI + the intent language
+  // (vocabulary, synonyms, validator, schema, hints, describe). ~11 kB measured. The fake model
+  // and the real model's runtime (#115, its own worker) are separate chunks.
+  ask: 13,
   // Any other lazy JS chunk, each.
   otherLazyChunk: 10,
   // All CSS together. Raised from 8 for the landing's own stylesheet (~3.5 kB gzip, a
-  // separate lazy file: the dashboard does not load it).
-  css: 12,
+  // separate lazy file: the dashboard does not load it), then from 12 for the Ask panel's
+  // (~0.7 kB, lazy) and the Ask toggle (~0.2 kB, in the dashboard stylesheet).
+  css: 13,
 }
 
 const distDir = resolve(process.argv[2] ?? new URL('../dist', import.meta.url).pathname)
@@ -50,6 +55,7 @@ const isWorker = (f) => /\.worker-[^/]+\.js$/.test(f)
 const isCharts = (f) => /^charts-[^/]+\.js$/.test(f)
 const isLanding = (f) => /^Landing-[^/]+\.js$/.test(f)
 const isDashboard = (f) => /^App-[^/]+\.js$/.test(f)
+const isAsk = (f) => /^AskPanel-[^/]+\.js$/.test(f)
 
 /** @type {{ name: string, files: string[], budget: number }[]} */
 const groups = [
@@ -58,10 +64,16 @@ const groups = [
   { name: 'charts (lazy)', files: js.filter(isCharts), budget: BUDGETS_KB.charts },
   { name: 'landing (lazy)', files: js.filter(isLanding), budget: BUDGETS_KB.landing },
   { name: 'dashboard (lazy)', files: js.filter(isDashboard), budget: BUDGETS_KB.dashboard },
+  { name: 'ask (lazy)', files: js.filter(isAsk), budget: BUDGETS_KB.ask },
   ...js
     .filter(
       (f) =>
-        !initialFiles.has(f) && !isWorker(f) && !isCharts(f) && !isLanding(f) && !isDashboard(f),
+        !initialFiles.has(f) &&
+        !isWorker(f) &&
+        !isCharts(f) &&
+        !isLanding(f) &&
+        !isDashboard(f) &&
+        !isAsk(f),
     )
     .map((f) => ({ name: `lazy ${f}`, files: [f], budget: BUDGETS_KB.otherLazyChunk })),
   { name: 'CSS', files: css, budget: BUDGETS_KB.css },

@@ -273,6 +273,44 @@ The eval set and harness that measure a model against these rules are in `site/s
 
   Optional: `VITE_ASK_EVAL_SCHEMA=full|compact|none`, `VITE_ASK_EVAL_ONLY=<regex on case ids>`.
 
+### Ask panel
+
+The panel (issues #116, #117; UX in `docs/spec.md`, "Ask mode") lives in `site/src/features/ask/`:
+
+| File | Chunk | Role |
+| --- | --- | --- |
+| `entry.ts`, `AskEntry.tsx` | dashboard | `askModelKind(search)` and the Ask toggle at the top of the filter column (`App.tsx` puts it in the `filters` slot). Renders nothing unless a model is offered; `lazy`-loads the panel on the first click |
+| `AskPanel.tsx` | `AskPanel-*.js` (lazy, budget `ask`) | builds the `Vocabulary` from `datasetInfo`, gets the model and renders `AskPanelBody`: consent, download, question box, examples, conversation |
+| `conversation.ts` | ask | pure reducer of turns, `buildRequest`, `resolveAnswer`, `applyFilterState`, `explainErrors` |
+| `model.ts`, `models.ts` | ask | the `AskModel` interface and `getAskModel(kind, vocab)` (one model per page, kept when the panel closes) |
+| `fakeModel.ts` | `fakeModel-*.js` (lazy) | rule-based fake for tests, e2e and demos |
+
+```ts
+type ModelState = 'unsupported' | 'idle' | 'downloading' | 'ready' | 'error'
+interface ModelStatus { state: ModelState; progress?: number; sizeBytes?: number; cached?: boolean; message?: string }
+interface AskRequest {
+  question: string
+  history: { question: string; output: string; confirmation: string }[] // last 6 turns
+  currentOps: Op[]  // stateToOps(current filters)
+  hints: string     // vocabularyHints(vocab, question + earlier questions)
+  schema: JsonSchema // buildIntentSchema(vocab)
+}
+interface AskModel {
+  status(): ModelStatus
+  load(onProgress: (p: { loadedBytes: number; totalBytes: number }) => void, signal?: AbortSignal): Promise<void>
+  generate(request: AskRequest, signal?: AbortSignal): Promise<string> // raw JSON text
+  dispose(): void
+}
+```
+
+`load` and `generate` reject with an `AbortError` `DOMException` when their signal aborts (Cancel, Stop, Start over). A model whose `status()` is `idle` with `cached: true` is loaded when the panel opens, without the consent screen.
+
+One turn: `buildRequest` (from the filters **as they are now**, so changes made by hand in the sidebar between turns are part of the context) → `model.generate` → `resolveAnswer`: `validateIntent` + `applyOps` on the filters at the time the answer arrives (read from a ref, so clicks made while the model was thinking are kept) → `applyFilterState`, one `setFieldFilter` per changed field (React batches them; the URL, chips, counters and plots update as for a manual change). The turn stores `{ question, output, opsApplied, notUnderstood, confirmation, stateBefore, stateAfter }`. The confirmation is `describeOps(opsApplied)`, never the model's `reply`; validation errors are shown, in words from `explainErrors`, as "Not understood: …". Undo of a turn applies its `stateBefore` and drops it and the later turns; Start over aborts a pending answer, applies `{}` and empties the conversation. Confirmations go to a polite live region inside the panel.
+
+Model kinds (`?askModel=` in the page URL, honoured in every build because e2e runs against the production build): `fake` (rule-based: vocabulary names and aliases through `resolveValue`, age words, "older than N", "only/also/remove/except", "start over", and capitalised unknown words after "from"/"in" passed on as countries so the "not understood" path is exercised), `fake-unsupported`, `fake-error` (download fails half-way), and `default`. Without the parameter the toggle is shown only when `ASK_DEFAULT_MODEL_AVAILABLE` in `entry.ts` is `true`.
+
+For the LLM worker (#115): implement `AskModel` for the `default` kind in `models.ts` (a worker-backed model, its own lazy chunk), build the prompt from `AskRequest` (history, `currentOps`, `hints`, `schema` for constrained decoding), report download progress and the cache state through `status()`, then set `ASK_DEFAULT_MODEL_AVAILABLE = true`. `eval/fromAskModel.ts` (`toEvalModel(model, vocab)`) runs any `AskModel` through `runEval` with the panel's own `buildRequest`; a Vitest test checks that an oracle model scores 100% single-turn and per turn through it, so the history and `currentOps` wiring is right. For capability detection (#118): decide in `models.ts` what the `default` kind returns where WebGPU or memory is missing (`status()` = `unsupported` with an optional `message`, which replaces the panel's default text naming browsers with WebGPU, or a fallback model).
+
 ## Known limits
 
 - hyparquet decodes only SNAPPY and uncompressed Parquet out of the box. The contract says zstd, so either the pipeline writes snappy or the site adds `hyparquet-compressors` and passes it as `compressors` to `createParquetLoader`.
