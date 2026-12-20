@@ -33,8 +33,10 @@ const BUDGETS_KB = {
   otherLazyChunk: 10,
   // All CSS together. Raised from 8 for the landing's own stylesheet (~3.5 kB gzip, a
   // separate lazy file: the dashboard does not load it), then from 12 for the Ask panel's
-  // (~0.7 kB, lazy) and the Ask toggle (~0.2 kB, in the dashboard stylesheet).
-  css: 13,
+  // (~0.7 kB, lazy) and the Ask toggle (~0.2 kB, in the dashboard stylesheet), then from 13
+  // for the download modal's own stylesheet (#142; ~1.8 kB gzip, a lazy file loaded with the
+  // modal on the first Download click, net of the old export-bar rules it replaces).
+  css: 14,
 }
 
 const distDir = resolve(process.argv[2] ?? new URL('../dist', import.meta.url).pathname)

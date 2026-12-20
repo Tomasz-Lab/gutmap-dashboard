@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SelectionAnnouncer } from '../../components/layout'
@@ -52,10 +53,15 @@ beforeAll(() => {
   }
 })
 
-let setFilter: ReturnType<typeof useDashboard>['setFieldFilter'] = () => {}
+/** Lets a test change filters from outside the provider. */
+const grab: { setFilter: ReturnType<typeof useDashboard>['setFieldFilter'] } = {
+  setFilter: () => {},
+}
 function Announcer() {
-  const { results, datasetInfo } = useDashboard()
-  setFilter = useDashboard().setFieldFilter
+  const { results, datasetInfo, setFieldFilter } = useDashboard()
+  useEffect(() => {
+    grab.setFilter = setFieldFilter
+  }, [setFieldFilter])
   return (
     <SelectionAnnouncer
       selected={results?.selectedCount ?? null}
@@ -158,7 +164,7 @@ describe('Selection cue', () => {
     await new Promise((r) => setTimeout(r, 120))
     expect(button).not.toHaveAttribute('data-cue')
 
-    act(() => setFilter('sex', { kind: 'set', values: ['female'] }))
+    act(() => grab.setFilter('sex', { kind: 'set', values: ['female'] }))
     await waitFor(() => expect(button).toHaveAccessibleName('Download 2 samples'))
     await waitFor(() => expect(button).toHaveAttribute('data-cue', 'on'))
     await waitFor(() => expect(button).not.toHaveAttribute('data-cue'), {
@@ -175,7 +181,7 @@ describe('Selection cue', () => {
     new MutationObserver((records) =>
       records.forEach((r) => writes.push((r.target as Element).getAttribute('data-cue'))),
     ).observe(button, { attributeFilter: ['data-cue'] })
-    act(() => setFilter('sex', { kind: 'set', values: ['female'] }))
+    act(() => grab.setFilter('sex', { kind: 'set', values: ['female'] }))
     await waitFor(() =>
       expect(screen.getByTestId('selection-announcer')).toHaveTextContent('2 of 4 samples'),
     )
