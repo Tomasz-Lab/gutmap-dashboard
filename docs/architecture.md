@@ -162,6 +162,8 @@ Provider props: `source` (default `resolveDataSource()`), `createClient` (tests 
 
 ## Filters in the URL
 
+The dashboard lives at `?view=explore`; the site root is the landing page (ADR 0010). `view` is not a filter key, so the codec keeps it; links with `v` but no `view` get `view=explore` on load.
+
 `useUrlFilterSync()` (mounted once, by `FilterSidebar`) writes every filter change into the query string with `history.replaceState`, debounced by 300 ms, so dragging a slider does not flood the history; on `popstate` it restores the filters of that entry. `DashboardProvider` reads the URL on start. Codec: `site/src/state/urlFilters.ts` (pure, unit tested).
 
 ```

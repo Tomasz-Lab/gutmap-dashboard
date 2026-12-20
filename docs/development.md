@@ -38,12 +38,12 @@ pnpm dev                                # http://localhost:5173/gutmap-dashboard
 Vite + React + TypeScript (strict). Lint: oxlint; format: Prettier; unit tests: Vitest + Testing Library (`src/**/*.test.tsx`); e2e: Playwright (`e2e/`, runs against the production build via `vite preview`). The app version shown in the footer comes from `package.json` or the `APP_VERSION` env var at build time; the base path comes from `VITE_BASE` (default `/gutmap-dashboard/`).
 
 ## Data for local development
-The site loads its data at runtime from `site/public/data/` (git-ignored): `samples.parquet` (snappy), `countries.json`, `health.json`, `columns.json`, `manifest.json`. Build it before `pnpm -C site dev`, `build` or `e2e`:
+The site loads its data at runtime from `site/public/data/` (git-ignored): `samples.parquet` (snappy), `countries.json`, `health.json`, `columns.json`, `summary.json` (landing headline numbers), `manifest.json`. Build it before `pnpm -C site dev`, `build` or `e2e`:
 ```bash
 uv run python -m pipeline build
 pnpm -C site dev
 ```
-Without it the page shows "The data could not be loaded" with a Retry button. CI and the deploy workflow run the same build on the synthetic CSV.
+The dev server opens the landing page; the dashboard is at `http://localhost:5173/gutmap-dashboard/?view=explore` (ADR 0010). Without the data the page shows "The data could not be loaded" with a Retry button. CI and the deploy workflow run the same build on the synthetic CSV.
 
 ### Loading data from S3 (`VITE_DATA_URL`)
 `VITE_DATA_URL` is read at build time. Unset, the site uses the bundled data under `<base>data/`. Set it to a bucket prefix to read `current.json` there and the versioned files under `<prefix><data_version>/` (without `current.json` it reads `<prefix>manifest.json`). The server must send CORS headers for the site's origin. See the local emulator below.
