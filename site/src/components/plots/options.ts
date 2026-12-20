@@ -413,7 +413,8 @@ export function buildCategoryBarsOption(
             d.label === UNKNOWN ? { ...unknownStyle(theme), ...outline } : { color, ...outline }
           return { value: d.count, itemStyle: style }
         }),
-        barCategoryGap: 6,
+        // 4 px between category bars (ADR 0014 §3).
+        barCategoryGap: 4,
         label: {
           show: true,
           position: 'right',
