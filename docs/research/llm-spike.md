@@ -208,16 +208,21 @@ Targets (owner-delegated, #117): single-turn exact ≥ 85%, per-turn exact ≥ 7
 | Model, prompt | Single exact (full) | Single, held-out | Per-turn exact (full) | Per-turn, held-out | Conversations | Invalid (single / turns) | Median / p90 | Download |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3.5-2B, v1 (baseline) | 67/102 (65.7%) | 12/20 | 26/62 (41.9%) | 7/13 | 6/20 | 2.9% / 19.4%¹ | 2.0 / 2.6 s | 1.08 GB |
-| Qwen3.5-2B, v3 (final) | 64/102 (62.7%) | 8/20 | 36/62 (58.1%) | 7/13 | 10/20 | 5.9% / 4.8% | 2.4 / 3.4 s | 1.08 GB |
+| Qwen3.5-2B, v3 | 64/102 (62.7%) | 8/20 | 36/62 (58.1%) | 7/13 | 10/20 | 5.9% / 4.8% | 2.4 / 3.4 s | 1.08 GB |
 | Qwen3-4B, v1 (baseline) | 83/102 (81.4%) | 17/20 | 41/62 (66.1%) | 5/13 | 11/20 | 2.0% / 1.6% | 3.4 / 4.2 s | 2.28 GB |
 | Qwen3-4B, v2 | 93/102 (91.2%) | 17/20 | 47/62 (75.8%) | 5/13 | 12/20 | 0% / 0% | 4.1 / 5.0 s | 2.28 GB |
-| **Qwen3-4B, v3 (final)** | **94/102 (92.2%)** | **17/20 (85.0%)** | **54/62 (87.1%)** | **9/13 (69.2%)** | **16/20** | **0% / 0%** | **4.3 / 5.3 s** | **2.28 GB** |
+| Qwen3-4B, v3 | 94/102 (92.2%) | 17/20 | 54/62 (87.1%) | 9/13 | 16/20 | 0% / 0% | 4.3 / 5.3 s | 2.28 GB |
+| **Qwen3-4B, v5 (final)** | **95/102 (93.1%)** | **18/20 (90.0%)** | **54/62 (87.1%)** | **6/13 (46.2%)** | **16/20** | **0% / 0%** | **4.1 / 4.8 s** | **2.28 GB** |
 
 ¹ Inflated by a bug that v2 fixed: after a failed turn, the history held an empty assistant message, which WebLLM rejects, so the rest of the conversation failed.
 
-On the tuning part, Qwen3-4B v3 scores 77/82 (93.9%) single-turn and 45/49 (91.8%) per turn. Load from cache takes 8–9 s, including the warm-up. A cold load (download) was ~45 s on a fast connection.
+On the tuning part, Qwen3-4B v5 scores 77/82 (93.9%) single-turn and 48/49 (98.0%) per turn. Load from cache takes 8–9 s, including the warm-up. A cold load (download) was ~45 s on a fast connection. Qwen3.5-2B was run on v1 and v3 only, because it was far from the targets both times.
 
-**Decision: Qwen3-4B stays the default (`ASK_MODEL_ID`), as in ADR 0012.** It is the only model that meets all three targets on the full set. Qwen3.5-2B, the smaller candidate, misses all three. Its invalid output comes from answers cut off in repetition loops. On held-out questions Qwen3-4B scores 85% single-turn, which is at the target. Per turn it scores 69% (9/13). That is below the full-set number, but the sample is small and cascades: one wrong first turn fails the rest of its conversation. Treat the per-turn number as 70–87%.
+**Decision: Qwen3-4B stays the default (`ASK_MODEL_ID`), as in ADR 0012.** It is the only model that meets all three targets on the full set. Qwen3.5-2B, the smaller candidate, misses all three. Its invalid output comes from answers cut off in repetition loops.
+
+On held-out data, Qwen3-4B scores 90% single-turn, above the target. **Per turn it is weak: 6/13.** The held-out turns are only 4 conversations, and errors cascade: m10, m15 and m20 each fail from one misread turn onwards ("except the UK" after "Europe"; "except healthy people" leaves out `control`; "only COVID-19" after infections). So the per-turn number generalises less well than the full-set 87% suggests. Read it as "follow-ups usually work, and they are the weak spot". The panel shows what was applied and has Undo. More conversations in the eval set (#117) would give a firmer number.
+
+v4 and v5 were prompted by a manual check in the real panel, not by eval failures. There, "Healthy women from Germany over 60" dropped "healthy", and "now only men" after it cleared Sex. Both are fixed in v5. The held-out per-turn score fell from 9/13 (v3) to 6/13 (v4/v5) while the full and tuning scores rose, which may be noise at n = 13.
 
 What changed between prompts (all general rules, no eval paraphrases):
 
@@ -226,8 +231,10 @@ What changed between prompts (all general rules, no eval paraphrases):
 - **v2, `maxItems` on every value list** (the number of dictionary values). Before, "COVID-19 samples" looped as `"inflammatory bowel disease", "inflammatory bowel disease", …` until `max_tokens`. That is the invalid output the spike also saw.
 - **v2, rules** for range directions ("under N" → max N), "including unknown", "with a known X", and age words without a health filter.
 - **v3, follow-up rules.** "and / also / plus X" → add; "X instead / make it X" → replace only that field; "only X" → set.
+- **v4, named values of the current question only**, in the last user message next to the question rather than in the system prompt. Names from earlier turns ("women" next to "men") confused follow-ups.
+- **v5, earlier turns in the same shape as the question** (`Question: …`).
 
-Remaining errors in Qwen3-4B v3:
+Remaining errors in Qwen3-4B v5:
 
 - "C. diff infection": the alias is missing, so the model guesses.
 - "Preterm infants": the model sets a health label; the dataset uses age.
