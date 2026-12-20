@@ -141,15 +141,15 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done
 
 | ID | Task | Issue | Status |
 | --- | --- | --- | --- |
-| P7.1 | Research: landing concepts and interactive map prototypes (owner picks) | [#98](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/98) | ⬜ |
+| P7.1 | Research: landing concepts and interactive map prototypes (owner picks) | [#98](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/98) | ✅ |
 | P7.2 | Spec and ADR for the landing route | [#99](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/99) | ✅ |
-| P7.3 | Design: wordmark, motion and microbe motifs (owner approves) | [#100](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/100) | ⬜ |
+| P7.3 | Design: wordmark, motion and microbe motifs (owner approves) | [#100](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/100) | ✅ |
 | P7.4 | Pipeline: headline stats (`summary.json`) | [#101](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/101) | ✅ |
-| P7.5 | Interactive hero map, clicks open the filtered dashboard | [#102](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/102) | ⬜ |
-| P7.6 | Animated headline counters | [#103](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/103) | ⬜ |
-| P7.7 | Start exploring button with hover effect | [#104](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/104) | ⬜ |
+| P7.5 | Interactive hero map, clicks open the filtered dashboard | [#102](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/102) | ✅ |
+| P7.6 | Animated headline counters | [#103](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/103) | ✅ |
+| P7.7 | Start exploring button with hover effect | [#104](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/104) | ✅ |
 | P7.8 | Transition from landing to dashboard (data preloaded) | [#105](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/105) | ✅ |
-| P7.9 | Landing accessibility, budgets, e2e and release v0.2.0 | [#106](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/106) | ⬜ |
+| P7.9 | Landing accessibility, budgets, e2e and release v0.2.0 | [#106](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/106) | 🟨 |
 
 ## Phase 8 – Ask (in-browser LLM)
 
