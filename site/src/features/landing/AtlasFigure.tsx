@@ -46,7 +46,10 @@ function HealthBar({ counts }: { counts: number[] }) {
       <p className={styles.hint}>
         {parts
           .slice(0, 4)
-          .map(({ n, c }) => `${HEALTH_CATEGORIES[c]!.label} ${Math.round(pct(n))}%`)
+          .map(
+            ({ n, c }) =>
+              `${HEALTH_CATEGORIES[c]!.label} ${pct(n) < 1 ? '<1' : Math.round(pct(n))}%`,
+          )
           .join(' · ')}
       </p>
     </>

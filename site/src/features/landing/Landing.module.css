@@ -429,16 +429,15 @@
 
 .lgCats {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  font-size: 12px;
+  gap: 10px;
+  font-size: 11px;
   color: var(--l-muted);
 }
 
 .lgCats span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .lgCats i {
