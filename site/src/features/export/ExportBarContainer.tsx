@@ -52,8 +52,7 @@ function useSelectionCue(button: React.RefObject<HTMLButtonElement | null>) {
 export function ExportBarContainer() {
   const { status, results } = useDashboard()
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
+  const [openRequest, setOpenRequest] = useState(0)
 
   const ready = status === 'ready' && results != null
   const count = results?.selectedCount ?? 0
@@ -62,10 +61,7 @@ export function ExportBarContainer() {
   useSelectionCue(buttonRef)
 
   const preload = () => void loadModal()
-  const close = useCallback(() => {
-    setOpen(false)
-    buttonRef.current?.focus()
-  }, [])
+  const returnFocus = useCallback(() => buttonRef.current?.focus(), [])
 
   return (
     <>
@@ -91,10 +87,7 @@ export function ExportBarContainer() {
             aria-haspopup="dialog"
             onPointerEnter={preload}
             onFocus={preload}
-            onClick={() => {
-              setMounted(true)
-              setOpen(true)
-            }}
+            onClick={() => setOpenRequest((n) => n + 1)}
           >
             {empty ? (
               'Nothing to download'
@@ -112,9 +105,9 @@ export function ExportBarContainer() {
           </button>
         </div>
       </section>
-      {mounted && (
+      {openRequest > 0 && (
         <Suspense fallback={null}>
-          <ExportModal open={open} onClose={close} />
+          <ExportModal openRequest={openRequest} onClose={returnFocus} />
         </Suspense>
       )}
     </>

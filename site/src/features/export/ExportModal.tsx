@@ -37,7 +37,11 @@ const groupLabel = (group: string) =>
 const locked = new Set(LOCKED_COLUMNS)
 
 export interface ExportModalProps {
-  open: boolean
+  /**
+   * Opens the dialog each time it changes (a click counter). A counter, not an `open` flag: the
+   * dialog's `close` event can arrive after the next click (e.g. right after a download starts).
+   */
+  openRequest: number
   /** Called when the dialog closes (Esc, Cancel, ×, or after the save starts). */
   onClose(): void
 }
@@ -133,7 +137,7 @@ function CustomPicker({ all, chosen, onChange }: CustomPickerProps) {
  * (sample IDs or metadata, format, columns) next to a manifest of exactly what will be saved.
  * The file is built in the worker (`exportSelection`). The choice is kept for the session.
  */
-export default function ExportModal({ open, onClose }: ExportModalProps) {
+export default function ExportModal({ openRequest, onClose }: ExportModalProps) {
   const { results, datasetInfo, columns: columnInfo, getRows, exportSelection } = useDashboard()
   const all = useColumnDefs()
   const view = useTableView()
@@ -170,20 +174,17 @@ export default function ExportModal({ open, onClose }: ExportModalProps) {
   // What the preview shows; a preview fetched for another choice is not shown.
   const previewKey = `${format}|${writtenKey}|${sort?.column}|${sort?.dir}|${count}`
 
-  // Open / close the native dialog with the `open` prop; focus the checked Content radio.
+  // Open the native dialog on each request; focus the checked Content radio.
   useEffect(() => {
     const dialog = dialogRef.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      setError(null)
-      dialog.showModal()
-      firstRadio.current?.querySelector<HTMLInputElement>('input:checked')?.focus()
-    } else if (!open && dialog.open) dialog.close()
-  }, [open])
+    if (!dialog || openRequest === 0 || dialog.open) return
+    dialog.showModal()
+    firstRadio.current?.querySelector<HTMLInputElement>('input:checked')?.focus()
+  }, [openRequest])
 
   // The first lines of the file, from the worker, whenever what will be written changes.
   useEffect(() => {
-    if (!open || count === 0) return
+    if (count === 0) return
     let live = true
     const columns = writtenKey.split(',')
     getRows({ offset: 0, limit: previewRowCount(format), columns, sort })
@@ -196,7 +197,7 @@ export default function ExportModal({ open, onClose }: ExportModalProps) {
     return () => {
       live = false
     }
-  }, [open, count, format, writtenKey, previewKey, sort, getRows, columnInfo])
+  }, [count, format, writtenKey, previewKey, sort, getRows, columnInfo])
 
   async function download() {
     if (busy || count === 0) return
@@ -221,6 +222,20 @@ export default function ExportModal({ open, onClose }: ExportModalProps) {
   // Enter on a radio or checkbox downloads too (Download → Enter repeats the last download).
   const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
     const t = e.target as HTMLElement
+    if (e.key === 'Tab') {
+      // Keep Tab inside the dialog: the native modal would let it move on to the browser UI.
+      const stops = e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)')
+      const first = stops[0]
+      const last = stops[stops.length - 1]
+      if (e.shiftKey && t === first) {
+        e.preventDefault()
+        last?.focus()
+      } else if (!e.shiftKey && t === last) {
+        e.preventDefault()
+        first?.focus()
+      }
+      return
+    }
     if (e.key !== 'Enter' || !(t instanceof HTMLInputElement)) return
     if (t.type === 'radio' || t.type === 'checkbox') {
       e.preventDefault()
@@ -240,7 +255,10 @@ export default function ExportModal({ open, onClose }: ExportModalProps) {
       ref={dialogRef}
       className={styles.dialog}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={() => {
+        setError(null)
+        onClose()
+      }}
       data-testid="export-modal"
     >
       <form
