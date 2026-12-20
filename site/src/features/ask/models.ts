@@ -1,32 +1,9 @@
-// Creates the Ask model of a kind (issue #116). Part of the lazy Ask chunk; the fake has its
-// own small chunk and the real model (#115) will bring its own worker.
+// Creates the Ask model of a kind (issues #115, #116). Part of the lazy Ask chunk; the fake and
+// the real model each have their own small chunk, and the real model's runtime (WebLLM) its own
+// worker chunk, created only on load.
 import type { AskModelKind } from './entry'
 import type { Vocabulary } from './intent'
-import type { AskModel, ModelStatus } from './model'
-
-/** True when the browser exposes WebGPU (the real model needs it; #118 refines the checks). */
-export function hasWebGpu(): boolean {
-  return typeof navigator !== 'undefined' && (navigator as { gpu?: unknown }).gpu != null
-}
-
-/**
- * Stand-in for the real model until #115: reports `unsupported`. #115 replaces this with the
- * worker-backed model, and #118 decides here what to do where WebGPU (or memory) is missing.
- */
-function createDefaultModel(): AskModel {
-  const status: ModelStatus = hasWebGpu()
-    ? {
-        state: 'unsupported',
-        message: 'The in-browser model is not available in this version yet.',
-      }
-    : { state: 'unsupported' }
-  return {
-    status: () => status,
-    load: () => Promise.reject(new Error('No model available')),
-    generate: () => Promise.reject(new Error('No model available')),
-    dispose: () => undefined,
-  }
-}
+import type { AskModel } from './model'
 
 const cache = new Map<AskModelKind, Promise<AskModel>>()
 
@@ -39,7 +16,7 @@ export function getAskModel(kind: AskModelKind, vocab: Vocabulary): Promise<AskM
   if (!model) {
     model =
       kind === 'default'
-        ? Promise.resolve(createDefaultModel())
+        ? import('./llm/webllmModel').then(({ createWebLlmModel }) => createWebLlmModel({ vocab }))
         : import('./fakeModel').then(({ createFakeModel }) =>
             createFakeModel({
               vocab,

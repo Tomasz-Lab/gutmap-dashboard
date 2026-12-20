@@ -2,10 +2,10 @@
 // the dashboard chunk, everything else of Ask is a lazy chunk.
 
 /**
- * Flip to `true` once the real in-browser model exists (#115). Until then the Ask button is
- * shown only with `?askModel=…` (tests, demos), never in production.
+ * The real in-browser model (#115) is offered by default. `?askModel=…` picks a fake instead
+ * (tests, demos; it works in every build).
  */
-export const ASK_DEFAULT_MODEL_AVAILABLE = false
+export const ASK_DEFAULT_MODEL_AVAILABLE = true
 
 /** `default`: the real model (#115/#118); the `fake*` kinds: `fakeModel.ts`, for tests and demos. */
 export type AskModelKind = 'default' | 'fake' | 'fake-unsupported' | 'fake-error'

@@ -57,6 +57,8 @@ export interface AskModel {
   generate(request: AskRequest, signal?: AbortSignal): Promise<string>
   /** Frees the model (worker, GPU memory). */
   dispose(): void
+  /** Removes the downloaded weights from the browser cache (real model only). */
+  remove?(): Promise<void>
 }
 
 /** The `DOMException` an aborted `load` / `generate` rejects with. */
