@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ANNOUNCE_DELAY_MS, selectionMessage } from './format'
+import { ANNOUNCE_DELAY_MS, selectionMessage, unchangedSelectionMessage } from './format'
 import { emitSelectionSettled } from './selectionSettled'
 
 export interface SelectionAnnouncerProps {
@@ -7,6 +7,12 @@ export interface SelectionAnnouncerProps {
   selected: number | null
   /** Samples in the whole dataset, for "… of N". */
   total: number | null
+  /**
+   * Changes on every new evaluation of the filters (e.g. the `results` object), so a filter
+   * change that leaves the count as it was is announced too. Optional: without it only count
+   * changes are announced.
+   */
+  revision?: unknown
   delayMs?: number
 }
 
@@ -15,10 +21,13 @@ export interface SelectionAnnouncerProps {
  * the filters change. Polite and debounced, so dragging a slider or typing in a search box gives
  * one announcement when the user pauses, not one per step. The region is always mounted (and
  * starts empty) so assistive tech picks up its first change; the count at load is not announced.
+ * A change that leaves the count as it was says so ("Filters changed; still …"), but only a new
+ * count is a settled change for the Download cue (`emitSelectionSettled`).
  */
 export function SelectionAnnouncer({
   selected,
   total,
+  revision,
   delayMs = ANNOUNCE_DELAY_MS,
 }: SelectionAnnouncerProps) {
   const [message, setMessage] = useState('')
@@ -26,19 +35,28 @@ export function SelectionAnnouncer({
   const settled = useRef<number | null>(null)
 
   useEffect(() => {
-    if (selected == null) return
+    // Not loaded (or reloading): the next count is a new baseline, not a change.
+    if (selected == null) {
+      settled.current = null
+      return
+    }
     if (settled.current === null) {
       settled.current = selected
       return
     }
     const timer = setTimeout(() => {
-      setMessage(selectionMessage(selected, total))
-      if (selected === settled.current) return
+      const changed = selected !== settled.current
+      const next = changed
+        ? selectionMessage(selected, total)
+        : unchangedSelectionMessage(selected, total)
+      // The same text twice is not read out again: a trailing no-break space makes it new.
+      setMessage((previous) => (previous === next ? `${next}\u00a0` : next))
+      if (!changed) return
       settled.current = selected
       emitSelectionSettled(selected)
     }, delayMs)
     return () => clearTimeout(timer)
-  }, [selected, total, delayMs])
+  }, [selected, total, revision, delayMs])
 
   return (
     <div

@@ -51,6 +51,7 @@ export default function App() {
           <SelectionAnnouncer
             selected={results?.selectedCount ?? null}
             total={datasetInfo?.rowCount ?? null}
+            revision={results}
           />
           <SummaryCounters
             samples={results?.selectedCount ?? null}

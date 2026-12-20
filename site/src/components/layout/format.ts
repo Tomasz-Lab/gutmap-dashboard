@@ -18,3 +18,8 @@ export function selectionMessage(selected: number, total: number | null): string
     ? `${formatCount(selected)} ${noun} selected`
     : `${formatCount(selected)} of ${formatCount(total)} ${noun} selected`
 }
+
+/** Message read out when the filters changed but the count did not, e.g. "Filters changed; still 1,234 of 5,000 samples selected". */
+export function unchangedSelectionMessage(selected: number, total: number | null): string {
+  return `Filters changed; still ${selectionMessage(selected, total)}`
+}
