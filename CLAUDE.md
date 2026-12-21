@@ -43,8 +43,8 @@ When several agents work at once (each in its own git worktree), shared files ar
 
 ## Commands
 See `docs/development.md` for details.
-- Python (repo root): `uv sync`, `uv run pytest`, `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run python -m pipeline build` (data → `site/public/data`, needed before dev/e2e), `uv run python -m pipeline report`, `uv run python -m pipeline s3-local [--publish]` (local S3 on :4566), `uv run python -m pipeline publish`
-- Frontend: `pnpm -C site dev | build | lint | format:check | typecheck | test | e2e` (Node 24 at `/opt/homebrew/opt/node@24/bin`, keg-only); e2e against local S3: `pnpm -C site exec playwright test -c playwright.s3.config.ts`
+- Python (repo root): `uv sync`, `uv run pytest` (`--cov` for coverage), `uv run ruff check`, `uv run ruff format --check`, `uv run mypy`, `uv run python -m pipeline build` (data → `site/public/data`, needed before dev/e2e), `uv run python -m pipeline report`, `uv run python -m pipeline s3-local [--publish]` (local S3 on :4566), `uv run python -m pipeline publish`
+- Frontend: `pnpm -C site dev | build | lint | format:check | typecheck | test | coverage | e2e` (Node 24 at `/opt/homebrew/opt/node@24/bin`, keg-only); e2e against local S3: `pnpm -C site exec playwright test -c playwright.s3.config.ts`
 
 ## Conventions
 - English for code, docs, issues, commits and PRs.

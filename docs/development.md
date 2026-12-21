@@ -76,12 +76,14 @@ Defaults: bucket `$GUTMAP_BUCKET`, prefix `dashboard/`, version from `manifest.j
 | Task | Command |
 | --- | --- |
 | Python tests / lint / format / types | `uv run pytest` · `uv run ruff check` · `uv run ruff format --check` · `uv run mypy` |
+| Python coverage | `uv run pytest --cov` (branch coverage of `pipeline/src/pipeline`, gate `fail_under` in `pyproject.toml`); add `--cov-report=html` for `coverage/pipeline/html/index.html` |
 | Build data | `uv run python -m pipeline build` (synthetic CSV → `site/public/data`); options `--input PATH|s3://bucket/key --out DIR --data-version V --source synthetic\|real` |
 | Data report | `uv run python -m pipeline report [--input PATH] [--out FILE]` → `data/processed/report.md` (git-ignored) |
 | Local S3 | `uv run python -m pipeline s3-local [--port 4566] [--bucket gutmap-dev] [--publish]` |
 | Publish data | `uv run python -m pipeline publish --data-dir site/public/data [--bucket B] [--prefix dashboard/] [--data-version V] [--overwrite]` |
 | Dev server | `pnpm -C site dev` |
 | Frontend checks | `pnpm -C site lint` · `format:check` · `typecheck` · `test` · `e2e` · `build` |
+| Frontend coverage | `pnpm -C site coverage` (Vitest + v8; thresholds in `site/vite.config.ts`; HTML report in `site/coverage/index.html`) |
 | Accessibility check | `e2e/axe.spec.ts` runs axe-core (`@axe-core/playwright`, WCAG 2.2 A/AA) on the landing, both dashboard themes, the Download modal and the Ask panel as part of `pnpm -C site e2e`; exclude a rule only for one element, with the reason in a comment |
 | Ask without a real model | open `?view=explore&askModel=fake` (also `fake-unsupported`, `fake-error`); rule-based fake in `site/src/features/ask/fakeModel.ts`, used by `e2e/ask.spec.ts` |
 | Real-model Ask eval (local, WebGPU) | `node site/src/features/ask/eval/real/run.mjs [modelId] [--only=<regex>] [--headed]`; serves on `127.0.0.1:4995`, Chrome profile in `$ASK_EVAL_OUT` (outside the repo; downloads 1–2.3 GB once; delete the profile afterwards). Reports full, tuning and held-out scores. Never runs in CI. |
@@ -95,10 +97,12 @@ Hooks: large-file and merge-conflict checks, YAML/JSON checks, end-of-file and w
 
 ## Continuous integration
 `.github/workflows/ci.yml` runs on every PR and push to `main`:
-- **pipeline** job: `uv sync --locked`, ruff check, ruff format check, mypy, pytest
-- **site** job: `pnpm install --frozen-lockfile`, oxlint, Prettier check, tsc, Vitest, build, bundle-size budget, Playwright e2e and the e2e against the local S3 emulator (report uploaded on failure)
+- **pipeline** job: `uv sync --locked`, ruff check, ruff format check, mypy, pytest with coverage
+- **site** job: `pnpm install --frozen-lockfile`, oxlint, Prettier check, tsc, Vitest with coverage, build, bundle-size budget, Playwright e2e and the e2e against the local S3 emulator (report uploaded on failure)
 
 **Bundle-size budget.** After `pnpm -C site build`, run `node site/scripts/check-bundle-size.mjs` (CI runs it in the `site` job). It prints the gzip size of the initial JS, the worker, the lazy ECharts chunk, other lazy chunks and CSS, and fails when one is over its budget. Budgets are constants at the top of the script (measured size + ~15%); raise one only on purpose and say why in the PR.
+
+**Coverage.** Both test runs measure coverage and fail below their gate: the pipeline's `fail_under` (`[tool.coverage.report]` in `pyproject.toml`, lines + branches of `pipeline/src/pipeline`) and the site's `test.coverage.thresholds` (`site/vite.config.ts`: statements, branches, functions, lines; tests, `src/test/`, `*.d.ts` and the real-model eval scripts are excluded). Gates sit a few points below the measured values; raise them as coverage grows, lower one only on purpose and say why in the PR. Each job writes a coverage table to the run's summary page and uploads the HTML report as an artifact (`coverage-pipeline`, `coverage-site`; kept 7 days).
 
 Both jobs are required checks on `main`. `pr-title.yml` checks that PR titles follow Conventional Commits (the squash commit uses the PR title, and release-please reads it). Run the same commands locally before pushing.
 
@@ -119,6 +123,7 @@ Both jobs are required checks on `main`. `pr-title.yml` checks that PR titles fo
 - When you are ready to ship, merge the release PR: release-please tags `vX.Y.Z` and creates the GitHub Release.
 - In the same Release workflow run, the new tag is built and deployed to GitHub Pages by the reusable `.github/workflows/deploy.yml` (tags created with `GITHUB_TOKEN` cannot trigger a separate workflow). Live site: https://tomasz-lab.github.io/gutmap-dashboard/
 - Deploy builds always check out a release tag; the footer shows that tag. Merges to `main` never deploy.
+- **Coverage badges.** After the build, the deploy runs both coverage suites and `node site/scripts/coverage-badges.mjs --out site/dist/badges`, which writes [shields.io endpoint](https://shields.io/badges/endpoint-badge) files `badges/coverage-pipeline.json` and `badges/coverage-site.json` (site: line coverage) into the Pages site. The README badges read them through `https://img.shields.io/endpoint?url=https://tomasz-lab.github.io/gutmap-dashboard/badges/coverage-<suite>.json`, so no third-party coverage service is needed. These steps are best effort (`continue-on-error`): a failed or missing run gives an `unknown` badge, never a failed deploy. Badges update only on a release deploy. Redeploying a tag older than v0.4.4 (rollback) publishes no badge files, so the badges show an error until the next release.
 - Rollback: `gh workflow run deploy.yml -f tag=v0.0.1` (or Actions → Deploy → Run workflow) with an earlier tag.
 - The `github-pages` environment only accepts deployments from `main` (the Release workflow) and `v*` tags.
 - Until real data are approved for publication, deploys contain the synthetic dataset only.

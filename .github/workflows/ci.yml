@@ -31,8 +31,25 @@ jobs:
         run: uv run ruff format --check
       - name: Type-check
         run: uv run mypy
-      - name: Test
-        run: uv run pytest
+      # Coverage gate: `fail_under` in pyproject.toml ([tool.coverage.report]).
+      - name: Test (with coverage)
+        run: uv run pytest --cov --cov-report=term --cov-report=html --cov-report=json
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo "### Pipeline coverage (pytest-cov, lines + branches)"
+            echo
+            uv run coverage report --format=markdown
+          } >> "$GITHUB_STEP_SUMMARY" || echo "No coverage data."
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-pipeline
+          path: coverage/pipeline
+          retention-days: 7
+          if-no-files-found: ignore
 
   site:
     name: site
@@ -67,8 +84,20 @@ jobs:
         run: pnpm format:check
       - name: Type-check
         run: pnpm typecheck
-      - name: Unit tests
-        run: pnpm test
+      # Coverage gate: `test.coverage.thresholds` in vite.config.ts.
+      - name: Unit tests (with coverage)
+        run: pnpm coverage
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: node scripts/coverage-badges.mjs --summary site >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-site
+          path: site/coverage
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Build
         run: pnpm build
       - name: Bundle-size budget
