@@ -64,6 +64,19 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm build
+      # Coverage badges (#168): shields.io endpoint JSON served from the site itself, so the
+      # README needs no third-party coverage service. Best effort: a failing or missing run
+      # gives an "unknown" badge and never blocks the deploy.
+      - name: Coverage (pipeline)
+        continue-on-error: true
+        run: uv run pytest -q --cov --cov-report=json
+      - name: Coverage (site)
+        continue-on-error: true
+        working-directory: site
+        run: pnpm coverage
+      - name: Coverage badges
+        continue-on-error: true
+        run: node site/scripts/coverage-badges.mjs --out site/dist/badges
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/dist
