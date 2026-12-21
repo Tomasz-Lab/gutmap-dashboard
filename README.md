@@ -16,7 +16,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](site/tsconfig.app.json)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
 
-[**Live demo**](https://tomasz-lab.github.io/gutmap-dashboard/) · [User guide](docs/user-guide.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
+[**Live demo**](https://tomasz-lab.github.io/gutmap-dashboard/) · [User guide](docs/user-guide.md) · [Changelog](CHANGELOG.md)
 
 </div>
 
