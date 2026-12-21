@@ -101,6 +101,11 @@ describe('Landing', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Start exploring' }))
     expect(openDashboard).toHaveBeenLastCalledWith()
+    // One navigation per visit (#173): a second click does nothing.
+    fireEvent.click(screen.getByRole('button', { name: 'Start exploring' }))
+    expect(openDashboard).toHaveBeenCalledOnce()
+    // Back to the landing allows the next one.
+    window.dispatchEvent(new PopStateEvent('popstate'))
 
     const index = within(screen.getByTestId('hero-map'))
     fireEvent.click(await index.findByRole('button', { name: /Germany/ }))

@@ -3,7 +3,7 @@
 // ("the atlas grows") and the frame loop. React owns the chrome around it (AtlasFigure.tsx)
 // and hears about state changes through the callbacks.
 import type { AtlasModel } from './model'
-import { BG, C_HEALTH, COLOR_COUNT, INK, SUBTLE } from './palette'
+import { BG, C_HEALTH, COLOR_COUNT, INK, SUBTLE, mix } from './palette'
 import {
   KM_PER_UNIT,
   LAT_MAX,
@@ -25,6 +25,7 @@ import {
   type IntroTotals,
   type Scene,
 } from './scene'
+import { SHEEN_BAND, SHEEN_MS, frameGlow, sheenFront, sheenProgress, sheenWeight } from './sheen'
 import { COCCUS, REF, REF_DETAIL, makeSprites, type SpriteSet } from './sprites'
 
 export type Hit =
@@ -57,6 +58,22 @@ const ZMAX = 90
 const HB = 44 // marginal histogram depth
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const FRAME = '#2a2d32'
+const FRAME_LIT = '#d9d8d3'
+
+/** Where the sheen starts: a sweep from the left edge, or a ring from the selection. */
+export type SheenFrom = 'left' | 'selection'
+
+/** The sheen in the current frame: band position and how to place a point along it. */
+interface SheenFrame {
+  p: number
+  front: number
+  /** Radial origin (canvas CSS px), or null for the left → right sweep. */
+  ox: number | null
+  oy: number
+  /** Normalising length: plot width, or the distance to the farthest plot corner. */
+  len: number
+}
 
 const same = (a: Hit | null, b: Hit | null) =>
   a != null && b != null && a.type === b.type && a.id === b.id
@@ -135,6 +152,10 @@ export class SampleAtlas {
   private hover: Hit | null = null
   private selected: Hit | null = null
   private ctaHover = false
+  private sheenT0 = -1
+  private sheenOrigin: { x: number; y: number } | null = null
+  private sheenNow: SheenFrame | null = null
+  private frameNow = 0
   private introDone: boolean
   private introT0 = 0
   private introEndT = 0
@@ -279,6 +300,93 @@ export class SampleAtlas {
   setCtaHover(on: boolean) {
     this.ctaHover = on
     this.kick()
+  }
+
+  /**
+   * Plays the sheen (#173) and resolves when it has ended (on a timer, so a paused frame loop
+   * cannot hold up the caller). Resolves at once, drawing nothing, under reduced motion or
+   * when nobody can see the figure (tab hidden, off-screen, hidden on narrow screens).
+   */
+  sheen(from: SheenFrom = 'left'): Promise<void> {
+    if (this.reduced || !this.visible || document.hidden) return Promise.resolve()
+    this.finishIntro()
+    this.sheenOrigin = from === 'selection' ? this.selectionPoint() : null
+    this.sheenT0 = performance.now()
+    this.kick()
+    return new Promise((resolve) => window.setTimeout(resolve, SHEEN_MS))
+  }
+
+  /** Screen position (canvas CSS px, inside the plot) of the selection, if any. */
+  private selectionPoint(): { x: number; y: number } | null {
+    const hit = this.selected
+    if (!hit) return null
+    const { anchors, colonies, cells, plot } = this.scene
+    let wx: number
+    let wy: number
+    if (hit.type === 'country') {
+      wx = anchors[hit.id * 2]!
+      wy = anchors[hit.id * 2 + 1]!
+    } else if (hit.type === 'colony') {
+      wx = colonies[hit.id]!.x
+      wy = colonies[hit.id]!.y
+    } else {
+      wx = cells.x[hit.id]!
+      wy = cells.y[hit.id]!
+    }
+    // the camera is flying there: place it where it will be
+    const sx = (wx - this.T.x) * this.T.z + this.pcx
+    const sy = (wy - this.T.y) * this.T.z + this.pcy
+    return {
+      x: Math.max(plot.x, Math.min(plot.x + plot.w, sx)),
+      y: Math.max(plot.y, Math.min(plot.y + plot.h, sy)),
+    }
+  }
+
+  /** The sheen state for this frame, or null when none is playing. */
+  private sheenFrame(): SheenFrame | null {
+    if (this.sheenT0 < 0) return null
+    const p = sheenProgress(this.sheenT0, this.frameNow)
+    const { plot } = this.scene
+    const o = this.sheenOrigin
+    if (!o) return { p, front: sheenFront(p), ox: null, oy: 0, len: plot.w }
+    const len = Math.max(
+      Math.hypot(o.x - plot.x, o.y - plot.y),
+      Math.hypot(o.x - plot.x - plot.w, o.y - plot.y),
+      Math.hypot(o.x - plot.x, o.y - plot.y - plot.h),
+      Math.hypot(o.x - plot.x - plot.w, o.y - plot.y - plot.h),
+    )
+    return { p, front: sheenFront(p), ox: o.x, oy: o.y, len }
+  }
+
+  /** Highlight weight of the screen point (x, y) under the sheen `sh`. */
+  private sheenAt(sh: SheenFrame, x: number, y: number): number {
+    const u =
+      sh.ox === null ? (x - this.scene.plot.x) / sh.len : Math.hypot(x - sh.ox, y - sh.oy) / sh.len
+    return sheenWeight(u, sh.front)
+  }
+
+  /** The soft light band itself (normal blending, clipped to the plot by the caller). */
+  private drawSheenBand(sh: SheenFrame) {
+    const { ctx: g, dpr } = this
+    const { plot } = this.scene
+    const fade = 1 - clamp01((sh.front - 1) / SHEEN_BAND)
+    if (fade <= 0) return
+    const c = sh.front * sh.len
+    const b = SHEEN_BAND * sh.len
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const grad =
+      sh.ox === null
+        ? g.createLinearGradient(plot.x + c - b, 0, plot.x + c + b, 0)
+        : g.createRadialGradient(sh.ox, sh.oy, Math.max(0, c - b), sh.ox, sh.oy, c + b)
+    const a = 0.15 * fade
+    grad.addColorStop(0, 'rgba(233,232,228,0)')
+    grad.addColorStop(0.3, `rgba(233,232,228,${(a * 0.35).toFixed(3)})`)
+    grad.addColorStop(0.5, `rgba(233,232,228,${a.toFixed(3)})`)
+    grad.addColorStop(0.7, `rgba(233,232,228,${(a * 0.35).toFixed(3)})`)
+    grad.addColorStop(1, 'rgba(233,232,228,0)')
+    g.globalAlpha = 1
+    g.fillStyle = grad
+    g.fillRect(plot.x, plot.y, plot.w, plot.h)
   }
 
   // ------------------------------------------------------------------ selection
@@ -558,6 +666,7 @@ export class SampleAtlas {
 
   private frame = (now: number) => {
     this.raf = 0
+    this.frameNow = now
     const dt = Math.min(50, now - this.last)
     this.last = now
     const t = (this.tNow = this.reduced ? 0 : (now - this.introT0) / 1000)
@@ -608,6 +717,7 @@ export class SampleAtlas {
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     g.clearRect(0, 0, this.scene.width, this.scene.height)
     const chromeA = intro ? clamp01((t - 0.25) / 0.7) : 1
+    this.sheenNow = this.sheenFrame()
 
     g.save()
     g.beginPath()
@@ -644,6 +754,7 @@ export class SampleAtlas {
     if (intro) this.drawStudyMarks(t)
     const sa = intro ? 0 : clamp01((z - 1.9) / 1.3)
     if (sa > 0) this.drawSamples(t, sa)
+    if (this.sheenNow) this.drawSheenBand(this.sheenNow)
 
     g.restore()
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -673,6 +784,7 @@ export class SampleAtlas {
     const yMax = plot.y + plot.h + 12
     const selK = this.selected?.type === 'country' && L === 0 ? this.selected.id : -2
     const { sprites, half } = this.spr
+    const sh = intro ? null : this.sheenNow
     let curA = -1
     for (let i = 0; i < land.n; i++) {
       const k = land.country[i]!
@@ -707,6 +819,16 @@ export class SampleAtlas {
       g.setTransform(c, sn, -sn, c, x * dpr, y * dpr)
       const img = sprites[land.type[i]!]![col]
       if (img) g.drawImage(img, -half, -half)
+      if (sh && col < COLOR_COUNT) {
+        // the sheen: the lighter variant of the same cell on top, as strong as the band
+        const w = this.sheenAt(sh, x, y)
+        const lit = w > 0.01 ? sprites[land.type[i]!]![col + COLOR_COUNT] : null
+        if (lit) {
+          g.globalAlpha = curA =
+            Math.min(1, Math.max(al, 0.6) * (0.4 + 0.9 * w)) * Math.min(1, 1.6 * w)
+          g.drawImage(lit, -half, -half)
+        }
+      }
     }
     g.globalAlpha = 1
   }
@@ -781,6 +903,7 @@ export class SampleAtlas {
           ? this.selected.id
           : -1
     const sel = this.selected?.type === 'sample' ? this.selected.id : -1
+    const sh = this.sheenNow
     const xMin = this.toWx(plot.x - 20)
     const xMax = this.toWx(plot.x + plot.w + 20)
     const yMin = this.toWy(plot.y - 20)
@@ -811,6 +934,15 @@ export class SampleAtlas {
       )
       const img = set.sprites[cells.type[i]!]![col]
       if (img) g.drawImage(img, -set.half, -set.half)
+      if (sh && col < COLOR_COUNT) {
+        const w = this.sheenAt(sh, (wx - V.x) * z + this.pcx, (wy - V.y) * z + this.pcy)
+        const lit = w > 0.01 ? set.sprites[cells.type[i]!]![col + COLOR_COUNT] : null
+        if (lit) {
+          g.globalAlpha = sa * w
+          g.drawImage(lit, -set.half, -set.half)
+          g.globalAlpha = sa
+        }
+      }
     }
     g.globalAlpha = 1
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -925,7 +1057,8 @@ export class SampleAtlas {
     const g = this.ctx
     const { plot, map, scale } = this.scene
     g.globalAlpha = 1
-    g.strokeStyle = '#2a2d32'
+    const glow = this.sheenNow ? frameGlow(this.sheenNow.p) : 0
+    g.strokeStyle = glow > 0 ? mix(FRAME, FRAME_LIT, glow) : FRAME
     g.lineWidth = 1
     g.strokeRect(plot.x + 0.5, plot.y + 0.5, plot.w - 1, plot.h - 1)
     if (a <= 0) return

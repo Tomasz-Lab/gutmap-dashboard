@@ -15,6 +15,8 @@ export interface AtlasFigureProps {
   emphasis: boolean
   /** Running intro totals for the counters (`null` = final). */
   onIntro: (totals: IntroTotals | null) => void
+  /** The engine once its first frame is drawn, `null` when it is gone (for the sheen). */
+  onAtlas?: (atlas: SampleAtlas | null) => void
   openDashboard: (filters?: FilterState) => void
 }
 
@@ -274,6 +276,7 @@ export function AtlasFigure({
   reducedMotion,
   emphasis,
   onIntro,
+  onAtlas,
   openDashboard,
 }: AtlasFigureProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -360,6 +363,10 @@ export function AtlasFigure({
   }, [model, reducedMotion])
 
   useEffect(() => atlas?.setCtaHover(emphasis), [atlas, emphasis])
+  useEffect(() => {
+    onAtlas?.(atlas)
+    return () => onAtlas?.(null)
+  }, [atlas, onAtlas])
 
   const jumpOptions = useMemo(
     () =>
