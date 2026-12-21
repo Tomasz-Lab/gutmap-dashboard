@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.5](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.4...v0.4.5) (2026-12-21)
+
+
+### Features
+
+* **site:** map sheen on Start exploring and a cleaner switch to the dashboard ([#174](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/174)) ([cf2c16f](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/cf2c16fb29b537e8fa827da6e40c12d0eb7988eb)), refs [#173](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/173)
+
+
+### Documentation
+
+* remove roadmap link from README ([#171](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/171)) ([e032bd1](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/e032bd18d77640f473cbd79047578ebbec28c4ee))
+
 ## [0.4.4](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.3...v0.4.4) (2026-12-21)
 
 
