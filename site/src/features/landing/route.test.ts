@@ -3,6 +3,7 @@ import {
   countryFilters,
   currentView,
   dashboardUrl,
+  EXPLORE_TRANSITION_CLASS,
   NAVIGATE_EVENT,
   normaliseInitialUrl,
   openDashboard,
@@ -114,6 +115,22 @@ describe('withViewTransition', () => {
     withViewTransition(update, { startViewTransition }, () => false)
     expect(startViewTransition).toHaveBeenCalledOnce()
     expect(update).toHaveBeenCalledOnce()
+  })
+
+  it('marks <html> while the transition runs, for the scoped CSS', async () => {
+    let finish!: () => void
+    const finished = new Promise<void>((r) => (finish = r))
+    const startViewTransition = vi.fn((cb: () => void) => {
+      cb()
+      return { finished }
+    })
+    const root = document.createElement('html')
+    withViewTransition(vi.fn(), { startViewTransition, documentElement: root }, () => false)
+    expect(root.classList.contains(EXPLORE_TRANSITION_CLASS)).toBe(true)
+    finish()
+    await finished
+    await Promise.resolve()
+    expect(root.classList.contains(EXPLORE_TRANSITION_CLASS)).toBe(false)
   })
 
   it('skips the animation when the user prefers reduced motion', () => {

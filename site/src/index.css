@@ -68,3 +68,40 @@ button {
     animation-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Landing → dashboard (#173, route.ts adds the class while the transition runs): after the
+ * atlas sheen, the landing dips out with a slight scale-down and the dashboard fades in on top,
+ * a short dip rather than the default cross-fade (no double exposure of the two layouts).
+ */
+html.explore-transition::view-transition-old(root),
+html.explore-transition::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation-timing-function: var(--easing-standard);
+  animation-fill-mode: both;
+}
+
+html.explore-transition::view-transition-old(root) {
+  transform-origin: 50% 40%;
+  animation-name: explore-out;
+  animation-duration: 200ms;
+}
+
+html.explore-transition::view-transition-new(root) {
+  animation-name: explore-in;
+  animation-duration: 170ms;
+  animation-delay: 60ms;
+}
+
+@keyframes explore-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes explore-in {
+  from {
+    opacity: 0;
+  }
+}

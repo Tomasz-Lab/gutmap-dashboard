@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { FilterState } from '../../engine'
 import { resolveDataSource, type DataSource } from '../../state/dataSource'
 import { AtlasFigure } from './AtlasFigure'
+import type { SampleAtlas } from './atlas/engine'
 import { buildAtlasModel, type CountryGeometry } from './atlas/model'
 import type { IntroTotals } from './atlas/scene'
 import { CountryIndex } from './CountryIndex'
 import { createCounterStore, ZERO_TOTALS } from './counterStore'
+import { createExploreOpener } from './explore'
 import { HeadlineNumbers, type HeadlineTotals } from './HeadlineNumbers'
 import styles from './Landing.module.css'
 import { preloadDashboardData, whenIdle } from './preload'
@@ -85,6 +88,31 @@ export default function Landing({
   const [emphasis, setEmphasis] = useState(false)
   useEffect(() => whenIdle(() => preload(source)), [preload, source])
 
+  // Every way into the dashboard goes through one opener: the sheen first (#173), then one
+  // navigation, however often it is clicked.
+  // The engine, once drawn: a click plays its sheen. (Set once per figure, so the opener below
+  // is rebuilt only when the figure mounts.)
+  const [atlas, onAtlas] = useState<SampleAtlas | null>(null)
+  const opener = useMemo(
+    () =>
+      createExploreOpener({
+        open: openDashboard,
+        sheen: (from) => atlas?.sheen(from) ?? null,
+        reducedMotion,
+      }),
+    [openDashboard, reducedMotion, atlas],
+  )
+  useEffect(() => {
+    const reset = () => opener.reset()
+    window.addEventListener('popstate', reset)
+    return () => window.removeEventListener('popstate', reset)
+  }, [opener])
+  const openFromFigure = useCallback(
+    (filters?: FilterState) => opener.open(filters, 'selection'),
+    [opener],
+  )
+  const openFromIndex = useCallback((filters: FilterState) => opener.open(filters, null), [opener])
+
   const content = useSummary(source, fetchFn)
   const landing = content.status === 'loading' ? null : content.landing
   const summary = content.status === 'ready' ? content.summary : null
@@ -122,7 +150,7 @@ export default function Landing({
           age, health status and lifestyle, then export the selection with its metadata.
         </p>
         {content.status !== 'unavailable' && <HeadlineNumbers totals={totals} store={counters} />}
-        <StartExploringButton onClick={() => openDashboard()} onEmphasis={setEmphasis} />
+        <StartExploringButton onClick={() => opener.open()} onEmphasis={setEmphasis} />
         {source_ === 'synthetic' && (
           <p className={styles.note}>
             Demo data (synthetic). The numbers and accessions are placeholders, not the real gutMAP
@@ -138,7 +166,8 @@ export default function Landing({
               reducedMotion={reducedMotion}
               emphasis={emphasis}
               onIntro={onIntro}
-              openDashboard={openDashboard}
+              onAtlas={onAtlas}
+              openDashboard={openFromFigure}
             />
           )}
         </section>
@@ -146,7 +175,7 @@ export default function Landing({
           <CountryIndex
             countries={summary.per_country}
             unknownCountrySamples={summary.unknown_country_samples}
-            onSelect={openDashboard}
+            onSelect={openFromIndex}
           />
         )}
       </div>

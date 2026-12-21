@@ -125,8 +125,70 @@ test('Start exploring uses a view transition when motion is allowed', async ({ p
   expect(await transitions(page)).toBe(1)
 })
 
+// Time (ms) from the click on Start exploring to the view switch (`gutmap:navigate`).
+const TIME_TO_NAVIGATE = `
+  window.__clickAt = 0
+  window.__navigateAt = 0
+  addEventListener('click', () => { window.__clickAt = performance.now() }, true)
+  addEventListener('gutmap:navigate', () => { window.__navigateAt = performance.now() })
+`
+
+async function openFromLanding(page: Page) {
+  const chunk = page.waitForResponse(/\/assets\/App-[^/]+\.js$/)
+  await page.addInitScript({ content: TIME_TO_NAVIGATE })
+  await page.goto('./')
+  await chunk
+  // the idle preload has loaded the dashboard chunk: the switch is not waiting for it
+  await page.waitForTimeout(300)
+}
+
+async function clickToNavigate(page: Page): Promise<number> {
+  await expect.poll(() => page.evaluate('window.__navigateAt')).toBeGreaterThan(0)
+  return (await page.evaluate('window.__navigateAt - window.__clickAt')) as number
+}
+
+test('Start exploring plays the map sheen, then opens the dashboard within the budget', async ({
+  page,
+}) => {
+  await openFromLanding(page)
+  await page.getByRole('button', { name: 'Skip intro' }).click()
+  await page.getByRole('button', { name: 'Start exploring' }).click()
+  await dashboardReady(page)
+  const ms = await clickToNavigate(page)
+  // the sheen (560 ms) runs first; with the transition the whole switch stays under ~900 ms
+  expect(ms).toBeGreaterThanOrEqual(500)
+  expect(ms).toBeLessThan(800)
+})
+
+test('a double click on Start exploring opens the dashboard once', async ({ page }) => {
+  await openFromLanding(page)
+  const before = (await page.evaluate('window.history.length')) as number
+  await page.getByRole('button', { name: 'Start exploring' }).dblclick()
+  await dashboardReady(page)
+  await page.waitForTimeout(800)
+  expect(await page.evaluate('window.history.length')).toBe(before + 1)
+  await page.goBack()
+  await expect(page.getByTestId('landing')).toBeVisible()
+  await expect(page).toHaveURL(/\/gutmap-dashboard\/$/)
+})
+
+test('Enter on Start exploring behaves like a click', async ({ page }) => {
+  await openFromLanding(page)
+  await page.getByRole('button', { name: 'Start exploring' }).focus()
+  await page.keyboard.press('Enter')
+  await dashboardReady(page)
+  await expect(page).toHaveURL(/\?view=explore$/)
+})
+
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
+
+  test('Start exploring opens at once, without the sheen', async ({ page }) => {
+    await openFromLanding(page)
+    await page.getByRole('button', { name: 'Start exploring' }).click()
+    await dashboardReady(page)
+    expect(await clickToNavigate(page)).toBeLessThan(50)
+  })
 
   test('Start exploring switches without a view transition', async ({ page }) => {
     await page.addInitScript({ content: COUNT_TRANSITIONS })

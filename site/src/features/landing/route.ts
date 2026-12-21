@@ -54,7 +54,14 @@ export function countryFilters(iso3: string): FilterState {
 /** The part of `Document` used for the animated switch (missing in older browsers). */
 interface ViewTransitionDocument {
   startViewTransition?: (update: () => void) => unknown
+  documentElement?: { classList: { add(name: string): void; remove(name: string): void } }
 }
+
+/**
+ * Class on `<html>` while the landing → dashboard transition runs; `index.css` scopes its
+ * `::view-transition-*` rules (a short dip with a slight scale-down, #173) to it.
+ */
+export const EXPLORE_TRANSITION_CLASS = 'explore-transition'
 
 /** True when the user asked the OS for less motion. */
 export function prefersReducedMotion(win: Pick<Window, 'matchMedia'> = window): boolean {
@@ -62,9 +69,10 @@ export function prefersReducedMotion(win: Pick<Window, 'matchMedia'> = window): 
 }
 
 /**
- * Runs a DOM-changing `update` inside a View Transition (the browser's default cross-fade)
- * when the API exists and the user does not prefer reduced motion; otherwise runs it at once.
- * React renders inside `flushSync`, so the transition captures the new view, not a stale one.
+ * Runs a DOM-changing `update` inside a View Transition when the API exists and the user does
+ * not prefer reduced motion; otherwise runs it at once. React renders inside `flushSync`, so
+ * the transition captures the new view, not a stale one. `<html>` carries
+ * `EXPLORE_TRANSITION_CLASS` until the transition has finished.
  */
 export function withViewTransition(
   update: () => void,
@@ -75,7 +83,13 @@ export function withViewTransition(
     update()
     return
   }
-  doc.startViewTransition(() => flushSync(update))
+  const root = doc.documentElement
+  root?.classList.add(EXPLORE_TRANSITION_CLASS)
+  const transition = doc.startViewTransition(() => flushSync(update)) as
+    { finished?: Promise<unknown> } | undefined
+  const done = () => root?.classList.remove(EXPLORE_TRANSITION_CLASS)
+  if (transition?.finished) transition.finished.then(done, done)
+  else done()
 }
 
 /** Loads the lazy dashboard chunk; registered by `Root` (none in unit tests). */
