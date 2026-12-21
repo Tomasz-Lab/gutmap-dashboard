@@ -70,8 +70,7 @@ flowchart LR
     csv["Metadata CSV<br/>(synthetic in the repo)"] --> norm["Normalise and validate<br/>unknowns, age in years,<br/>countries, health vocabulary"]
     norm --> out["samples.parquet<br/>+ JSON lookups"]
   end
-  out -->|"bundled with the site<br/>(S3 later, ADR 0008)"| pages
-  subgraph pages["Static site on GitHub Pages (TypeScript, React, Vite)"]
+  subgraph site["Static site on GitHub Pages (TypeScript, React, Vite)"]
     ui["UI: landing, filters,<br/>table, download"]
     worker["Web Worker<br/>hyparquet + filter engine<br/>on typed arrays"]
     charts["ECharts<br/>map and plots"]
@@ -80,6 +79,7 @@ flowchart LR
     ui --> charts
     ui <-->|"question / filter intent"| llm
   end
+  out -->|"bundled with the site<br/>(S3 later, ADR 0008)"| worker
 ```
 
 - Everything heavy (download, Parquet parsing, filtering) runs in a Web Worker; filters are evaluated on dictionary-encoded typed arrays with cached per-field masks ([architecture](docs/architecture.md)).
@@ -121,11 +121,11 @@ docs/                spec, roadmap, ADRs, architecture, data rules, user guide
 
 | Check | Tooling | Run locally |
 | --- | --- | --- |
-| Pipeline unit and data tests (300) | pytest, pandera, moto (local S3) | `uv run pytest` |
+| Pipeline unit and data tests | pytest, pandera, moto (local S3) | `uv run pytest` |
 | Pipeline coverage (lines + branches, gate 95 %) | pytest-cov | `uv run pytest --cov --cov-report=html` |
-| Site unit and component tests (740+) | Vitest, Testing Library | `pnpm -C site test` |
+| Site unit and component tests | Vitest, Testing Library | `pnpm -C site test` |
 | Site coverage (thresholds in `vite.config.ts`) | Vitest, v8 | `pnpm -C site coverage` |
-| End-to-end and accessibility (70) | Playwright, axe-core (WCAG 2.2 A/AA) | `pnpm -C site e2e` |
+| End-to-end and accessibility | Playwright, axe-core (WCAG 2.2 A/AA) | `pnpm -C site e2e` |
 | Lint, format, types | ruff, mypy (strict), oxlint, Prettier, tsc | see the [development guide](docs/development.md#commands) |
 | Bundle-size budgets (gzip, per chunk) | `site/scripts/check-bundle-size.mjs` | `node site/scripts/check-bundle-size.mjs` |
 
