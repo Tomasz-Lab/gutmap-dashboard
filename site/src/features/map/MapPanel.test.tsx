@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WorldMapProps } from '../../components/map/WorldMap'
 import { DashboardProvider, useDashboard, type DashboardValue } from '../../state'
@@ -14,6 +14,10 @@ vi.mock('../../components/map/WorldMap', () => ({
 }))
 
 const { MapPanel } = await import('./MapPanel')
+
+// The first test awaits the lazy map chunk; under coverage instrumentation on a shared CI
+// runner that can take longer than Testing Library's default 1 s.
+configure({ asyncUtilTimeout: 5000 })
 
 afterEach(() => {
   cleanup()
