@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.4](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.3...v0.4.4) (2026-12-21)
+
+
+### Documentation
+
+* professional README with badges, screenshots and test coverage ([#169](https://github.com/Tomasz-Lab/gutmap-dashboard/issues/169)) ([af32ee3](https://github.com/Tomasz-Lab/gutmap-dashboard/commit/af32ee366841bf1b2ee263d5f75f88304f097acc))
+
 ## [0.4.3](https://github.com/Tomasz-Lab/gutmap-dashboard/compare/v0.4.2...v0.4.3) (2026-12-20)
 
 
